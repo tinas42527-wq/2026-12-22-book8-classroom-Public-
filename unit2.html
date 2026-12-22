@@ -20,7 +20,7 @@ button:disabled{opacity:.45;cursor:default}
 .vph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dark);background:linear-gradient(140deg,var(--c2),var(--c1));font-size:20px;font-weight:700;text-align:center;padding:20px}
 .sent{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;margin:6px 0;background:var(--c1)}
 /* 語序多重空格保留顯示（2026-12-22）：老師打 3 個空格就顯示 3 個 */
-.sent .g,.sent .z,.patex .g,.patex .z,.qa .g,.qa .z,.slotdesc,.line .g,.line .z,#pop .ex .g,#pop .ex .z,.task-card .gloss .g,.task-card .gloss .t,.script-line .g,.script-line .t,.pathead{white-space:pre-wrap}
+.sent .g,.sent .z,.patex .g,.patex .z,.qa .g,.qa .z,.slotdesc,.line .g,.line .z,#pop .ex .g,#pop .ex .z,.task-card .gloss .g,.task-card .gloss .t,.script-line .g,.script-line .t,.pathead,#qZh,#orderMsg,.task-card h3,.task-card .body,.task-card .hint-line,.discuss-q,.discuss-src,.culture-card h3,.culture-card p,.culture-card .qs li,.cat,.card .w,#popword,.station-name{white-space:pre-wrap}
 .sent .g{font-size:20px;font-weight:700;color:var(--dark)}.sent .z{color:var(--sub);margin-top:2px}
 .sent button{flex:0 0 auto}.hidezh .z{display:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
@@ -530,7 +530,7 @@ function playSentence(i){if(i>=U.times.length){$("#vpanel").innerHTML="<p class=
    $("#vpanel").innerHTML="<p class='score'>第"+(i+1)+"句播完了</p><button class='primary' onclick='playSentence("+i+")'>重播這一句</button>"+
    (i+1<Math.min(U.times.length,lessonList.length)?"<button onclick='playSentence("+(i+1)+")'>下一句</button>":"");},(end-U.times[i])*1000);});}
 /* lesson */
-function glossHtml(g){return g.split(/(\s+)/).map(t=>{if(/^\s+$/.test(t))return t;const w=t.replace(/[，。！？、：；「」『』…]/g,"");
+function glossHtml(g){return g.split(/(\s+)/).map(t=>{if(/^\s+$/.test(t))return t.length>1?"&nbsp;".repeat(t.length-1)+" ":t;const w=t.replace(/[，。！？、：；「」『』…]/g,"");
   return '<span class="tok" data-w="'+lEsc(w)+'" title="點看圖片和例句">'+lEsc(t)+'</span>';}).join("");}
 
 /* 課文可編輯：逐句改語序/中文、新增/刪除，雲端保存（教室分流同劇本）；
@@ -918,7 +918,7 @@ function slotQA(i,j){const e=slotEdited[i+"-"+j];
  if(e&&!e.deleted&&typeof e.qg==="string"&&e.qg.trim()&&typeof e.ag==="string"&&e.ag.trim())
   return {qg:e.qg,qz:e.qz||"",ag:e.ag,az:e.az||"",edited:true};
  const d=slotDefaultQA(i,j);d.edited=false;return d;}
-function qaSp(x){return slotEsc(x).replace(/ (2,)/g,m=>"&nbsp;".repeat(m.length-1)+" ");}
+function qaSp(x){return slotEsc(x).replace(/ {2,}/g,m=>"&nbsp;".repeat(m.length-1)+" ");}
 function qaHtml(g,z){return '<div class="g" style="white-space:pre-wrap">'+qaSp(g)+'</div>'+(z?'<div class="z" style="white-space:pre-wrap">'+qaSp(z)+'</div>':"");}
 function saveSlotEdited(){try{localStorage.setItem(SLS,JSON.stringify(slotEdited));}catch(_ ){}}
 function mergeSlots(cloud){let localNewer=false;const out={},cloudN=normSlotEdited(cloud||{});
