@@ -1367,30 +1367,40 @@ function renderOrderEdit(){const q=QUESTIONS[qi];
    +'<button onclick="delEditTok('+k+')" title="刪除這個詞">✕</button></span>').join("")
  +'</div><div class="ordadd"><input type="text" id="ordNewTok" placeholder="新增詞彙（可一次輸入多個，用空白分開）">'
  +'<button onclick="addEditTok()">＋新增詞彙</button></div>'
+ +'<p class="small" id="ordEditMsg" style="font-weight:700;color:var(--dark)"></p>'
  +'<div><button class="primary" onclick="saveOrderQ()">儲存本題答案</button>'
  +'<button onclick="resetOrderQ()">還原預設</button></div>'
  +'<p class="small">儲存後檢查答案會用修改後的語序，並自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室語序練習獨立保存。</p></div>';}
-function syncEditToks(){$$("#orderEdit .ordtok input").forEach((inp,k)=>{editToks[k]=inp.value.trim();});}
+function syncEditToks(){const inps=$$("#orderEdit .ordtok input");editToks.length=inps.length;inps.forEach((inp,k)=>{editToks[k]=inp.value.trim();});}
 function editTokText(k,v){editToks[k]=v.trim();}
 function moveEditTok(k,d){syncEditToks();const j=k+d;if(j<0||j>=editToks.length)return;
  [editToks[k],editToks[j]]=[editToks[j],editToks[k]];renderOrderEdit();}
 function delEditTok(k){syncEditToks();editToks.splice(k,1);renderOrderEdit();}
 function addEditTok(){syncEditToks();const v=$("#ordNewTok").value.trim();if(!v)return;
  editToks.push(...v.split(/\s+/).filter(Boolean));renderOrderEdit();}
+function closeOrderEdit(){orderEditing=false;$("#orderEditBtn").textContent="編輯本題答案";
+ $("#orderEdit").style.display="none";}
 function saveOrderQ(fromFinish){syncEditToks();
  const zh=$("#ordZh").value.trim(),toks=editToks.map(t=>t.trim()).filter(Boolean);
- if(!zh||!toks.length){$("#orderMsg").textContent="中文句子和語序詞彙都不能空白喔";return false;}
+ if(!zh||!toks.length){const m="中文句子和語序詞彙都不能空白喔";$("#orderMsg").textContent=m;
+  const em=$("#ordEditMsg");if(em)em.textContent=m;return false;}
  const d=DEFAULT_QUESTIONS[qi];
  const ts=Math.max(Date.now(),((orderEdited[qi]||{}).ts||0)+1,orderCloudTs+1);
  orderEdited[qi]=(zh===d.zh&&toks.join(" ")===d.toks.join(" "))
   ?{deleted:true,ts:ts}:{zh:zh,toks:toks,ts:ts};
  orderDirty[qi]=true;
- QUESTIONS[qi]={zh:zh,toks:[...toks]};saveOrderEdited();delete done[qi];renderQ();
- saveOrderCloud("已儲存本題答案");return true;}
+ QUESTIONS[qi]={zh:zh,toks:[...toks]};saveOrderEdited();delete done[qi];
+ /* 儲存後關閉編輯框，確認訊息就在下方看得到（之前框不關、訊息在畫面外，
+    老師以為沒存到） */
+ closeOrderEdit();renderQ();
+ saveOrderCloud("已儲存本題答案");
+ const om=$("#orderMsg");if(om&&om.scrollIntoView)om.scrollIntoView({block:"nearest"});
+ return true;}
 function resetOrderQ(){orderEdited[qi]={deleted:true,ts:Math.max(Date.now(),((orderEdited[qi]||{}).ts||0)+1,orderCloudTs+1)};
  orderDirty[qi]=true;
  QUESTIONS[qi]={zh:DEFAULT_QUESTIONS[qi].zh,toks:[...DEFAULT_QUESTIONS[qi].toks]};
- saveOrderEdited();delete done[qi];editToks=[...QUESTIONS[qi].toks];renderQ();
+ saveOrderEdited();delete done[qi];editToks=[...QUESTIONS[qi].toks];
+ if(orderEditing)closeOrderEdit();renderQ();
  saveOrderCloud("已還原預設答案");}
 renderQ();setupTokDnd();loadOrderCloud();
 /* task card */
