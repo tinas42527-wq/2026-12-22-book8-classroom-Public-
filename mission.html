@@ -1063,6 +1063,38 @@ renderAll();renderCats();renderScript();setCatStatus(missionCatsEdited()?"已保
 </script><style>
 nav a.tab-on{background:var(--accent,#9678ad)!important;color:#fff!important;border-color:var(--accent,#9678ad)!important;font-weight:800}
 .tab-hidden{display:none!important}
+nav button.proj-btn{flex:none;font:inherit;font-size:14px;font-weight:800;padding:8px 14px;border-radius:999px;border:1.5px solid var(--accent,#9678ad);background:#fff;color:var(--dark,#6f5585);cursor:pointer;white-space:nowrap}
+nav button.proj-btn.on{background:var(--accent,#9678ad);color:#fff}
+body.proj-big .sent .g,body.proj-big .sent .g .tok{font-size:27px;line-height:1.55}
+body.proj-big .sent .z{font-size:21px;line-height:1.6}
+body.proj-big .card .w{font-size:30px}
+body.proj-big .qa .q .g{font-size:clamp(34px,5vw,48px);line-height:1.5}
+body.proj-big .qa .q .z{font-size:26px;line-height:1.6}
+body.proj-big .qa .a .g{font-size:clamp(32px,4.4vw,43px);line-height:1.5}
+body.proj-big .qa .a .z{font-size:25px;line-height:1.6}
+body.proj-big .slotdesc{font-size:27px;line-height:1.65}
+body.proj-big .patex .g{font-size:clamp(34px,5.4vw,48px);line-height:1.5}
+body.proj-big .patex .z{font-size:clamp(26px,4vw,34px);line-height:1.6}
+body.proj-big button.tok{font-size:25px;padding:12px 18px}
+body.proj-big .line .g{font-size:24px;line-height:1.6}
+body.proj-big .line .z,body.proj-big .line .t{font-size:20px;line-height:1.6}
+body.proj-big .role,body.proj-big .role-tag{font-size:17px}
+body.proj-big #qZh{font-size:27px;line-height:1.6}
+body.proj-big .cat,body.proj-big .opt{font-size:19px}
+body.proj-big .sec-desc{font-size:18px;line-height:1.7}
+body.proj-big .sec-head h2,body.proj-big h2{font-size:clamp(27px,5.6vw,36px)}
+body.proj-big .task-card .body{font-size:clamp(21px,4.4vw,26px);line-height:1.65}
+body.proj-big .task-card .gloss .g{font-size:clamp(25px,5.6vw,33px);line-height:1.55}
+body.proj-big .task-card .gloss .t{font-size:21px}
+body.proj-big .script-line .g{font-size:clamp(23px,5vw,29px);line-height:1.6}
+body.proj-big .script-line .t{font-size:20px;line-height:1.6}
+body.proj-big .culture-card p,body.proj-big .culture-explain p,body.proj-big .culture-explain ul,body.proj-big .howto ol{font-size:20px;line-height:1.75}
+body.proj-big .discuss-q{font-size:clamp(24px,5.2vw,30px);line-height:1.55}
+body.proj-big #pop .word{font-size:52px}
+body.proj-big #pop .ex .g{font-size:32px;line-height:1.55}
+body.proj-big #pop .ex .z{font-size:25px;line-height:1.6}
+body.proj-big .sent .g,body.proj-big .line .g,body.proj-big .qa .g,body.proj-big .patex .g,body.proj-big .script-line .g{overflow-wrap:anywhere}
+@media(max-width:640px){body.proj-big .sent .g,body.proj-big .sent .g .tok{font-size:24px}body.proj-big .line .g{font-size:22px}body.proj-big .card .w{font-size:26px}body.proj-big button.tok{font-size:22px;padding:10px 14px}body.proj-big #pop .word{font-size:44px}}
 </style>
 <script>
 (function(){
@@ -1098,6 +1130,19 @@ function setTab(id,scroll){
   window.scrollTo({top:Math.max(0,y),behavior:"smooth"});}
 }
 window.setTab=setTab;
+var projBtn=document.createElement("button");
+projBtn.type="button";projBtn.className="proj-btn";
+function setProj(on){
+ document.body.classList.toggle("proj-big",on);
+ projBtn.classList.toggle("on",on);
+ projBtn.textContent=on?"一般字體":"投影大字";
+ projBtn.setAttribute("aria-pressed",on?"true":"false");
+ try{localStorage.setItem("tsl-proj-big",on?"1":"0");}catch(e){}
+}
+projBtn.addEventListener("click",function(){setProj(!document.body.classList.contains("proj-big"));});
+nav.appendChild(projBtn);
+var projSaved=false;try{projSaved=localStorage.getItem("tsl-proj-big")==="1";}catch(e){}
+setProj(projSaved);
 setTab(cur,false);
 ["goStation","openCard"].forEach(function(fn){
  if(typeof window[fn]==="function"){var orig=window[fn];
