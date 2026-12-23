@@ -940,19 +940,20 @@ async function syncExamples(msg){try{const cloud=(await roomCloudData(FB+EX_CLOU
   if(m.localNewer)await fbPut(EX_CLOUD,exEdited);
   exMsg=msg||"已保存（雲端）✓ 其他裝置重新整理就會看到";
  }catch(e){exMsg="已保存（本機，雲端失敗，連上網路後再改一次就會同步）";}
- if(popWord)renderExample(popWord);}
+ if(popWord&&!exEditing)renderExample(popWord);else{const m=$("#popExMsg");if(m)m.textContent=exMsg;}}
 async function loadExamplesCloud(){try{const cloud=(await roomCloudData(FB+EX_CLOUD))||{};const m=mergeExamples(cloud);
   exEdited=m.merged;persistExamples();
   if(m.localNewer){try{await fbPut(EX_CLOUD,exEdited);}catch(_ ){}}
-  if(popWord)renderExample(popWord);
+  if(popWord&&!exEditing)renderExample(popWord);
  }catch(_ ){}}
 function renderExample(w){const ex=exampleOf(w);
  $("#popExG").textContent=glossSep(ex[0]);$("#popExZ").textContent=ex[1];
  $("#popExMark").textContent=exIsEdited(w)?"（已修改）":"";
  $("#popExMsg").textContent=exMsg;
  const btn=$("#popExEditBtn");if(btn)btn.textContent=exEditing?"完成編輯":"編輯例句";
- const box=$("#popExEdit");box.style.display=exEditing?"block":"none";
- if(exEditing)box.innerHTML='<label>手語語序例句</label><input type="text" id="popExGIn" value="'+vEsc(ex[0])+'">'
+ const box=$("#popExEdit");box.style.display=exEditing?"block":"none";if(!exEditing)box.innerHTML="";
+ const _pg=$("#popExGIn"),_pz=$("#popExZIn"),_keep=(_pg&&exEditing)?[_pg.value,_pz?_pz.value:""]:null;
+ if(exEditing&&!_keep)box.innerHTML='<label>手語語序例句</label><input type="text" id="popExGIn" value="'+vEsc(ex[0])+'">'
   +'<label>中文翻譯（可留空）</label><input type="text" id="popExZIn" value="'+vEsc(ex[1])+'">'
   +'<div style="margin-top:10px"><button class="primary" onclick="saveExample()">儲存例句</button>'
   +'<button onclick="resetExample()">還原預設</button></div>';}
@@ -960,7 +961,10 @@ function toggleExampleEdit(){
  if(exEditing){const gEl=$("#popExGIn");
   if(gEl&&gEl.value.trim()){saveExample(true);return;} /* 完成編輯即儲存並關閉 */
   if(gEl){exMsg="手語語序例句不能空白喔";const m=$("#popExMsg");if(m)m.textContent=exMsg;return;}}
- exEditing=!exEditing;exMsg="";if(popWord)renderExample(popWord);}
+ exEditing=!exEditing;exMsg="";if(popWord)renderExample(popWord);
+ if(exEditing){const bx=$("#popExEdit"),gi=$("#popExGIn");
+  if(bx)bx.scrollIntoView({behavior:"smooth",block:"center"});
+  if(gi)setTimeout(()=>{gi.focus();gi.setSelectionRange(gi.value.length,gi.value.length);},80);}}
 async function saveExample(closeAfter){if(!popWord)return;const w=popWord;
  const g=$("#popExGIn").value.trim(),z=$("#popExZIn").value.trim();
  if(!g){exMsg="手語語序例句不能空白喔";const m=$("#popExMsg");if(m)m.textContent=exMsg;return;}
@@ -971,7 +975,7 @@ async function saveExample(closeAfter){if(!popWord)return;const w=popWord;
  persistExamples();exMsg="保存到雲端中…";renderExample(w);
  await syncExamples("已保存（雲端）✓ 其他裝置重新整理就會看到");}
 async function resetExample(){if(!popWord)return;const w=popWord;
- exEdited[w]={deleted:true,ts:Math.max(Date.now(),((exEdited[w]||{}).ts||0)+1)};persistExamples();
+ exEditing=false;exEdited[w]={deleted:true,ts:Math.max(Date.now(),((exEdited[w]||{}).ts||0)+1)};persistExamples();
  exMsg="保存到雲端中…";renderExample(w);
  await syncExamples("已還原預設例句（雲端）✓");}
 loadExamplesCloud();
