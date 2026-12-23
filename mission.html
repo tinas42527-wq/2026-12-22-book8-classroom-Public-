@@ -399,6 +399,13 @@ main{padding-bottom:52px}
 section{margin:30px 0 0}
 }
 
+/* 編輯/上傳/還原按鈕低調化（2026-12-23）：小字、淺邊框、弱色，靠標題列右側；
+   學習按鈕（播放/隨機換一組/檢查/抽卡/題目導覽）維持醒目不變。 */
+.deck-actions{align-items:center}
+.task-btns button:not(.primary),.qtools button,.imgbtn,#pop .exhead button,.ordedit button,#catEdit button,.vocrow button,.ordtok button,.mbtn.ghost,.mbtn.danger,.btn.ghost,.btn.danger,.meditor button,.editor button,#deckTools button{font-size:12.5px;font-weight:500;color:var(--dim);background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:32px;height:auto;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transform:none}
+.task-btns button:not(.primary):hover,.qtools button:hover,.imgbtn:hover,#pop .exhead button:hover,.ordedit button:hover,#catEdit button:hover,.vocrow button:hover,.ordtok button:hover,.mbtn.ghost:hover,.mbtn.danger:hover,.btn.ghost:hover,.btn.danger:hover,.meditor button:hover,.editor button:hover,#deckTools button:hover{background:#fff;color:var(--ink);filter:none;transform:none}
+@media (max-width:640px){.task-btns button:not(.primary),.qtools button,.imgbtn,#pop .exhead button{font-size:12.5px;padding:4px 10px;min-height:32px;height:auto}}
+
 
 body{background:#fff9fb;color:#5a4632}
 main.mwrap{max-width:1080px;padding:0 16px 64px}
