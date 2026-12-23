@@ -453,7 +453,7 @@ main{max-width:1080px;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 56px}
 <main><header class="phead"><span class="book-tag">臺灣手語</span><h1>第 8 冊<span class="book-name">《去餐廳吃飯》</span></h1>
 <p class="subtitle">教師上課入口 — 點選單元卡片開啟互動網頁，或進入綜合任務單元闖關</p>
 <nav class="room-pick" id="roomPick" aria-label="選擇教室"><span class="rp-label">選擇教室</span><a data-room-pick="" href="index.html" title="共用版"><span class="rp-name">共用版</span></a><a data-room-pick="1" href="index.html?room=1" title="教室 1"><span class="rp-name">教室 1</span></a><a data-room-pick="2" href="index.html?room=2" title="教室 2"><span class="rp-name">教室 2</span></a><a data-room-pick="3" href="index.html?room=3" title="教室 3"><span class="rp-name">教室 3</span></a><a data-room-pick="4" href="index.html?room=4" title="教室 4"><span class="rp-name">教室 4</span></a></nav>
-<p class="room-pick-note">每位老師各選一間教室，課文、劇本等編輯各自保存、互不影響；圖片與詞彙例句各教室共用。教室不夠用，點「＋增加教室」自己加。</p>
+<p class="room-pick-note">每位老師各選一間教室，課文、劇本等編輯各自保存、互不影響；練習圖片與詞彙例句各教室獨立保存（第一次開啟複製共用版一次，之後共用版新增不會再流進教室）；詞彙圖片是共用圖庫。教室不夠用，點「＋增加教室」自己加。</p>
 <div class="room-btns"><button type="button" class="room-name-btn" onclick="addRoom()">＋增加教室</button><button type="button" class="room-name-btn" id="roomNameToggle" onclick="toggleRoomNameEdit()">✏️ 編輯教室名稱</button></div>
 <div class="room-name-box" id="roomNameBox" hidden><p class="rn-note">幫每間教室取老師自己的代稱（例如王老師、201班），邊打邊保存；第7–10冊與東西方節日教材共用同一份教室清單與代稱，在任一教材新增或改名，其他教材重新整理都看得到。清空就回到「教室 1」等預設名稱。教室不夠用，點「＋增加教室」自己加新的一間（只加不刪，避免誤刪別人的教室）。</p><div class="rn-grid" id="roomNameGrid"></div></div>
 <p class="room-save-note" id="roomSaveNote" role="status"></p></header>
@@ -479,7 +479,7 @@ main{max-width:1080px;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 56px}
 <b>開始闖關 <span class="arrow">→</span></b></div></a></div>
 <footer class="small" style="text-align:center;margin-top:36px;color:#a98293;font-size:14.5px;line-height:1.8">每個單元獨立開啟，只載入該單元的影片、圖片與題目；綜合任務單元融合 1–5 單元與聾人文化，點第 6 張卡進入闖關。</footer></main>
 <script>
-/* 教室分流 ?room=N：課文/句型/劇本/詞彙/練習題/語序/任務卡組各教室獨立保存，圖片與例句共用 */
+/* 教室分流 ?room=N：課文/句型/劇本/詞彙/練習題/語序/任務卡組/練習圖片/例句各教室獨立保存；詞彙圖片為學習網站共用圖庫 */
 const ROOM=(()=>{try{const r=new URLSearchParams(location.search).get("room")||"";return /^[A-Za-z0-9_-]{1,24}$/.test(r)?r:"";}catch(_){return "";}})();
 const ROOM_SUFFIX=ROOM?"_room"+ROOM:"";
 const ROOM_QS=ROOM?"?room="+encodeURIComponent(ROOM):"";
@@ -490,16 +490,38 @@ function showRoomBadge(){if(!ROOM||document.querySelector("[data-room-pick]"))re
    同一鍵的並發讀取共用同一個 promise，避免複製的 PUT 蓋掉老師剛存的內容。 */
 const _roomInFlight={};
 function _cloudEmpty(d){return d==null||(typeof d==="object"&&Object.keys(d).length===0);}
+/* 每把教室雲端鍵各自的「已初始化」標記（雲端 <鍵>__init＋本機 localStorage）：
+   教室第一次開啟只複製共用版一次（共用版當時是空的也一樣標記），之後永不再複製，
+   所以共用版後來新增的照片/編輯不會再流進已開啟過的教室。
+   既有教室已有資料時直接標記、不複製。標記逐鍵獨立，避免第一把鍵
+   （例如課文）複製完就擋住其他鍵（例如圖片）第一次複製。 */
+function _roomInitMark(url){const base=url.replace(/\.json$/,"");
+ return{cloud:base+"__init.json",local:"roomInit:"+base};}
+async function _roomSetInit(url){const m=_roomInitMark(url);
+ try{localStorage.setItem(m.local,"1");}catch(_){}
+ try{await fetch(m.cloud,{method:"PUT",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({ts:Date.now()})});}catch(_){}}
 async function roomCloudData(url){
  if(!ROOM||url.indexOf(ROOM_SUFFIX)<0){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();}
  if(_roomInFlight[url])return _roomInFlight[url];
  const p=(async()=>{
   const r=await fetch(url);if(!r.ok)throw new Error(r.status);const d=await r.json();
-  if(!_cloudEmpty(d))return d;
+  const m=_roomInitMark(url);
+  let localInit=false;try{localInit=!!localStorage.getItem(m.local);}catch(_){}
+  if(!_cloudEmpty(d)){if(!localInit)_roomSetInit(url);return d;}
+  if(localInit){_roomSetInit(url);return d;}
+  let cloudInit=false;
+  try{const mr=await fetch(m.cloud);if(!mr.ok)return d;cloudInit=!!(await mr.json());}
+  catch(_){return d;}
+  if(cloudInit){try{localStorage.setItem(m.local,"1");}catch(_){}return d;}
   const sr=await fetch(url.replace(ROOM_SUFFIX,""));if(!sr.ok)return d;
-  const sd=await sr.json();if(_cloudEmpty(sd))return d;
-  try{await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(sd)});}catch(_){}
-  return sd;})();
+  const sd=await sr.json();
+  if(!_cloudEmpty(sd)){
+   try{const pr=await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(sd)});if(!pr.ok)return sd;}
+   catch(_){return sd;}}
+  await _roomSetInit(url);
+  return _cloudEmpty(sd)?d:sd;})();
  _roomInFlight[url]=p;
  try{return await p;}finally{if(_roomInFlight[url]===p)delete _roomInFlight[url];}}
 /* 教室清單＋老師代稱：每一冊各自獨立（不分教室，但分冊），存本冊雲端鍵
