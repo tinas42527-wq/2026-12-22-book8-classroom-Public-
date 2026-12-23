@@ -1513,4 +1513,48 @@ function editLine(i,k,v){const cur=edited[i]||{role:U.script[i][0],g:U.script[i]
  cur.role=U.script[i][0];cur[k]=unfill(v,i);edited[i]=cur;
  if(cur.g===U.script[i][1]&&cur.z===U.script[i][2])delete edited[i];save();}
 fixSel(-1,false);renderCats();renderScript();loadScriptCloud();
+</script><style>
+nav a.tab-on{background:var(--accent,#9678ad)!important;color:#fff!important;border-color:var(--accent,#9678ad)!important;font-weight:800}
+.tab-hidden{display:none!important}
+</style>
+<script>
+(function(){
+var PANES={lesson:["video","lesson"],vocab:["vocab"],act:["act"],order:["order"],task:["task"],
+ cards:["journey","cards"],script:["script"],culture:["culture"],howto:["howto"]};
+var LABEL={lesson:"課文",vocab:"詞彙",act:"綜合活動",order:"語序練習",task:"任務卡",
+ cards:"任務卡",script:"大挑戰",culture:"聾人文化",howto:"玩法說明"};
+var nav=document.querySelector("nav:not(.room-pick)");
+if(!nav)return;
+var tabs={};
+nav.querySelectorAll('a[href^="#"]').forEach(function(a){
+ var id=a.getAttribute("href").slice(1);
+ if(id==="video"){a.remove();return;}
+ if(!PANES[id]||!document.getElementById(id))return;
+ a.textContent=LABEL[id]||a.textContent;
+ a.setAttribute("role","tab");a.dataset.tab=id;tabs[id]=a;
+ a.addEventListener("click",function(e){e.preventDefault();setTab(id,true);});
+});
+var keys=Object.keys(tabs);if(!keys.length)return;
+var cur=keys[0];
+var hash=(location.hash||"").slice(1);
+if(hash==="video")hash="lesson";
+if(tabs[hash])cur=hash;
+function setTab(id,scroll){
+ if(!tabs[id])return;cur=id;
+ keys.forEach(function(k){
+  tabs[k].classList.toggle("tab-on",k===id);
+  tabs[k].setAttribute("aria-selected",k===id?"true":"false");
+  PANES[k].forEach(function(sid){var el=document.getElementById(sid);
+   if(el)el.classList.toggle("tab-hidden",k!==id);});
+ });
+ if(scroll){var y=nav.getBoundingClientRect().top+window.scrollY-4;
+  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});}
+}
+window.setTab=setTab;
+setTab(cur,false);
+["goStation","openCard"].forEach(function(fn){
+ if(typeof window[fn]==="function"){var orig=window[fn];
+  window[fn]=function(){setTab("cards",false);return orig.apply(this,arguments);};}
+});
+})();
 </script></body></html>
