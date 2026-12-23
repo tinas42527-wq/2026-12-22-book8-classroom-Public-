@@ -947,16 +947,18 @@ function toggleCatEditM(){editingCats=!editingCats;const b=document.querySelecto
  const e=document.querySelector("#catEdit");if(e)e.style.display=editingCats?"":"none";if(editingCats)renderCatEditM();}
 function renderCatEditM(){const e=document.querySelector("#catEdit");if(!e)return;
  e.innerHTML='<p class="sec-desc">改類別名稱或選項（按鈕文字／手語語序／中文），也可新增／刪除選項；修改自動保存到雲端，其他裝置重新整理就會看到。類別數目固定（劇本句子依類別對應）。</p>'
- +SCRIPT_CATS.map((c,i)=>'<div class="cat-box" style="margin-bottom:12px"><input value="'+esc(c.title)+'" onchange="renameMissionCat('+i+',this.value)" style="font-weight:700;max-width:200px" aria-label="類別名稱"> <span class="from" style="background:'+c.color+'">'+esc(c.from)+'</span>'
- +c.options.map((o,j)=>'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input value="'+esc(o.label)+'" onchange="renameMissionOpt('+i+','+j+',\'label\',this.value)" style="max-width:150px" aria-label="按鈕文字"><input value="'+esc(o.g)+'" onchange="renameMissionOpt('+i+','+j+',\'g\',this.value)" style="max-width:200px" aria-label="手語語序"><input value="'+esc(o.t)+'" onchange="renameMissionOpt('+i+','+j+',\'t\',this.value)" style="max-width:200px" aria-label="中文"><button type="button" onclick="delMissionOpt('+i+','+j+')" title="刪除這個選項">✕</button></div>').join("")
+ +SCRIPT_CATS.map((c,i)=>'<div class="cat-box" style="margin-bottom:12px"><input value="'+esc(c.title)+'" oninput="renameMissionCat('+i+',this.value,true)" onchange="renameMissionCat('+i+',this.value)" style="font-weight:700;max-width:200px" aria-label="類別名稱"> <span class="from" style="background:'+c.color+'">'+esc(c.from)+'</span>'
+ +c.options.map((o,j)=>'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input value="'+esc(o.label)+'" oninput="renameMissionOpt('+i+','+j+',\'label\',this.value,true)" onchange="renameMissionOpt('+i+','+j+',\'label\',this.value)" style="max-width:150px" aria-label="按鈕文字"><input value="'+esc(o.g)+'" oninput="renameMissionOpt('+i+','+j+',\'g\',this.value,true)" onchange="renameMissionOpt('+i+','+j+',\'g\',this.value)" style="max-width:200px" aria-label="手語語序"><input value="'+esc(o.t)+'" oninput="renameMissionOpt('+i+','+j+',\'t\',this.value,true)" onchange="renameMissionOpt('+i+','+j+',\'t\',this.value)" style="max-width:200px" aria-label="中文"><button type="button" onclick="delMissionOpt('+i+','+j+')" title="刪除這個選項">✕</button></div>').join("")
  +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><input id="newMissionLabel'+i+'" placeholder="新增選項文字" style="max-width:150px"><input id="newMissionG'+i+'" placeholder="手語語序（可空）" style="max-width:200px"><input id="newMissionT'+i+'" placeholder="中文（可空）" style="max-width:200px"><button type="button" onclick="addMissionOpt('+i+')">＋新增</button></div></div>').join("");}
-function catFailM(m){notice(m);if(editingCats)renderCatEditM();}
-function afterMissionCatChange(msg){SCRIPT_CATS.forEach(c=>{if(sel[c.key]!=null)sel[c.key]=Math.max(0,Math.min(c.options.length-1,sel[c.key]|0));});
- applySelection(Object.assign({},sel));if(editingCats)renderCatEditM();setCatStatus("保存到雲端中…");if(msg)notice(msg);}
-function renameMissionCat(i,v){v=v.trim();if(!v)return catFailM("類別名稱不能空白");SCRIPT_CATS[i].title=v;afterMissionCatChange();}
-function renameMissionOpt(i,j,f,v){v=v.trim();if(f==="label"){if(!v)return catFailM("選項文字不能空白");
-  if(v!==SCRIPT_CATS[i].options[j].label&&SCRIPT_CATS[i].options.some(o=>o.label===v))return catFailM("這個類別已有相同選項");}
- SCRIPT_CATS[i].options[j][f]=v;afterMissionCatChange();}
+function catFailM(m){notice(m);}
+function afterMissionCatChange(msg,live){SCRIPT_CATS.forEach(c=>{if(sel[c.key]!=null)sel[c.key]=Math.max(0,Math.min(c.options.length-1,sel[c.key]|0));});
+ applySelection(Object.assign({},sel));if(editingCats&&!live)renderCatEditM();setCatStatus("保存到雲端中…");if(msg)notice(msg);}
+function renameMissionCat(i,v,live){const t=v.trim();if(!t){if(!live)catFailM("類別名稱不能空白");return;}
+ if(SCRIPT_CATS[i].title===t)return;SCRIPT_CATS[i].title=t;afterMissionCatChange("",live);}
+function renameMissionOpt(i,j,f,v,live){v=v.trim();if(f==="label"){if(!v){if(!live)catFailM("選項文字不能空白");return;}
+  if(v!==SCRIPT_CATS[i].options[j].label&&SCRIPT_CATS[i].options.some(o=>o.label===v)){if(!live)catFailM("這個類別已有相同選項");return;}}
+ if(SCRIPT_CATS[i].options[j][f]===v)return;
+ SCRIPT_CATS[i].options[j][f]=v;afterMissionCatChange("",live);}
 function addMissionOpt(i){const lab=document.querySelector("#newMissionLabel"+i).value.trim();
  const g=document.querySelector("#newMissionG"+i).value.trim(),t=document.querySelector("#newMissionT"+i).value.trim();
  if(!lab)return catFailM("新增選項文字不能空白");

@@ -768,8 +768,8 @@ function renderLesson(){const lc=$("#lessonCount");if(lc)lc.textContent="課文 
   const vid=i<U.times.length?'<button onclick="playSentence('+i+')">▶ 影片</button>'
    :'<button disabled title="新增的句子沒有對應的影片時間">無影片時間</button>';
   if(lessonEditing)return '<div class="sent"><div style="flex:1">'
-   +'<input type="text" value="'+lEsc(s.g)+'" placeholder="手語語序" onchange="lessonText('+i+',\'g\',this.value)">'
-   +'<input type="text" value="'+lEsc(s.z)+'" placeholder="中文翻譯（可留空）" onchange="lessonText('+i+',\'z\',this.value)"></div>'
+   +'<input type="text" data-lesson="'+i+':g" value="'+lEsc(s.g)+'" placeholder="手語語序" oninput="lessonText('+i+',\'g\',this.value,true)" onchange="lessonText('+i+',\'g\',this.value)">'
+   +'<input type="text" data-lesson="'+i+':z" value="'+lEsc(s.z)+'" placeholder="中文翻譯（可留空）" oninput="lessonText('+i+',\'z\',this.value,true)" onchange="lessonText('+i+',\'z\',this.value)"></div>'
    +'<div>'+vid+'<button onclick="delLesson('+i+')" title="刪除這一句">✕</button></div></div>';
   return '<div class="sent"><div style="flex:1"><div class="g">'+glossHtml(s.g)+'</div>'
    +(s.z?'<div class="z">'+lEsc(s.z)+'</div>':"")+'</div>'+vid+'</div>';}).join("")
@@ -779,10 +779,10 @@ function renderLesson(){const lc=$("#lessonCount");if(lc)lc.textContent="課文 
    +'<div style="margin-top:10px"><button class="primary" onclick="addLesson()">＋新增這一句</button></div>'
    +'<p class="small">影片時間依句序對應：原有句子改文字不影響播放；新增的句子沒有對應影片時間；刪掉一句，後面的句子會往前遞補時間。</p></div>':"");}
 function saveLesson(note){lessonDirty=true;lessonTs=Date.now();
- try{localStorage.setItem(LLS,JSON.stringify({lesson:lessonList.map(s=>[s.g,s.z]),ts:lessonTs}));}catch(_){}
+ try{localStorage.setItem(LLS,JSON.stringify({lesson:lessonList.map(s=>[s.g.trim(),s.z.trim()]),ts:lessonTs}));}catch(_){}
  const msg=$("#lessonMsg");if(msg)msg.textContent=(note?note+"・":"")+"保存到雲端中…";
  clearTimeout(lessonSaveTimer);
- lessonSaveTimer=setTimeout(async()=>{const payload={lesson:lessonList.map(s=>[s.g,s.z]),ts:lessonTs};
+ lessonSaveTimer=setTimeout(async()=>{const payload={lesson:lessonList.map(s=>[s.g.trim(),s.z.trim()]),ts:lessonTs};
   try{await fbPut(LESSON_CLOUD,payload);
    if(msg)msg.textContent=(note?note+"・":"")+"已保存（雲端）✓ 其他裝置重新整理就會看到";
   }catch(e){if(msg)msg.textContent=(note?note+"・":"")+"已保存（本機，雲端失敗，連上網路後再改一次就會同步）";}},600);}
@@ -790,16 +790,27 @@ async function loadLessonCloud(){try{const d=await roomCloudData(FB+LESSON_CLOUD
   if(lessonDirty)return; /* user already edited: keep theirs, saveLesson will push */
   const nl=d&&normLesson(d.lesson);
   if(nl){if((d.ts||0)>=lessonTs){lessonList=nl;lessonTs=d.ts||0;
-    try{localStorage.setItem(LLS,JSON.stringify({lesson:lessonList.map(s=>[s.g,s.z]),ts:lessonTs}));}catch(_){}
+    try{localStorage.setItem(LLS,JSON.stringify({lesson:lessonList.map(s=>[s.g.trim(),s.z.trim()]),ts:lessonTs}));}catch(_){}
     renderLesson();const msg=$("#lessonMsg");if(msg&&lessonIsEdited())msg.textContent="已載入雲端課文 ✓";}
    else saveLesson(); /* local newer (offline edits): push up */}
   else if(lessonTs)saveLesson(); /* nothing in cloud yet: upload local */
  }catch(e){}}
-function toggleLessonEdit(){lessonEditing=!lessonEditing;renderLesson();}
-function lessonText(i,k,v){v=v.trim();
- if(k==="g"&&!v){renderLesson();const msg=$("#lessonMsg");if(msg)msg.textContent="手語語序不能空白，這一句沒有改";return;}
- if(lessonList[i][k]===v)return;
- lessonList[i][k]=v;renderLesson();saveLesson();}
+function toggleLessonEdit(){
+ if(lessonEditing){/* 完成編輯：先同步欄位（失焦 change 不重繪、不移位按鈕），驗證後一次存檔關閉 */
+  document.querySelectorAll("[data-lesson]").forEach(inp=>{const[i,k]=inp.dataset.lesson.split(":");if(lessonList[+i])lessonList[+i][k]=inp.value;});
+  if(lessonList.some(x=>!x.g.trim())){const msg=$("#lessonMsg");if(msg)msg.textContent="手語語序不能空白，請補上再按完成編輯";return;}
+  lessonList.forEach(x=>{x.g=x.g.trim();x.z=x.z.trim();});
+  lessonEditing=false;renderLesson();saveLesson();return;}
+ lessonEditing=true;renderLesson();}
+function lessonText(i,k,v,live){
+ if(live){/* 邊打邊存，不重繪（重繪會閃爍、移位完成編輯按鈕使點擊遺失） */
+  if(lessonList[i][k]===v)return;lessonList[i][k]=v;
+  const m=$("#lessonMark");if(m)m.textContent=lessonIsEdited()?"（已修改）":"";
+  if(k==="g"&&!v.trim())return; /* 暫時空白不存，避免重載遺失該句；完成編輯時驗證 */
+  saveLesson();return;}
+ /* 失焦：只同步去頭尾空白，不重繪、不改訊息，按鈕位置不變、點擊不遺失 */
+ const t=v.trim();if(lessonList[i][k].trim()===t){lessonList[i][k]=t;return;}
+ lessonList[i][k]=t;if(k==="g"&&!t)return;saveLesson();}
 function delLesson(i){if(lessonList.length<=1){const msg=$("#lessonMsg");if(msg)msg.textContent="課文至少保留一句喔";return;}
  lessonList.splice(i,1);renderLesson();saveLesson("已刪除一句");}
 function addLesson(){const g=$("#newLessonG").value.trim(),z=$("#newLessonZ").value.trim();
@@ -868,14 +879,16 @@ function renderVocab(){io.disconnect();
  $("#vocabGrid").innerHTML=vocabList.map(w=>'<div class="card" data-w="'+vEsc(w)+'"><div class="noimg">載入中…</div><div class="w">'+vEsc(w)+'</div></div>').join("");
  $$("#vocabGrid .card").forEach(c=>{c.onclick=()=>showVocab(c.dataset.w,c.dataset.src);io.observe(c);});
  $("#vocabMark").textContent=vocabIsEdited()?"（已修改）":"";}
-function toggleVocabEdit(){vocabEditing=!vocabEditing;
- $("#vocabEditBtn").textContent=vocabEditing?"完成編輯":"編輯詞彙";
- $("#vocabEdit").style.display=vocabEditing?"block":"none";
- if(vocabEditing){editVocab=[...vocabList];renderVocabEdit();}}
+function toggleVocabEdit(){
+ if(vocabEditing){if(!saveVocab(true))return; /* 完成編輯即儲存，驗證不過留在編輯 */
+  vocabEditing=false;$("#vocabEditBtn").textContent="編輯詞彙";
+  $("#vocabEdit").style.display="none";return;}
+ vocabEditing=true;$("#vocabEditBtn").textContent="完成編輯";
+ $("#vocabEdit").style.display="block";editVocab=[...vocabList];renderVocabEdit();}
 function renderVocabEdit(msg){$("#vocabEdit").innerHTML='<div class="ordedit"><b style="color:var(--dark)">編輯本單元詞彙</b>'
  +'<label>詞彙（可改名、← → 移動順序、✕ 刪除）</label><div class="vocrows">'
  +editVocab.map((w,k)=>'<span class="vocrow"><button onclick="moveVocab('+k+',-1)" title="往前移">←</button>'
-   +'<input type="text" value="'+vEsc(w)+'" onchange="vocabText('+k+',this.value)">'
+   +'<input type="text" value="'+vEsc(w)+'" oninput="vocabText('+k+',this.value)" onchange="vocabText('+k+',this.value)">'
    +'<button onclick="moveVocab('+k+',1)" title="往後移">→</button>'
    +'<button onclick="delVocab('+k+')" title="刪除這個詞">✕</button></span>').join("")
  +'</div><div class="ordadd"><input type="text" id="vocabNew" placeholder="新增詞彙（可一次輸入多個，用空白分開）">'
@@ -890,12 +903,13 @@ function moveVocab(k,d){syncEditVocab();const j=k+d;if(j<0||j>=editVocab.length)
 function delVocab(k){syncEditVocab();editVocab.splice(k,1);renderVocabEdit();}
 function addVocab(){syncEditVocab();const v=$("#vocabNew").value.trim();if(!v)return;
  editVocab.push(...v.split(/\s+/).filter(Boolean));renderVocabEdit();}
-function saveVocab(){syncEditVocab();
+function saveVocab(fromFinish){syncEditVocab();
  const seen=new Set(),cl=[];
  editVocab.map(w=>w.trim()).filter(Boolean).forEach(w=>{if(!seen.has(w)){seen.add(w);cl.push(w);}});
- if(!cl.length){renderVocabEdit("詞彙不能全部刪掉，至少留一個喔");return;}
+ if(!cl.length){renderVocabEdit("詞彙不能全部刪掉，至少留一個喔");return false;}
  vocabList=cl;editVocab=[...cl];vocabDeleted=!vocabIsEdited();
- renderVocab();renderVocabEdit("已儲存詞彙・保存到雲端中…");saveVocabCloud("已儲存詞彙");}
+ renderVocab();if(!fromFinish)renderVocabEdit("已儲存詞彙・保存到雲端中…");
+ saveVocabCloud("已儲存詞彙");return true;}
 function resetVocab(){vocabList=[...U.vocab];editVocab=[...U.vocab];vocabDeleted=true;
  renderVocab();if(vocabEditing)renderVocabEdit("已還原預設詞彙・保存到雲端中…");
  saveVocabCloud("已還原預設詞彙");}
@@ -942,10 +956,15 @@ function renderExample(w){const ex=exampleOf(w);
   +'<label>中文翻譯（可留空）</label><input type="text" id="popExZIn" value="'+vEsc(ex[1])+'">'
   +'<div style="margin-top:10px"><button class="primary" onclick="saveExample()">儲存例句</button>'
   +'<button onclick="resetExample()">還原預設</button></div>';}
-function toggleExampleEdit(){exEditing=!exEditing;exMsg="";if(popWord)renderExample(popWord);}
-async function saveExample(){if(!popWord)return;const w=popWord;
+function toggleExampleEdit(){
+ if(exEditing){const gEl=$("#popExGIn");
+  if(gEl&&gEl.value.trim()){saveExample(true);return;} /* 完成編輯即儲存並關閉 */
+  if(gEl){exMsg="手語語序例句不能空白喔";const m=$("#popExMsg");if(m)m.textContent=exMsg;return;}}
+ exEditing=!exEditing;exMsg="";if(popWord)renderExample(popWord);}
+async function saveExample(closeAfter){if(!popWord)return;const w=popWord;
  const g=$("#popExGIn").value.trim(),z=$("#popExZIn").value.trim();
- if(!g){exMsg="手語語序例句不能空白喔";renderExample(w);return;}
+ if(!g){exMsg="手語語序例句不能空白喔";const m=$("#popExMsg");if(m)m.textContent=exMsg;return;}
+ if(closeAfter)exEditing=false;
  const d=defaultExampleOf(w);
  const ts=Math.max(Date.now(),((exEdited[w]||{}).ts||0)+1);
  exEdited[w]=(g===d[0]&&z===d[1])?{deleted:true,ts:ts}:{g:g,z:z,ts:ts};
@@ -1034,7 +1053,11 @@ function renderPattern(i){curPat=i;renderPatBtns();const p=patList[i];
  }
  $("#patterns").innerHTML=h;}
 function switchPattern(i){patEditing=false;patMsg="";patDraftG="";patDraftZ="";renderPattern(i);}
-function togglePatEdit(){patEditing=!patEditing;patMsg="";renderPattern(curPat);}
+function togglePatEdit(){
+ if(patEditing){const p=patList[curPat];p.title=p.title.trim();p.formula=p.formula.trim();
+  p.examples.forEach(e=>{e[0]=e[0].trim();e[1]=e[1].trim();});
+  patEditing=false;patMsg="";renderPattern(curPat);savePattern();return;}
+ patEditing=true;patMsg="";renderPattern(curPat);}
 function savePattern(note){const i=curPat;patDirty[i]=true;
  const ts=Math.max(Date.now(),((patEdited[i]||{}).ts||0)+1,patCloudTs+1);
  patEdited[i]=patIsEdited(i)
@@ -1072,16 +1095,16 @@ function patField(k,v,live){
   if(patList[curPat][k]===v)return;
   patList[curPat][k]=v;savePattern();return;}
  v=v.trim();
- if(k==="formula"&&!v){patMsg="句型公式不能空白，這一項沒有改";renderPattern(curPat);return;}
- if(patList[curPat][k]===v)return;
+ if(k==="formula"&&!v){patMsg="句型公式不能空白，這一項沒有改";const e=$("#patMsg");if(e)e.textContent=patMsg;return;}
+ if(patList[curPat][k].trim()===v){patList[curPat][k]=v;return;}
  patList[curPat][k]=v;savePattern();}
 function patExample(j,k,v,live){const idx=k==="g"?0:1;
  if(live){if(k==="g"&&!v.trim())return;
   if(patList[curPat].examples[j][idx]===v)return;
   patList[curPat].examples[j][idx]=v;savePattern();return;}
  v=v.trim();
- if(k==="g"&&!v){patMsg="範例手語語序不能空白，這一句沒有改";renderPattern(curPat);return;}
- if(patList[curPat].examples[j][idx]===v)return;
+ if(k==="g"&&!v){patMsg="範例手語語序不能空白，這一句沒有改";const e=$("#patMsg");if(e)e.textContent=patMsg;return;}
+ if(patList[curPat].examples[j][idx].trim()===v){patList[curPat].examples[j][idx]=v;return;}
  patList[curPat].examples[j][idx]=v;savePattern();}
 function delPatExample(j){if(patList[curPat].examples.length<=1){
   patMsg="範例至少保留一句喔";renderPattern(curPat);return;}
@@ -1161,16 +1184,20 @@ function slotEditHtml(){const q=slotQA(curSlot,curQ);
  +'<div style="margin-top:10px"><button class="primary" onclick="saveSlotQ()">儲存本題</button>'
  +'<button onclick="resetSlotQ()">還原預設</button></div></div>'
  +'<p class="small" id="slotEditMsg">'+slotEsc(slotEditMsg||"手語語序顯示大字、中文顯示小字；儲存後自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室練習題獨立保存。")+'</p></div>';}
-function toggleSlotEdit(){slotEditing=!slotEditing;slotEditMsg="";renderSlot(curSlot,true);}
-function saveSlotQ(){const v={qg:$("#sqg").value.trim(),qz:$("#sqz").value.trim(),
+function toggleSlotEdit(){
+ if(slotEditing){if(saveSlotQ(true))return;return;} /* 完成編輯即儲存關閉；驗證不過留在編輯 */
+ slotEditing=true;slotEditMsg="";renderSlot(curSlot,true);}
+function saveSlotQ(closeAfter){const v={qg:$("#sqg").value.trim(),qz:$("#sqz").value.trim(),
   ag:$("#sag").value.trim(),az:$("#saz").value.trim()};
- if(!v.qg||!v.ag){slotEditMsg="題目和答案的手語語序都不能空白喔";renderSlot(curSlot,true);return;}
+ if(!v.qg||!v.ag){slotEditMsg="題目和答案的手語語序都不能空白喔";
+  const m=$("#slotEditMsg");if(m)m.textContent=slotEditMsg;return false;}
+ if(closeAfter)slotEditing=false;
  const d=slotDefaultQA(curSlot,curQ),k=curSlot+"-"+curQ;
  const ts=Math.max(Date.now(),((slotEdited[k]||{}).ts||0)+1,slotCloudTs+1);
  slotEdited[k]=(v.qg===d.qg&&v.qz===d.qz&&v.ag===d.ag&&v.az===d.az)
   ?{deleted:true,ts:ts}:{qg:v.qg,qz:v.qz,ag:v.ag,az:v.az,ts:ts};
  slotDirty[k]=true;saveSlotEdited();
- slotEditMsg="已儲存本題・保存到雲端中…";renderSlot(curSlot,true);saveSlotsCloud("已儲存本題");}
+ slotEditMsg="已儲存本題・保存到雲端中…";renderSlot(curSlot,true);saveSlotsCloud("已儲存本題");return true;}
 function resetSlotQ(){const k=curSlot+"-"+curQ;
  slotEdited[k]={deleted:true,ts:Math.max(Date.now(),((slotEdited[k]||{}).ts||0)+1,slotCloudTs+1)};
  slotDirty[k]=true;saveSlotEdited();
@@ -1320,16 +1347,18 @@ function checkOrder(){const q=QUESTIONS[qi];
 function resetOrder(){placed=[];drawToks();$("#orderMsg").textContent="";}
 function showAns(){$("#orderMsg").textContent="答案："+glossSep(QUESTIONS[qi].toks.join(" "));}
 function moveQ(d){qi=(qi+d+QUESTIONS.length)%QUESTIONS.length;renderQ();}
-function toggleOrderEdit(){orderEditing=!orderEditing;
- $("#orderEditBtn").textContent=orderEditing?"完成編輯":"編輯本題答案";
- $("#orderEdit").style.display=orderEditing?"block":"none";
- if(orderEditing){editToks=[...QUESTIONS[qi].toks];renderOrderEdit();}}
+function toggleOrderEdit(){
+ if(orderEditing){if(!saveOrderQ(true))return; /* 完成編輯即儲存，驗證不過留在編輯 */
+  orderEditing=false;$("#orderEditBtn").textContent="編輯本題答案";
+  $("#orderEdit").style.display="none";return;}
+ orderEditing=true;$("#orderEditBtn").textContent="完成編輯";
+ $("#orderEdit").style.display="block";editToks=[...QUESTIONS[qi].toks];renderOrderEdit();}
 function renderOrderEdit(){const q=QUESTIONS[qi];
  $("#orderEdit").innerHTML='<div class="ordedit"><b style="color:var(--dark)">編輯第 '+(qi+1)+' 題答案</b>'
  +'<label>中文句子</label><input type="text" id="ordZh" value="'+escHtml(q.zh)+'">'
  +'<label>正確手語語序（詞彙卡可改字、← → 移動、✕ 刪除）</label><div class="ordtoks">'
  +editToks.map((t,k)=>'<span class="ordtok"><button onclick="moveEditTok('+k+',-1)" title="往前移">←</button>'
-   +'<input type="text" value="'+escHtml(t)+'" onchange="editTokText('+k+',this.value)">'
+   +'<input type="text" value="'+escHtml(t)+'" oninput="editTokText('+k+',this.value)" onchange="editTokText('+k+',this.value)">'
    +'<button onclick="moveEditTok('+k+',1)" title="往後移">→</button>'
    +'<button onclick="delEditTok('+k+')" title="刪除這個詞">✕</button></span>').join("")
  +'</div><div class="ordadd"><input type="text" id="ordNewTok" placeholder="新增詞彙（可一次輸入多個，用空白分開）">'
@@ -1344,16 +1373,16 @@ function moveEditTok(k,d){syncEditToks();const j=k+d;if(j<0||j>=editToks.length)
 function delEditTok(k){syncEditToks();editToks.splice(k,1);renderOrderEdit();}
 function addEditTok(){syncEditToks();const v=$("#ordNewTok").value.trim();if(!v)return;
  editToks.push(...v.split(/\s+/).filter(Boolean));renderOrderEdit();}
-function saveOrderQ(){syncEditToks();
+function saveOrderQ(fromFinish){syncEditToks();
  const zh=$("#ordZh").value.trim(),toks=editToks.map(t=>t.trim()).filter(Boolean);
- if(!zh||!toks.length){$("#orderMsg").textContent="中文句子和語序詞彙都不能空白喔";return;}
+ if(!zh||!toks.length){$("#orderMsg").textContent="中文句子和語序詞彙都不能空白喔";return false;}
  const d=DEFAULT_QUESTIONS[qi];
  const ts=Math.max(Date.now(),((orderEdited[qi]||{}).ts||0)+1,orderCloudTs+1);
  orderEdited[qi]=(zh===d.zh&&toks.join(" ")===d.toks.join(" "))
   ?{deleted:true,ts:ts}:{zh:zh,toks:toks,ts:ts};
  orderDirty[qi]=true;
  QUESTIONS[qi]={zh:zh,toks:[...toks]};saveOrderEdited();delete done[qi];renderQ();
- saveOrderCloud("已儲存本題答案");}
+ saveOrderCloud("已儲存本題答案");return true;}
 function resetOrderQ(){orderEdited[qi]={deleted:true,ts:Math.max(Date.now(),((orderEdited[qi]||{}).ts||0)+1,orderCloudTs+1)};
  orderDirty[qi]=true;
  QUESTIONS[qi]={zh:DEFAULT_QUESTIONS[qi].zh,toks:[...DEFAULT_QUESTIONS[qi].toks]};
@@ -1472,23 +1501,33 @@ async function loadScriptCloud(){try{const d=await roomCloudData(FB+SCRIPT_CLOUD
  }catch(e){if(!scriptDirty)$("#saveMsg").textContent="雲端讀取失敗，使用本機保存";}}
 function renderCats(){$("#cats").innerHTML=U.cats.map((c,i)=>'<div class="cat"><b>'+escHtml(c[0])+'：</b>'+
  c[1].map((o,j)=>'<button class="'+(sel[i]===j?"sel":"")+'" onclick="pick('+i+','+j+')">'+escHtml(o)+'</button>').join("")+"</div>").join("");
- const m=$("#catMark");if(m)m.textContent=catsEdited()?"（詞彙已修改）":"";if(catEditing)renderCatEdit();}
+ const m=$("#catMark");if(m)m.textContent=catsEdited()?"（詞彙已修改）":"";if(catEditing&&!_catLive)renderCatEdit();}
 function renderScript(){const lines=scriptLines(),seen={};$("#lineCount").textContent=lines.length;
  $("#scriptBox").innerHTML=lines.map((l,i)=>'<div class="line '+roleClass(l.role,seen)+'"><span class="role">'+l.role+'</span><div style="flex:1">'+
-  (editing?'<input value="'+l.g.replace(/"/g,"&quot;")+'" onchange="editLine('+i+',\'g\',this.value)"><input value="'+l.z.replace(/"/g,"&quot;")+'" onchange="editLine('+i+',\'z\',this.value)">'
+  (editing?'<input data-line="'+i+':g" value="'+l.g.replace(/"/g,"&quot;")+'" oninput="editLine('+i+',\'g\',this.value)"><input data-line="'+i+':z" value="'+l.z.replace(/"/g,"&quot;")+'" oninput="editLine('+i+',\'z\',this.value)">'
           :'<div class="g">'+escHtml(glossSep(l.g))+(edited[i]?' <span class="small">（已修改）</span>':"")+'</div><div class="z">'+escHtml(l.z)+'</div>')+"</div></div>").join("");
  $("#roleLegend").innerHTML=Object.keys(seen).map(r=>'<span class="line r'+seen[r]+'"><span class="role">'+r+'</span></span>').join("");}
 function pick(i,j){cleanEdited();sel[i]=j;const adj=fixSel(i,false);renderCats();renderScript();save(adj?"已自動調整成合邏輯的組合":"");}
 function randomCats(){cleanEdited();sel=U.cats.map(c=>Math.floor(Math.random()*c[1].length));fixSel(-1,true);renderCats();renderScript();save();}
 function resetScript(){edited={};renderScript();save();}
-function toggleEdit(){editing=!editing;$("#editBtn").textContent=editing?"完成編輯":"編輯劇本";renderScript();}
+function toggleEdit(){
+ if(editing){document.querySelectorAll("[data-line]").forEach(inp=>{const[i,k]=inp.dataset.line.split(":");editLine(+i,k,inp.value);});
+  editing=false;$("#editBtn").textContent="編輯劇本";renderScript();save();return;}
+ editing=true;$("#editBtn").textContent="完成編輯";renderScript();}
 function toggleCatEdit(){catEditing=!catEditing;$("#catEditBtn").textContent=catEditing?"完成編輯詞彙":"編輯詞彙";$("#catEdit").style.display=catEditing?"":"none";if(catEditing)renderCatEdit();}
-function renderCatEdit(){$("#catEdit").innerHTML='<p class="small">改類別名稱或選項，也可新增／刪除選項；修改自動保存到雲端，其他裝置重新整理就會看到。類別數目固定（劇本句子依類別對應）。</p>'+U.cats.map((c,i)=>'<div class="cat"><input value="'+escHtml(c[0])+'" onchange="renameCat('+i+',this.value)" style="font-weight:700;max-width:170px">：'+c[1].map((o,j)=>'<span style="white-space:nowrap"><input value="'+escHtml(o)+'" onchange="renameOpt('+i+','+j+',this.value)" style="max-width:120px"><button onclick="delOpt('+i+','+j+')" title="刪除這個選項">✕</button></span>').join(" ")+' <span style="white-space:nowrap"><input id="newOpt'+i+'" placeholder="新增選項" style="max-width:120px"><button onclick="addOpt('+i+')">＋新增</button></span></div>').join("");}
-function catFail(msg){$("#saveMsg").textContent=msg;renderCats();}
-function afterCatChange(note){cleanEdited();fixSel(-1,false);renderCats();renderScript();save(note||"詞彙已更新");}
-function renameCat(i,v){v=v.trim();if(!v)return catFail("類別名稱不能空白");U.cats[i][0]=v;afterCatChange();}
-function renameOpt(i,j,v){v=v.trim();const old=U.cats[i][1][j];if(!v)return catFail("選項不能空白");
- if(v!==old&&U.cats[i][1].includes(v))return catFail("這個類別已有相同選項");
+function renderCatEdit(){$("#catEdit").innerHTML='<p class="small">改類別名稱或選項，也可新增／刪除選項；修改自動保存到雲端，其他裝置重新整理就會看到。類別數目固定（劇本句子依類別對應）。</p>'+U.cats.map((c,i)=>'<div class="cat"><input value="'+escHtml(c[0])+'" oninput="renameCat('+i+',this.value,true)" onchange="renameCat('+i+',this.value)" style="font-weight:700;max-width:170px">：'+c[1].map((o,j)=>'<span style="white-space:nowrap"><input value="'+escHtml(o)+'" oninput="renameOpt('+i+','+j+',this.value,true)" onchange="renameOpt('+i+','+j+',this.value)" style="max-width:120px"><button onclick="delOpt('+i+','+j+')" title="刪除這個選項">✕</button></span>').join(" ")+' <span style="white-space:nowrap"><input id="newOpt'+i+'" placeholder="新增選項" style="max-width:120px"><button onclick="addOpt('+i+')">＋新增</button></span></div>').join("");}
+function catFail(msg){$("#saveMsg").textContent=msg;}
+let _catLive=false;
+function afterCatChange(note){cleanEdited();fixSel(-1,false);
+ const keep=_catLive;_catLive=true;renderCats();_catLive=keep; /* live 時不重繪編輯框，焦點/按鈕不遺失 */
+ renderScript();save(note||"詞彙已更新");}
+function renameCat(i,v,live){const t=v.trim();
+ if(!t){if(!live)catFail("類別名稱不能空白");return;}
+ if(U.cats[i][0]===t)return;U.cats[i][0]=t;afterCatChange();}
+function renameOpt(i,j,v,live){v=v.trim();const old=U.cats[i][1][j];
+ if(!v){if(!live)catFail("選項不能空白");return;}
+ if(v===old)return;
+ if(U.cats[i][1].includes(v)){if(!live)catFail("這個類別已有相同選項");return;}
  U.cats[i][1][j]=v;
  (U.rules||[]).forEach(r=>{["iv","jv"].forEach(k=>{if(Array.isArray(r[k]))r[k]=r[k].map(x=>x===old&&((k==="iv"&&r.i===i)||(k==="jv"&&r.j===i))?v:x);});});
  afterCatChange();}
