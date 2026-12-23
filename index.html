@@ -462,7 +462,7 @@ main{max-width:1080px;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 56px}
 <nav class="room-pick" id="roomPick" aria-label="選擇教室"><span class="rp-label">選擇教室</span><a data-room-pick="" href="index.html" title="共用版"><span class="rp-name">共用版</span></a><a data-room-pick="1" href="index.html?room=1" title="教室 1"><span class="rp-name">教室 1</span></a><a data-room-pick="2" href="index.html?room=2" title="教室 2"><span class="rp-name">教室 2</span></a><a data-room-pick="3" href="index.html?room=3" title="教室 3"><span class="rp-name">教室 3</span></a><a data-room-pick="4" href="index.html?room=4" title="教室 4"><span class="rp-name">教室 4</span></a></nav>
 <p class="room-pick-note">每位老師各選一間教室，課文、劇本等編輯各自保存、互不影響；練習圖片與詞彙例句各教室獨立保存（第一次開啟複製共用版一次，之後共用版新增不會再流進教室）；詞彙圖片是共用圖庫。教室不夠用，點「＋增加教室」自己加；想讓教室跟共用版一樣，在教室裡點「重新複製共用版」（會覆蓋本教室編輯）。</p>
 <div class="room-btns"><button type="button" class="room-name-btn" onclick="addRoom()">＋增加教室</button><button type="button" class="room-name-btn" id="roomNameToggle" onclick="toggleRoomNameEdit()">✏️ 編輯教室名稱</button><button type="button" class="room-name-btn" id="recopySharedBtn" onclick="recopyShared(this)" hidden>重新複製共用版</button></div>
-<div class="room-name-box" id="roomNameBox" hidden><p class="rn-note">幫每間教室取老師自己的代稱（例如王老師、201班），邊打邊保存；第7–10冊與東西方節日教材共用同一份教室清單與代稱，在任一教材新增或改名，其他教材重新整理都看得到。清空就回到「教室 1」等預設名稱。教室不夠用，點「＋增加教室」自己加新的一間（只加不刪，避免誤刪別人的教室）。</p><div class="rn-grid" id="roomNameGrid"></div></div>
+<div class="room-name-box" id="roomNameBox" hidden><p class="rn-note">幫每間教室取老師自己的代稱（例如王老師、201班），邊打邊保存；本冊教室清單與代稱只在本冊保存，不與其他冊／節日教材共用；在本冊新增或改名，只影響第8冊。清空就回到「教室 1」等預設名稱。教室不夠用，點「＋增加教室」自己加新的一間（只加不刪，避免誤刪別人的教室）。</p><div class="rn-grid" id="roomNameGrid"></div></div>
 <p class="room-save-note" id="roomSaveNote" role="status"></p></header>
 <div class="pgrid"><a class="pcard u1" href="unit1.html">
 <div class="num"><small>單元</small><span class="digit">1</span></div>
@@ -487,56 +487,124 @@ main{max-width:1080px;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 56px}
 <footer class="small" style="text-align:center;margin-top:36px;color:#a98293;font-size:14.5px;line-height:1.8">每個單元獨立開啟，只載入該單元的影片、圖片與題目；綜合任務單元融合 1–5 單元與聾人文化，點第 6 張卡進入闖關。</footer></main>
 <script>
 /* 教室分流 ?room=N：課文/句型/劇本/詞彙/練習題/語序/任務卡組/練習圖片/例句各教室獨立保存；詞彙圖片為學習網站共用圖庫 */
-const ROOM=(()=>{try{const r=new URLSearchParams(location.search).get("room")||"";return /^[A-Za-z0-9_-]{1,24}$/.test(r)?r:"";}catch(_){return "";}})();
+const ROOM=(()=>{try{const r=new URLSearchParams(location.search).get("room")||"";return /^[A-Za-z0-9-]{1,24}$/.test(r)?r:"";}catch(_){return "";}})();
 const ROOM_SUFFIX=ROOM?"_room"+ROOM:"";
+const ROOM_FB="https://tsl-learning-5681f-default-rtdb.asia-southeast1.firebasedatabase.app";
+const ROOM_KEYS=(()=>{const ks=[];for(let u=1;u<=5;u++)["Lesson","Patterns","Vocab","Examples","Images","Slots","Order","Script"].forEach(s=>ks.push("book8unit"+u+s));ks.push("book8MissionDeck","book8MissionScript");return ks;})();
+const RECOPY_KEYS=ROOM_KEYS.slice();
+/* 本機既有使用快照（script 解析當下、任何載入器寫入本機之前擷取）：
+   本教材已有本教室的本機資料或初始化標記＝這間教室已在使用中，
+   之後未造訪過的鍵只能封印為空，絕不能再複製後來改過的共用版。 */
+const _roomLocalExisting=(()=>{if(!ROOM)return false;try{return Object.keys(localStorage).some(k=>
+ (k.startsWith("roomInit:")&&k.includes("/book8")&&k.includes(ROOM_SUFFIX))||
+ (k.startsWith("book8")&&k.endsWith(ROOM_SUFFIX)));}catch(_){return false;}})();
+/* 教室版初始化（防共用版滲入教室）：
+   - 全新教室（全部鍵無資料、無標記、本機也沒用過）第一次開啟才複製共用版當起點；
+     複製前先把 sentinel {__empty:1} 寫進教室鍵封印，再寫複製內容，
+     所以複製 PUT 失敗、標記 PUT 失敗都不會讓之後的開啟複製到更新的共用版
+     （老師仍可用「重新複製共用版」主動覆蓋）。共用版是空的也寫 sentinel 封印。
+   - 已存在的教室（任一鍵有資料/sentinel/標記，或本機用過）：未初始化的空鍵
+     一律封印 sentinel＋標記，不複製共用版（未造訪單元不會吃到共用版後來的編輯）。
+   - sentinel 讀回時視為空（回傳 null；圖片載入用 keepEmpty 取得 {__empty:1}，
+     讓雲端刪除能權威地清空本機圖片）。同一鍵並發讀取共用同一個 promise。 */
+const _roomInFlight={};
+function _isSentinel(d){return !!d&&typeof d==="object"&&!Array.isArray(d)&&Object.keys(d).length===1&&d.__empty===1;}
+function _cloudEmpty(d){return d==null||(typeof d==="object"&&Object.keys(d).length===0);}
+function _roomInitMark(url){const base=url.replace(/\.json$/,"");
+ return{cloud:base+"__init.json",local:"roomInit:"+base};}
+async function _roomPut(url,val){const r=await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},
+ body:JSON.stringify(val)});if(!r.ok)throw new Error(r.status);return r;}
+async function _roomSetInit(url){const m=_roomInitMark(url);
+ try{localStorage.setItem(m.local,"1");}catch(_){}
+ try{await _roomPut(m.cloud,{ts:Date.now()});return true;}catch(_){return false;}}
+function _roomMarkLocal(url){try{localStorage.setItem(_roomInitMark(url).local,"1");}catch(_){}}
+/* 掃描全部教室鍵（shallow，只看有無資料/標記，不下載圖片內容）判定教室是否已存在。
+   existing:true 已存在；false 全新；null 無法判定（部分讀取失敗且沒看到既有跡象）
+   ——無法判定時不複製也不封印，下次開啟再試，寧可晚一點也不要滲入。 */
+let _roomScanPromise=null;
+function _roomScan(){
+ if(_roomScanPromise)return _roomScanPromise;
+ const p=(async()=>{
+  const states={};let anyExisting=_roomLocalExisting,unknown=false;
+  await Promise.all(ROOM_KEYS.map(async k=>{
+   const url=ROOM_FB+"/"+k+ROOM_SUFFIX+".json",m=_roomInitMark(url);
+   try{
+    const rs=await Promise.all([fetch(url+"?shallow=true"),fetch(m.cloud+"?shallow=true")]);
+    if(!rs[0].ok||!rs[1].ok)throw new Error("scan");
+    const d=await rs[0].json(),mk=await rs[1].json();
+    states[k]={hasData:!_cloudEmpty(d),hasMark:!!mk};
+    if(states[k].hasData||states[k].hasMark)anyExisting=true;
+   }catch(_){states[k]=null;unknown=true;}}));
+  return{existing:anyExisting?true:(unknown?null:false),states:states};})();
+ _roomScanPromise=p;
+ p.then(r=>{if(r.existing===null&&_roomScanPromise===p)_roomScanPromise=null;},()=>{});
+ return p;}
+/* 把空鍵封印為 sentinel＋標記（寫前重讀一次，避免蓋掉同時寫入的資料）。 */
+async function _sealRoomKey(url){
+ try{const r=await fetch(url);if(!r.ok)throw new Error(r.status);const d=await r.json();
+  if(!_cloudEmpty(d)){_roomMarkLocal(url);return d;}}catch(_){return undefined;}
+ try{await _roomPut(url,{__empty:1});}catch(_){}
+ await _roomSetInit(url);
+ return{__empty:1};}
+async function roomCloudData(url,keepEmpty){
+ const out=d=>_isSentinel(d)?(keepEmpty?{__empty:1}:null):d;
+ if(!ROOM||url.indexOf(ROOM_SUFFIX)<0){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return out(await r.json());}
+ const flightKey=url+(keepEmpty?"|keepEmpty":"");
+ if(_roomInFlight[flightKey])return _roomInFlight[flightKey];
+ const p=(async()=>{
+  const r=await fetch(url);if(!r.ok)throw new Error(r.status);const d=await r.json();
+  if(!_cloudEmpty(d)){_roomMarkLocal(url);return out(d);} /* 有資料或 sentinel：已初始化，永不複製 */
+  const m=_roomInitMark(url);
+  let localInit=false;try{localInit=!!localStorage.getItem(m.local);}catch(_){}
+  if(localInit){await _sealRoomKey(url);return out({__empty:1});}
+  let cloudInit=false;
+  try{const mr=await fetch(m.cloud);if(!mr.ok)return null;cloudInit=!!(await mr.json());}
+  catch(_){return null;}
+  if(cloudInit){await _sealRoomKey(url);return out({__empty:1});}
+  const scan=await _roomScan();
+  if(scan.existing===null)return null;
+  if(scan.existing){await _sealRoomKey(url);return out({__empty:1});}
+  /* 全新教室：先封印 sentinel，再複製共用版（共用版空的就只留 sentinel）。 */
+  const sr=await fetch(url.replace(ROOM_SUFFIX,""));if(!sr.ok)return null;
+  const sd=await sr.json();
+  try{await _roomPut(url,{__empty:1});}catch(_){return null;}
+  if(_cloudEmpty(sd)||_isSentinel(sd)){await _roomSetInit(url);return out({__empty:1});}
+  try{await _roomPut(url,sd);}catch(_){await _roomSetInit(url);return sd;}
+  await _roomSetInit(url);
+  return sd;})();
+ _roomInFlight[flightKey]=p;
+ try{return await p;}finally{if(_roomInFlight[flightKey]===p)delete _roomInFlight[flightKey];}}
+/* 任一教室頁面（入口/單元/綜合任務）開啟就把全部鍵一次處理完：
+   全新教室全部複製共用版；已存在教室把剩下的空鍵封印（不複製），
+   之後共用版怎麼改都不會流進未造訪的單元。單鍵失敗不擋其他鍵，下次開啟再補；
+   本機標記齊全時直接跳過掃描。不擋畫面載入，與頁面自己的載入器共用 in-flight。 */
+async function _initAllRoomKeys(){
+ if(!ROOM)return;
+ try{
+  const allLocal=ROOM_KEYS.every(k=>{try{return !!localStorage.getItem(
+   _roomInitMark(ROOM_FB+"/"+k+ROOM_SUFFIX+".json").local);}catch(_){return false;}});
+  if(allLocal)return;
+  const scan=await _roomScan();
+  if(scan.existing===null)return;
+  const jobs=ROOM_KEYS.filter(k=>{const s=scan.states[k];return s&&!(s.hasData&&s.hasMark);});
+  for(let i=0;i<jobs.length;i+=6){
+   await Promise.all(jobs.slice(i,i+6).map(async k=>{
+    const url=ROOM_FB+"/"+k+ROOM_SUFFIX+".json",s=scan.states[k];
+    try{
+     if(s.hasData){_roomMarkLocal(url);return;}
+     if(scan.existing){await _sealRoomKey(url);return;}
+     await roomCloudData(url);
+    }catch(_){}}));}
+ }catch(_){}}
+_initAllRoomKeys();
 const ROOM_QS=ROOM?"?room="+encodeURIComponent(ROOM):"";
 function preserveRoomLinks(){if(!ROOM)return;document.querySelectorAll("a[href]:not([data-room-pick])").forEach(a=>{const h=a.getAttribute("href");if(/^(index|unit[1-5]|mission)\.html$/.test(h))a.setAttribute("href",h+ROOM_QS);});}
 function showRoomBadge(){if(!ROOM||document.querySelector("[data-room-pick]"))return;const b=document.createElement("span");b.className="room-badge";b.id="roomBadge";const t=roomLabel(ROOM)+"（本教室獨立保存）";b.textContent=t;b.title=t;const host=document.querySelector(".hero-tag,.book-tag,.kicker");if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);else if(document.body)document.body.insertBefore(b,document.body.firstChild);}
-/* 教室版第一次開啟：該教室雲端為空、共用版有編輯時，自動複製共用版當起點並寫入教室鍵；
-   之後各教室獨立保存。還原預設寫的是 tombstone/預設 payload（非空），不會被誤判為空而複製回來。
-   同一鍵的並發讀取共用同一個 promise，避免複製的 PUT 蓋掉老師剛存的內容。 */
-const _roomInFlight={};
-function _cloudEmpty(d){return d==null||(typeof d==="object"&&Object.keys(d).length===0);}
-/* 每把教室雲端鍵各自的「已初始化」標記（雲端 <鍵>__init＋本機 localStorage）：
-   教室第一次開啟只複製共用版一次（共用版當時是空的也一樣標記），之後永不再複製，
-   所以共用版後來新增的照片/編輯不會再流進已開啟過的教室。
-   既有教室已有資料時直接標記、不複製。標記逐鍵獨立，避免第一把鍵
-   （例如課文）複製完就擋住其他鍵（例如圖片）第一次複製。 */
-function _roomInitMark(url){const base=url.replace(/\.json$/,"");
- return{cloud:base+"__init.json",local:"roomInit:"+base};}
-async function _roomSetInit(url){const m=_roomInitMark(url);
- try{localStorage.setItem(m.local,"1");}catch(_){}
- try{await fetch(m.cloud,{method:"PUT",headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({ts:Date.now()})});}catch(_){}}
-async function roomCloudData(url){
- if(!ROOM||url.indexOf(ROOM_SUFFIX)<0){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();}
- if(_roomInFlight[url])return _roomInFlight[url];
- const p=(async()=>{
-  const r=await fetch(url);if(!r.ok)throw new Error(r.status);const d=await r.json();
-  const m=_roomInitMark(url);
-  let localInit=false;try{localInit=!!localStorage.getItem(m.local);}catch(_){}
-  if(!_cloudEmpty(d)){if(!localInit)_roomSetInit(url);return d;}
-  if(localInit){_roomSetInit(url);return d;}
-  let cloudInit=false;
-  try{const mr=await fetch(m.cloud);if(!mr.ok)return d;cloudInit=!!(await mr.json());}
-  catch(_){return d;}
-  if(cloudInit){try{localStorage.setItem(m.local,"1");}catch(_){}return d;}
-  const sr=await fetch(url.replace(ROOM_SUFFIX,""));if(!sr.ok)return d;
-  const sd=await sr.json();
-  if(!_cloudEmpty(sd)){
-   try{const pr=await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(sd)});if(!pr.ok)return sd;}
-   catch(_){return sd;}}
-  await _roomSetInit(url);
-  return _cloudEmpty(sd)?d:sd;})();
- _roomInFlight[url]=p;
- try{return await p;}finally{if(_roomInFlight[url]===p)delete _roomInFlight[url];}}
 /* 教室清單＋老師代稱：每一冊各自獨立（不分教室，但分冊），存本冊雲端鍵
    book8RoomNames（{names:{房號:代稱},rooms:[房號…],ts}，不加 _roomN 後綴），
    本機 localStorage 同鍵備份。在本冊新增教室或改代稱，只影響本冊，不影響其他冊/節日教材。
    舊資料沒有 rooms 時預設教室1～4，向後相容。老師可自己按「＋增加教室」加新教室，
    不必找人改程式；只加不刪，避免誤刪別人的教室。 */
-const ROOM_FB="https://tsl-learning-5681f-default-rtdb.asia-southeast1.firebasedatabase.app";
 const LS_ROOM_NAMES="book8RoomNames";
 let editingRoomNames=false;
 function sanitizeRooms(list,names){const set=new Set(["1","2","3","4"]);
@@ -624,7 +692,6 @@ function markRoomPick(){document.querySelectorAll("[data-room-pick]").forEach(a=
    ×5單元＋綜合任務卡組/大挑戰劇本；詞彙圖片是共用圖庫，不需複製）。
    先全部讀取共用版，讀不到就中止、不動本教室；逐鍵寫入後補已初始化標記，
    清掉本教室本機舊編輯再重新整理，避免舊資料在合併時復活。取消確認什麼都不做。 */
-const RECOPY_KEYS=(()=>{const ks=[];for(let u=1;u<=5;u++)["Lesson","Patterns","Vocab","Examples","Images","Slots","Order","Script"].forEach(s=>ks.push("book8unit"+u+s));ks.push("book8MissionDeck","book8MissionScript");return ks;})();
 let _recopying=false;
 async function recopyShared(btn){
  if(!ROOM||_recopying)return;
@@ -637,7 +704,7 @@ async function recopyShared(btn){
   for(const [k,d] of data){const url=ROOM_FB+"/"+k+ROOM_SUFFIX+".json";
    const r=await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
    if(!r.ok)throw new Error(k);await _roomSetInit(url);}
-  try{Object.keys(localStorage).filter(x=>x.endsWith(ROOM_SUFFIX)&&!x.startsWith("roomInit:")).forEach(x=>localStorage.removeItem(x));}catch(_){}
+  try{Object.keys(localStorage).filter(x=>x.endsWith(ROOM_SUFFIX)&&!x.startsWith("roomInit:")&&!/-mission(-stamps)?_room/.test(x)).forEach(x=>localStorage.removeItem(x));}catch(_){}
   setRoomSaveNote("已重新複製共用版，重新整理中…");location.reload();
  }catch(e){_recopying=false;if(btn){btn.disabled=false;btn.textContent="重新複製共用版";}
   setRoomSaveNote("複製失敗，請檢查網路後再試一次");}}
