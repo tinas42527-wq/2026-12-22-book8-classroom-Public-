@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
 <title>第8冊入口網站｜臺灣手語《去餐廳吃飯》</title><style>:root{--title:28px;--c1:#fdf3e3;--c2:#eccfa3;--ac:#a9713d;--dark:#5f4023;--muted:#7f664f;--sub:#6c4f35;--cf1:#eccfa3;--cf2:#d3e2c2;--cf3:#f7e3b0;--cf4:#c8dde2;--cf5:#ffffff;--accent:#a9713d;--ink:#5f4023;--dim:#7d6248;--line:#ecd9bd;--surface:#fffaf0;--lav:#c68b4e;--lavsoft:#fdf3e3;--pink:#8fae7c;--pinksoft:#eef4e6;--mint:#d9b45b;--mintsoft:#fff8e6;--butter:#e8c491;--buttersoft:#fbf0dc;--shadow:0 6px 24px rgba(169,113,61,.16);--bodybg:linear-gradient(160deg,#fdf3e3,#fffaf0 48%,#fff8e6)}
-*{box-sizing:border-box}.room-badge{display:inline-block;margin-left:8px;padding:3px 12px;border-radius:999px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.08em;vertical-align:middle}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(160deg,var(--c1),#fff 55%,var(--c2));color:#333;min-height:100vh}
+*{box-sizing:border-box}.room-badge{display:inline-block;max-width:min(78vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:8px;padding:3px 12px;border-radius:999px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.08em;vertical-align:middle}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(160deg,var(--c1),#fff 55%,var(--c2));color:#333;min-height:100vh}
 header{padding:18px 16px 10px;text-align:center}.hero{max-width:980px;margin:0 auto;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.10);border:3px solid #fff}.hero img{display:block;width:100%;height:auto}h1{margin:6px 0;color:var(--dark);font-size:clamp(24px,5vw,38px)}
 .badge{display:inline-block;background:#fff;border:2px solid var(--ac);color:var(--dark);border-radius:999px;padding:2px 14px;font-weight:700}
 nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-bottom:2px solid var(--c2)}
@@ -431,18 +431,32 @@ main{max-width:1080px;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 56px}
 .u4 h2{color:#6d5d7d}.u4 p{color:#8a7d8f}.u4 b{color:#8a6aa8}
 .u5 h2{color:#6d5570}.u5 p{color:#84606f}.u5 b{color:#a85f7d}
 .u6 b{color:#966a9e}
-.room-pick{margin:20px auto 0;display:flex;flex-wrap:nowrap;gap:8px;justify-content:center;align-items:center;width:100%;max-width:780px}
+.room-pick{margin:20px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:100%;max-width:780px}
 .room-pick .rp-label{flex:0 0 auto;white-space:nowrap;font-size:15px;font-weight:700;color:#96707f;letter-spacing:.12em}
-.room-pick a{flex:1 1 0;min-width:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 8px;border-radius:999px;background:rgba(255,255,255,.8);border:1.5px solid #e8c9d8;color:#8a5f76;font-size:16.5px;font-weight:700;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
-@media (max-width:640px){.room-pick{gap:5px}.room-pick .rp-label{display:none}.room-pick a{min-height:40px;padding:8px 2px;font-size:13.5px}}
+.room-pick a{flex:1 1 104px;max-width:168px;min-width:0;overflow:hidden;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 8px;border-radius:999px;background:rgba(255,255,255,.8);border:1.5px solid #e8c9d8;color:#8a5f76;font-size:16.5px;font-weight:700;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+@media (max-width:640px){.room-pick{gap:5px}.room-pick .rp-label{display:none}.room-pick a{flex:1 1 17%;max-width:31%;min-height:40px;padding:8px 2px;font-size:13.5px}.room-name-box .rn-grid{grid-template-columns:repeat(2,1fr)}}
 .room-pick a:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(190,120,155,.22)}
 .room-pick a.on{background:linear-gradient(120deg,#c68b4e,#e0a06a);border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(198,139,78,.45)}
+.room-pick a .rp-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .room-pick-note{margin:10px 0 0;font-size:13.5px;color:#a98293;line-height:1.7}
+.room-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.room-name-btn{margin:0;padding:5px 16px;font-size:13.5px;font-weight:700;font-family:inherit;color:#8a5f76;background:rgba(255,255,255,.85);border:1.5px solid #e8c9d8;border-radius:999px;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.room-name-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(190,120,155,.2)}
+.room-name-box{max-width:780px;margin:10px auto 0;text-align:left;background:rgba(255,255,255,.75);border:1px solid #f0d7e2;border-radius:18px;padding:14px 16px}
+.room-name-box .rn-note{margin:0 0 10px;font-size:13.5px;color:#a98293;line-height:1.7}
+.room-name-box .rn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.room-name-box label{display:block;font-weight:700;color:#7a5568;font-size:14px}
+.room-name-box input{width:100%;margin-top:4px;padding:8px 10px;font-size:15px;font-family:inherit;color:#6d5570;background:#fff;border:1.5px solid #e8c9d8;border-radius:12px;outline:none}
+.room-name-box input:focus{border-color:#d69ab2;box-shadow:0 0 0 3px rgba(214,154,178,.25)}
+.room-save-note{margin:6px 0 0;font-size:13px;color:#a98293;min-height:18px}
 </style></head><body>
 <main><header class="phead"><span class="book-tag">臺灣手語</span><h1>第 8 冊<span class="book-name">《去餐廳吃飯》</span></h1>
 <p class="subtitle">教師上課入口 — 點選單元卡片開啟互動網頁，或進入綜合任務單元闖關</p>
-<nav class="room-pick" aria-label="選擇教室"><span class="rp-label">選擇教室</span><a data-room-pick="" href="index.html">共用版</a><a data-room-pick="1" href="index.html?room=1">教室 1</a><a data-room-pick="2" href="index.html?room=2">教室 2</a><a data-room-pick="3" href="index.html?room=3">教室 3</a><a data-room-pick="4" href="index.html?room=4">教室 4</a></nav>
-<p class="room-pick-note">每位老師各選一間教室，課文、劇本等編輯各自保存、互不影響；圖片與詞彙例句各教室共用。</p></header>
+<nav class="room-pick" id="roomPick" aria-label="選擇教室"><span class="rp-label">選擇教室</span><a data-room-pick="" href="index.html" title="共用版"><span class="rp-name">共用版</span></a><a data-room-pick="1" href="index.html?room=1" title="教室 1"><span class="rp-name">教室 1</span></a><a data-room-pick="2" href="index.html?room=2" title="教室 2"><span class="rp-name">教室 2</span></a><a data-room-pick="3" href="index.html?room=3" title="教室 3"><span class="rp-name">教室 3</span></a><a data-room-pick="4" href="index.html?room=4" title="教室 4"><span class="rp-name">教室 4</span></a></nav>
+<p class="room-pick-note">每位老師各選一間教室，課文、劇本等編輯各自保存、互不影響；圖片與詞彙例句各教室共用。教室不夠用，點「＋增加教室」自己加。</p>
+<div class="room-btns"><button type="button" class="room-name-btn" onclick="addRoom()">＋增加教室</button><button type="button" class="room-name-btn" id="roomNameToggle" onclick="toggleRoomNameEdit()">✏️ 編輯教室名稱</button></div>
+<div class="room-name-box" id="roomNameBox" hidden><p class="rn-note">幫每間教室取老師自己的代稱（例如王老師、201班），邊打邊保存；第7–10冊與東西方節日教材共用同一份教室清單與代稱，在任一教材新增或改名，其他教材重新整理都看得到。清空就回到「教室 1」等預設名稱。教室不夠用，點「＋增加教室」自己加新的一間（只加不刪，避免誤刪別人的教室）。</p><div class="rn-grid" id="roomNameGrid"></div></div>
+<p class="room-save-note" id="roomSaveNote" role="status"></p></header>
 <div class="pgrid"><a class="pcard u1" href="unit1.html">
 <div class="num"><small>單元</small><span class="digit">1</span></div>
 <div><h2>你想吃什麼？</h2><p>教育部影片・課文逐句練習・詞彙卡・綜合活動・語序練習・任務卡</p>
@@ -470,7 +484,7 @@ const ROOM=(()=>{try{const r=new URLSearchParams(location.search).get("room")||"
 const ROOM_SUFFIX=ROOM?"_room"+ROOM:"";
 const ROOM_QS=ROOM?"?room="+encodeURIComponent(ROOM):"";
 function preserveRoomLinks(){if(!ROOM)return;document.querySelectorAll("a[href]:not([data-room-pick])").forEach(a=>{const h=a.getAttribute("href");if(/^(index|unit[1-5]|mission)\.html$/.test(h))a.setAttribute("href",h+ROOM_QS);});}
-function showRoomBadge(){if(!ROOM||document.querySelector("[data-room-pick]"))return;const b=document.createElement("span");b.className="room-badge";b.textContent="教室 "+ROOM+"（本教室獨立保存）";const host=document.querySelector(".hero-tag,.book-tag,.kicker");if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);else if(document.body)document.body.insertBefore(b,document.body.firstChild);}
+function showRoomBadge(){if(!ROOM||document.querySelector("[data-room-pick]"))return;const b=document.createElement("span");b.className="room-badge";b.id="roomBadge";const t=roomLabel(ROOM)+"（本教室獨立保存）";b.textContent=t;b.title=t;const host=document.querySelector(".hero-tag,.book-tag,.kicker");if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);else if(document.body)document.body.insertBefore(b,document.body.firstChild);}
 /* 教室版第一次開啟：該教室雲端為空、共用版有編輯時，自動複製共用版當起點並寫入教室鍵；
    之後各教室獨立保存。還原預設寫的是 tombstone/預設 payload（非空），不會被誤判為空而複製回來。
    同一鍵的並發讀取共用同一個 promise，避免複製的 PUT 蓋掉老師剛存的內容。 */
@@ -488,6 +502,93 @@ async function roomCloudData(url){
   return sd;})();
  _roomInFlight[url]=p;
  try{return await p;}finally{if(_roomInFlight[url]===p)delete _roomInFlight[url];}}
+/* 教室清單＋老師代稱：與東西方節日教材共用同一份（不分教室、不分冊），存共用雲端鍵
+   festivalRoomNames（{names:{房號:代稱},rooms:[房號…],ts}，不加 _roomN 後綴），
+   本機 localStorage 同鍵備份。在任一教材新增教室或改代稱，其他教材重新整理都看得到。
+   舊資料沒有 rooms 時預設教室1～4，向後相容。老師可自己按「＋增加教室」加新教室，
+   不必找人改程式；只加不刪，避免誤刪別人的教室。 */
+const ROOM_FB="https://tsl-learning-5681f-default-rtdb.asia-southeast1.firebasedatabase.app";
+const LS_ROOM_NAMES="festivalRoomNames";
+let editingRoomNames=false;
+function sanitizeRooms(list,names){const set=new Set(["1","2","3","4"]);
+ (Array.isArray(list)?list:[]).concat(Object.keys(names||{})).forEach(r=>{
+  r=String(r);if(/^[1-9][0-9]{0,2}$/.test(r))set.add(r);});
+ if(/^[1-9][0-9]{0,2}$/.test(ROOM))set.add(ROOM);
+ return[...set].sort((a,b)=>Number(a)-Number(b)).slice(0,50);}
+let roomNames=(()=>{try{const d=JSON.parse(localStorage.getItem(LS_ROOM_NAMES)||"{}");
+ const names=(d&&typeof d.names==="object"&&d.names)||{};
+ return{names,rooms:sanitizeRooms(d&&d.rooms,names),ts:(d&&d.ts)||0};}
+ catch(_){return{names:{},rooms:sanitizeRooms([],{}),ts:0};}})();
+const roomList=()=>roomNames.rooms||sanitizeRooms([],roomNames.names);
+function roomLabel(r){if(!r)return"共用版";
+ const n=String((roomNames.names||{})[r]||"").trim();return n||("教室 "+r);}
+function setRoomSaveNote(s){const e=document.getElementById("roomSaveNote");if(e)e.textContent=s;}
+function updateRoomNameDisplay(){
+ document.querySelectorAll("[data-room-pick]").forEach(a=>{const r=a.getAttribute("data-room-pick"),t=roomLabel(r);
+  a.title=t;const s=a.querySelector(".rp-name");if(s)s.textContent=t;});
+ const b=document.getElementById("roomBadge");
+ if(b&&ROOM){const t=roomLabel(ROOM)+"（本教室獨立保存）";b.textContent=t;b.title=t;}}
+let roomNamesTimer=null;
+function persistRoomNames(){roomNames.rooms=roomList();roomNames.ts=Date.now();
+ try{localStorage.setItem(LS_ROOM_NAMES,JSON.stringify(roomNames));}catch(_){}
+ updateRoomNameDisplay();setRoomSaveNote("教室清單保存中…");
+ clearTimeout(roomNamesTimer);
+ roomNamesTimer=setTimeout(()=>{fetch(ROOM_FB+"/festivalRoomNames.json",{method:"PUT",
+  headers:{"Content-Type":"application/json"},body:JSON.stringify(roomNames)})
+  .then(()=>setRoomSaveNote("教室清單已保存（雲端）"))
+  .catch(()=>setRoomSaveNote("教室清單已保存（本機），雲端稍後再試"));},600);}
+function editRoomName(r,val){roomNames.names=roomNames.names||{};val=String(val).slice(0,20);
+ if(val.trim())roomNames.names[r]=val;else delete roomNames.names[r];
+ persistRoomNames();}
+/* 入口教室選擇器：依共用清單動態產生（共用版＋全部教室），目前教室高亮；
+   連結帶 data-room-pick，preserveRoomLinks 不會再把 room 參數加到這些連結上。 */
+function renderRoomPick(){const nav=document.getElementById("roomPick");if(!nav)return;
+ nav.textContent="";
+ const lab=document.createElement("span");lab.className="rp-label";lab.textContent="選擇教室";nav.appendChild(lab);
+ ["",...roomList()].forEach(r=>{const a=document.createElement("a");
+  a.setAttribute("data-room-pick",r);a.href="index.html"+(r?"?room="+encodeURIComponent(r):"");
+  const t=roomLabel(r);a.title=t;
+  const s=document.createElement("span");s.className="rp-name";s.textContent=t;a.appendChild(s);
+  if(ROOM===r){a.className="on";a.setAttribute("aria-current","true");}
+  nav.appendChild(a);});}
+function renderRoomNameBox(){const box=document.getElementById("roomNameBox"),
+ grid=document.getElementById("roomNameGrid"),btn=document.getElementById("roomNameToggle");
+ if(btn)btn.textContent=editingRoomNames?"完成編輯":"✏️ 編輯教室名稱";
+ if(!box||!grid)return;box.hidden=!editingRoomNames;if(!editingRoomNames)return;
+ grid.textContent="";
+ roomList().forEach(r=>{const lab=document.createElement("label");lab.textContent="教室 "+r;
+  const inp=document.createElement("input");inp.setAttribute("data-room-name",r);
+  inp.value=(roomNames.names||{})[r]||"";inp.placeholder="教室 "+r;inp.maxLength=20;
+  inp.addEventListener("input",()=>editRoomName(r,inp.value));
+  lab.appendChild(inp);grid.appendChild(lab);});}
+function toggleRoomNameEdit(){editingRoomNames=!editingRoomNames;renderRoomNameBox();}
+/* 自己增加教室：編號接續現有最大號（5、6…，上限50間），存共用雲端，所有教材都看得到；
+   加完直接打開名稱編輯並聚焦新教室輸入框，讓老師馬上取自己的代稱。
+   新教室第一次開啟時，既有的 roomCloudData 邏輯會自動複製共用版當起點。 */
+function addRoom(){const rooms=roomList();
+ if(rooms.length>=50){setRoomSaveNote("教室已達上限（50 間）");return;}
+ const next=String(Math.max(...rooms.map(Number))+1);
+ roomNames.rooms=[...rooms,next];editingRoomNames=true;
+ persistRoomNames();renderRoomPick();renderRoomNameBox();
+ setRoomSaveNote("已增加"+roomLabel(next)+"，可以幫它取老師代稱，再點上方按鈕進入");
+ const inp=document.querySelector('[data-room-name="'+next+'"]');
+ if(inp){inp.scrollIntoView({block:"center"});inp.focus();}}
+async function loadRoomNames(){try{const res=await fetch(ROOM_FB+"/festivalRoomNames.json");
+ if(!res.ok)return;const d=await res.json();
+ if(!d||typeof d!=="object")return;
+ const cloudNames=(typeof d.names==="object"&&d.names)||{};
+ /* 教室清單取本機與雲端的聯集：別位老師剛加的教室不會被較新的名稱編輯蓋掉。 */
+ const merged=sanitizeRooms([...(roomNames.rooms||[]),...(Array.isArray(d.rooms)?d.rooms:[])],
+  {...roomNames.names,...cloudNames});
+ const namesNewer=(d.ts||0)>(roomNames.ts||0);
+ const roomsChanged=merged.join(",")!==roomList().join(",");
+ if(!namesNewer&&!roomsChanged)return;
+ roomNames={names:namesNewer?cloudNames:roomNames.names,rooms:merged,
+  ts:Math.max(d.ts||0,roomNames.ts||0)};
+ try{localStorage.setItem(LS_ROOM_NAMES,JSON.stringify(roomNames));}catch(_){}
+ renderRoomPick();
+ if(editingRoomNames)updateRoomNameDisplay();else{renderRoomNameBox();updateRoomNameDisplay();}
+ }catch(_){}}
 function markRoomPick(){document.querySelectorAll("[data-room-pick]").forEach(a=>{const on=a.getAttribute("data-room-pick")===ROOM;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});}
-document.addEventListener("DOMContentLoaded",()=>{preserveRoomLinks();showRoomBadge();markRoomPick();});
+document.addEventListener("DOMContentLoaded",()=>{preserveRoomLinks();showRoomBadge();renderRoomPick();renderRoomNameBox();markRoomPick();updateRoomNameDisplay();loadRoomNames();});
 </script></body></html>
