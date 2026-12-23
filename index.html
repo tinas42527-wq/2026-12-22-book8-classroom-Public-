@@ -453,8 +453,8 @@ main{max-width:1080px;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 56px}
 <main><header class="phead"><span class="book-tag">臺灣手語</span><h1>第 8 冊<span class="book-name">《去餐廳吃飯》</span></h1>
 <p class="subtitle">教師上課入口 — 點選單元卡片開啟互動網頁，或進入綜合任務單元闖關</p>
 <nav class="room-pick" id="roomPick" aria-label="選擇教室"><span class="rp-label">選擇教室</span><a data-room-pick="" href="index.html" title="共用版"><span class="rp-name">共用版</span></a><a data-room-pick="1" href="index.html?room=1" title="教室 1"><span class="rp-name">教室 1</span></a><a data-room-pick="2" href="index.html?room=2" title="教室 2"><span class="rp-name">教室 2</span></a><a data-room-pick="3" href="index.html?room=3" title="教室 3"><span class="rp-name">教室 3</span></a><a data-room-pick="4" href="index.html?room=4" title="教室 4"><span class="rp-name">教室 4</span></a></nav>
-<p class="room-pick-note">每位老師各選一間教室，課文、劇本等編輯各自保存、互不影響；練習圖片與詞彙例句各教室獨立保存（第一次開啟複製共用版一次，之後共用版新增不會再流進教室）；詞彙圖片是共用圖庫。教室不夠用，點「＋增加教室」自己加。</p>
-<div class="room-btns"><button type="button" class="room-name-btn" onclick="addRoom()">＋增加教室</button><button type="button" class="room-name-btn" id="roomNameToggle" onclick="toggleRoomNameEdit()">✏️ 編輯教室名稱</button></div>
+<p class="room-pick-note">每位老師各選一間教室，課文、劇本等編輯各自保存、互不影響；練習圖片與詞彙例句各教室獨立保存（第一次開啟複製共用版一次，之後共用版新增不會再流進教室）；詞彙圖片是共用圖庫。教室不夠用，點「＋增加教室」自己加；想讓教室跟共用版一樣，在教室裡點「重新複製共用版」（會覆蓋本教室編輯）。</p>
+<div class="room-btns"><button type="button" class="room-name-btn" onclick="addRoom()">＋增加教室</button><button type="button" class="room-name-btn" id="roomNameToggle" onclick="toggleRoomNameEdit()">✏️ 編輯教室名稱</button><button type="button" class="room-name-btn" id="recopySharedBtn" onclick="recopyShared(this)" hidden>重新複製共用版</button></div>
 <div class="room-name-box" id="roomNameBox" hidden><p class="rn-note">幫每間教室取老師自己的代稱（例如王老師、201班），邊打邊保存；第7–10冊與東西方節日教材共用同一份教室清單與代稱，在任一教材新增或改名，其他教材重新整理都看得到。清空就回到「教室 1」等預設名稱。教室不夠用，點「＋增加教室」自己加新的一間（只加不刪，避免誤刪別人的教室）。</p><div class="rn-grid" id="roomNameGrid"></div></div>
 <p class="room-save-note" id="roomSaveNote" role="status"></p></header>
 <div class="pgrid"><a class="pcard u1" href="unit1.html">
@@ -612,5 +612,28 @@ async function loadRoomNames(){try{const res=await fetch(ROOM_FB+"/book8RoomName
  if(editingRoomNames)updateRoomNameDisplay();else{renderRoomNameBox();updateRoomNameDisplay();}
  }catch(_){}}
 function markRoomPick(){document.querySelectorAll("[data-room-pick]").forEach(a=>{const on=a.getAttribute("data-room-pick")===ROOM;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});}
-document.addEventListener("DOMContentLoaded",()=>{preserveRoomLinks();showRoomBadge();renderRoomPick();renderRoomNameBox();markRoomPick();updateRoomNameDisplay();loadRoomNames();});
+/* 重新複製共用版（入口限定、只在教室版顯示）：老師主動按下才把共用版
+   全部編輯/圖片覆蓋回本教室（課文/句型/詞彙/例句/練習圖片/練習題/語序/劇本
+   ×5單元＋綜合任務卡組/大挑戰劇本；詞彙圖片是共用圖庫，不需複製）。
+   先全部讀取共用版，讀不到就中止、不動本教室；逐鍵寫入後補已初始化標記，
+   清掉本教室本機舊編輯再重新整理，避免舊資料在合併時復活。取消確認什麼都不做。 */
+const RECOPY_KEYS=(()=>{const ks=[];for(let u=1;u<=5;u++)["Lesson","Patterns","Vocab","Examples","Images","Slots","Order","Script"].forEach(s=>ks.push("book8unit"+u+s));ks.push("book8MissionDeck","book8MissionScript");return ks;})();
+let _recopying=false;
+async function recopyShared(btn){
+ if(!ROOM||_recopying)return;
+ if(!confirm("確定要重新複製共用版到「"+roomLabel(ROOM)+"」嗎？\n\n這會覆蓋本教室目前的編輯與圖片，改成和共用版一樣，無法復原。"))return;
+ _recopying=true;if(btn){btn.disabled=true;btn.textContent="複製中…";}
+ setRoomSaveNote("正在重新複製共用版…");
+ try{
+  const data=[];
+  for(const k of RECOPY_KEYS){const r=await fetch(ROOM_FB+"/"+k+".json");if(!r.ok)throw new Error(k);data.push([k,await r.json()]);}
+  for(const [k,d] of data){const url=ROOM_FB+"/"+k+ROOM_SUFFIX+".json";
+   const r=await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
+   if(!r.ok)throw new Error(k);await _roomSetInit(url);}
+  try{Object.keys(localStorage).filter(x=>x.endsWith(ROOM_SUFFIX)&&!x.startsWith("roomInit:")).forEach(x=>localStorage.removeItem(x));}catch(_){}
+  setRoomSaveNote("已重新複製共用版，重新整理中…");location.reload();
+ }catch(e){_recopying=false;if(btn){btn.disabled=false;btn.textContent="重新複製共用版";}
+  setRoomSaveNote("複製失敗，請檢查網路後再試一次");}}
+function showRecopyBtn(){const b=document.getElementById("recopySharedBtn");if(b)b.hidden=!ROOM;}
+document.addEventListener("DOMContentLoaded",()=>{preserveRoomLinks();showRoomBadge();renderRoomPick();renderRoomNameBox();markRoomPick();updateRoomNameDisplay();loadRoomNames();showRecopyBtn();});
 </script></body></html>

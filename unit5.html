@@ -596,7 +596,30 @@ async function loadRoomNames(){try{const res=await fetch(ROOM_FB+"/book8RoomName
  if(editingRoomNames)updateRoomNameDisplay();else{renderRoomNameBox();updateRoomNameDisplay();}
  }catch(_){}}
 function markRoomPick(){document.querySelectorAll("[data-room-pick]").forEach(a=>{const on=a.getAttribute("data-room-pick")===ROOM;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});}
-document.addEventListener("DOMContentLoaded",()=>{preserveRoomLinks();showRoomBadge();renderRoomPick();renderRoomNameBox();markRoomPick();updateRoomNameDisplay();loadRoomNames();});
+/* 重新複製共用版（入口限定、只在教室版顯示）：老師主動按下才把共用版
+   全部編輯/圖片覆蓋回本教室（課文/句型/詞彙/例句/練習圖片/練習題/語序/劇本
+   ×5單元＋綜合任務卡組/大挑戰劇本；詞彙圖片是共用圖庫，不需複製）。
+   先全部讀取共用版，讀不到就中止、不動本教室；逐鍵寫入後補已初始化標記，
+   清掉本教室本機舊編輯再重新整理，避免舊資料在合併時復活。取消確認什麼都不做。 */
+const RECOPY_KEYS=(()=>{const ks=[];for(let u=1;u<=5;u++)["Lesson","Patterns","Vocab","Examples","Images","Slots","Order","Script"].forEach(s=>ks.push("book8unit"+u+s));ks.push("book8MissionDeck","book8MissionScript");return ks;})();
+let _recopying=false;
+async function recopyShared(btn){
+ if(!ROOM||_recopying)return;
+ if(!confirm("確定要重新複製共用版到「"+roomLabel(ROOM)+"」嗎？\n\n這會覆蓋本教室目前的編輯與圖片，改成和共用版一樣，無法復原。"))return;
+ _recopying=true;if(btn){btn.disabled=true;btn.textContent="複製中…";}
+ setRoomSaveNote("正在重新複製共用版…");
+ try{
+  const data=[];
+  for(const k of RECOPY_KEYS){const r=await fetch(ROOM_FB+"/"+k+".json");if(!r.ok)throw new Error(k);data.push([k,await r.json()]);}
+  for(const [k,d] of data){const url=ROOM_FB+"/"+k+ROOM_SUFFIX+".json";
+   const r=await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
+   if(!r.ok)throw new Error(k);await _roomSetInit(url);}
+  try{Object.keys(localStorage).filter(x=>x.endsWith(ROOM_SUFFIX)&&!x.startsWith("roomInit:")).forEach(x=>localStorage.removeItem(x));}catch(_){}
+  setRoomSaveNote("已重新複製共用版，重新整理中…");location.reload();
+ }catch(e){_recopying=false;if(btn){btn.disabled=false;btn.textContent="重新複製共用版";}
+  setRoomSaveNote("複製失敗，請檢查網路後再試一次");}}
+function showRecopyBtn(){const b=document.getElementById("recopySharedBtn");if(b)b.hidden=!ROOM;}
+document.addEventListener("DOMContentLoaded",()=>{preserveRoomLinks();showRoomBadge();renderRoomPick();renderRoomNameBox();markRoomPick();updateRoomNameDisplay();loadRoomNames();showRecopyBtn();});
 
 const FB="https://tsl-learning-5681f-default-rtdb.asia-southeast1.firebasedatabase.app";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
