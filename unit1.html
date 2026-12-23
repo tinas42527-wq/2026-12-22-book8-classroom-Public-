@@ -486,13 +486,13 @@ async function roomCloudData(url){
   return sd;})();
  _roomInFlight[url]=p;
  try{return await p;}finally{if(_roomInFlight[url]===p)delete _roomInFlight[url];}}
-/* 教室清單＋老師代稱：與東西方節日教材共用同一份（不分教室、不分冊），存共用雲端鍵
-   festivalRoomNames（{names:{房號:代稱},rooms:[房號…],ts}，不加 _roomN 後綴），
-   本機 localStorage 同鍵備份。在任一教材新增教室或改代稱，其他教材重新整理都看得到。
+/* 教室清單＋老師代稱：每一冊各自獨立（不分教室，但分冊），存本冊雲端鍵
+   book8RoomNames（{names:{房號:代稱},rooms:[房號…],ts}，不加 _roomN 後綴），
+   本機 localStorage 同鍵備份。在本冊新增教室或改代稱，只影響本冊，不影響其他冊/節日教材。
    舊資料沒有 rooms 時預設教室1～4，向後相容。老師可自己按「＋增加教室」加新教室，
    不必找人改程式；只加不刪，避免誤刪別人的教室。 */
 const ROOM_FB="https://tsl-learning-5681f-default-rtdb.asia-southeast1.firebasedatabase.app";
-const LS_ROOM_NAMES="festivalRoomNames";
+const LS_ROOM_NAMES="book8RoomNames";
 let editingRoomNames=false;
 function sanitizeRooms(list,names){const set=new Set(["1","2","3","4"]);
  (Array.isArray(list)?list:[]).concat(Object.keys(names||{})).forEach(r=>{
@@ -517,14 +517,14 @@ function persistRoomNames(){roomNames.rooms=roomList();roomNames.ts=Date.now();
  try{localStorage.setItem(LS_ROOM_NAMES,JSON.stringify(roomNames));}catch(_){}
  updateRoomNameDisplay();setRoomSaveNote("教室清單保存中…");
  clearTimeout(roomNamesTimer);
- roomNamesTimer=setTimeout(()=>{fetch(ROOM_FB+"/festivalRoomNames.json",{method:"PUT",
+ roomNamesTimer=setTimeout(()=>{fetch(ROOM_FB+"/book8RoomNames.json",{method:"PUT",
   headers:{"Content-Type":"application/json"},body:JSON.stringify(roomNames)})
   .then(()=>setRoomSaveNote("教室清單已保存（雲端）"))
   .catch(()=>setRoomSaveNote("教室清單已保存（本機），雲端稍後再試"));},600);}
 function editRoomName(r,val){roomNames.names=roomNames.names||{};val=String(val).slice(0,20);
  if(val.trim())roomNames.names[r]=val;else delete roomNames.names[r];
  persistRoomNames();}
-/* 入口教室選擇器：依共用清單動態產生（共用版＋全部教室），目前教室高亮；
+/* 入口教室選擇器：依本冊清單動態產生（共用版＋全部教室），目前教室高亮；
    連結帶 data-room-pick，preserveRoomLinks 不會再把 room 參數加到這些連結上。 */
 function renderRoomPick(){const nav=document.getElementById("roomPick");if(!nav)return;
  nav.textContent="";
@@ -546,7 +546,7 @@ function renderRoomNameBox(){const box=document.getElementById("roomNameBox"),
   inp.addEventListener("input",()=>editRoomName(r,inp.value));
   lab.appendChild(inp);grid.appendChild(lab);});}
 function toggleRoomNameEdit(){editingRoomNames=!editingRoomNames;renderRoomNameBox();}
-/* 自己增加教室：編號接續現有最大號（5、6…，上限50間），存共用雲端，所有教材都看得到；
+/* 自己增加教室：編號接續現有最大號（5、6…，上限50間），存本冊雲端，只在本冊看得到；
    加完直接打開名稱編輯並聚焦新教室輸入框，讓老師馬上取自己的代稱。
    新教室第一次開啟時，既有的 roomCloudData 邏輯會自動複製共用版當起點。 */
 function addRoom(){const rooms=roomList();
@@ -557,7 +557,7 @@ function addRoom(){const rooms=roomList();
  setRoomSaveNote("已增加"+roomLabel(next)+"，可以幫它取老師代稱，再點上方按鈕進入");
  const inp=document.querySelector('[data-room-name="'+next+'"]');
  if(inp){inp.scrollIntoView({block:"center"});inp.focus();}}
-async function loadRoomNames(){try{const res=await fetch(ROOM_FB+"/festivalRoomNames.json");
+async function loadRoomNames(){try{const res=await fetch(ROOM_FB+"/book8RoomNames.json");
  if(!res.ok)return;const d=await res.json();
  if(!d||typeof d!=="object")return;
  const cloudNames=(typeof d.names==="object"&&d.names)||{};
