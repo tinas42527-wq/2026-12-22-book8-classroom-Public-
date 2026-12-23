@@ -84,7 +84,7 @@ details{background:#fff;border:2px solid var(--c2);border-radius:16px;padding:12
 summary{cursor:pointer;font-weight:800;color:var(--dark);font-size:18px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99;flex-direction:column}
 #lb img{max-width:94vw;max-height:84vh;border-radius:12px}#lb .cap{color:#fff;font-size:22px;font-weight:800;margin-top:10px}
-.confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:98;pointer-events:none;animation:fall 2.2s ease-in forwards}
+.confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:98;pointer-events:none;animation:fall 1.2s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.7}}
 footer{text-align:center;padding:20px}footer a{color:var(--dark);font-weight:800}
 .small{color:var(--muted);font-size:14px}
@@ -697,11 +697,11 @@ document.addEventListener("DOMContentLoaded",()=>{preserveRoomLinks();showRoomBa
 
 const FB="https://tsl-learning-5681f-default-rtdb.asia-southeast1.firebasedatabase.app";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-function confetti(){const cs=getComputedStyle(document.documentElement);const cols=["--cf1","--cf2","--cf3","--cf4","--cf5"].map(v=>cs.getPropertyValue(v).trim());
+function confetti(){const cols=["#ff2e88","#ff8a00","#ffd400","#00c853","#00b0ff","#7c4dff"];
  for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";
   d.style.left=Math.random()*100+"vw";d.style.background=cols[i%cols.length];
-  d.style.animationDelay=(Math.random()*.5)+"s";d.style.borderRadius=Math.random()>.5?"50%":"2px";
-  document.body.appendChild(d);setTimeout(()=>d.remove(),3000);}}
+  d.style.animationDuration=(0.9+Math.random()*0.6)+"s";d.style.animationDelay=(Math.random()*.15)+"s";d.style.borderRadius=Math.random()>.5?"50%":"2px";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1800);}}
 let _idx=null;
 async function imgIndex(){if(_idx)return _idx;
  const r=await fetch(FB+"/imagesIndex.json");const d=await r.json();_idx={};
