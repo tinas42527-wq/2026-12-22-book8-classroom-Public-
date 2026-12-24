@@ -1791,6 +1791,25 @@ body.proj-big #pop .ex .z{font-size:25px;line-height:1.6}
 body.proj-big .line .g,body.proj-big .qa .g,body.proj-big .patex .g,body.proj-big .script-line .g{overflow-wrap:anywhere}
 
 @media(max-width:640px){body.proj-big .sent .g,body.proj-big .sent .g .tok{font-size:24px}body.proj-big .line .g{font-size:22px}body.proj-big .card .w{font-size:26px}body.proj-big button.tok{font-size:22px;padding:10px 14px}body.proj-big #pop .word{font-size:44px}}
+
+#scriptBox .line,#scriptBox .script-line{cursor:pointer}
+#dlgPop{position:fixed;inset:0;background:rgba(93,74,99,.5);display:none;place-items:center;z-index:95;padding:16px;box-sizing:border-box}
+#dlgPop.open{display:grid}
+#dlgPop .box{background:#fff;border-radius:24px;padding:26px 28px 18px;max-width:760px;width:100%;max-height:94dvh;overflow-y:auto;scrollbar-width:none;box-sizing:border-box;text-align:center;position:relative;box-shadow:0 10px 34px rgba(93,74,99,.3);border-left:10px solid #d95f8e}
+#dlgPop .box::-webkit-scrollbar{display:none;width:0;height:0}
+#dlgPop .rolepill{display:inline-block;border-radius:999px;padding:6px 22px;font-size:19px;font-weight:900;color:#fff;background:#b03a5f}
+#dlgPop .g{font-size:clamp(30px,5.2vw,44px);font-weight:900;line-height:1.55;margin:22px 0 6px;overflow-wrap:anywhere;white-space:pre-wrap}
+#dlgPop .z{font-size:clamp(20px,3vw,26px);color:#7a6a72;margin:12px 0 4px;line-height:1.6;white-space:pre-wrap}
+#dlgPop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding:12px 2px 2px;background:#fff}
+#dlgPop .popnav button{min-height:48px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:220px;cursor:pointer}
+#dlgPop .popnav button:disabled{opacity:.35;cursor:default}
+#dlgPop .popcount{color:#7a6a72;font-size:15px;font-weight:800;white-space:nowrap}
+#dlgPop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+body.proj-big #dlgPop .g{font-size:clamp(38px,6vw,56px)}
+body.proj-big #dlgPop .z{font-size:30px}
+body.proj-big #dlgPop .rolepill{font-size:23px}
+.dlgpop-hint{color:#9a7b8a;font-size:14.5px;margin:6px 0 10px}
+@media(max-width:640px){#dlgPop{padding:10px}#dlgPop .box{padding:20px 16px 14px;border-radius:20px}#dlgPop .g{font-size:30px}#dlgPop .z{font-size:20px}#dlgPop .popnav{gap:8px}#dlgPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#dlgPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
 </style>
 <script>
 (function(){
@@ -1844,5 +1863,71 @@ setTab(cur,false);
  if(typeof window[fn]==="function"){var orig=window[fn];
   window[fn]=function(){setTab("cards",false);return orig.apply(this,arguments);};}
 });
+
+/* 對話劇本句子彈窗：點一句放大，上一句/下一句切換（編輯模式不開） */
+var dlgRows=[],dlgIdx=-1;
+var dlgPop=document.createElement("div");dlgPop.id="dlgPop";
+dlgPop.innerHTML='<div class="box" role="dialog" aria-label="對話句子">'
+ +'<button type="button" class="x" aria-label="關閉">✕</button>'
+ +'<span class="rolepill"></span><div class="g"></div><div class="z"></div>'
+ +'<div class="popnav"><button type="button" class="prev">‹ 上一句</button>'
+ +'<span class="popcount"></span><button type="button" class="next">下一句 ›</button></div></div>';
+document.body.appendChild(dlgPop);
+var scriptBox=document.getElementById("scriptBox");
+if(scriptBox){var hint=document.createElement("p");hint.className="dlgpop-hint";
+ hint.textContent="點一句放大看，彈窗裡可直接切換上一句／下一句。";
+ scriptBox.parentNode.insertBefore(hint,scriptBox);}
+function dlgCollect(){
+ return Array.prototype.slice.call(
+  document.querySelectorAll("#scriptBox .line,#scriptBox .script-line"))
+  .filter(function(r){return !r.querySelector("input,select,textarea");});}
+function dlgRender(){
+ var row=dlgRows[dlgIdx];if(!row){dlgClose();return;}
+ var roleEl=row.querySelector(".role,.role-tag");
+ var gEl=row.querySelector(".g"),zEl=row.querySelector(".z,.t");
+ var pill=dlgPop.querySelector(".rolepill");
+ pill.textContent=roleEl?roleEl.textContent.trim():"";
+ if(roleEl)pill.style.background=getComputedStyle(roleEl).backgroundColor;
+ var box=dlgPop.querySelector(".box");
+ box.style.borderLeftColor=getComputedStyle(row).borderLeftColor;
+ box.style.background=getComputedStyle(row).backgroundColor;
+ dlgPop.querySelector(".g").textContent=gEl?gEl.textContent.replace(/\s*（已修改）\s*$/,"").trim():"";
+ var z=dlgPop.querySelector(".z");
+ z.textContent=zEl?zEl.textContent.trim():"";z.style.display=z.textContent?"":"none";
+ dlgPop.querySelector(".popcount").textContent="第 "+(dlgIdx+1)+" / 共 "+dlgRows.length+" 句";
+ dlgPop.querySelector(".prev").disabled=dlgIdx<=0;
+ dlgPop.querySelector(".next").disabled=dlgIdx>=dlgRows.length-1;
+ box.scrollTop=0;}
+function dlgOpen(i){dlgRows=dlgCollect();if(!dlgRows.length)return;
+ dlgIdx=Math.max(0,Math.min(i,dlgRows.length-1));
+ dlgRender();dlgPop.classList.add("open");}
+function dlgClose(){dlgIdx=-1;dlgPop.classList.remove("open");}
+function dlgStep(d){if(dlgIdx<0)return;var i=dlgIdx+d;
+ if(i<0||i>=dlgRows.length)return;dlgIdx=i;dlgRender();}
+dlgPop.querySelector(".x").addEventListener("click",dlgClose);
+dlgPop.querySelector(".prev").addEventListener("click",function(){dlgStep(-1);});
+dlgPop.querySelector(".next").addEventListener("click",function(){dlgStep(1);});
+dlgPop.addEventListener("click",function(e){if(e.target===dlgPop)dlgClose();});
+document.addEventListener("click",function(e){
+ if(dlgPop.classList.contains("open"))return;
+ var row=e.target.closest?e.target.closest("#scriptBox .line,#scriptBox .script-line"):null;
+ if(!row)return;
+ if(e.target.closest("button,input,select,textarea,a,label"))return;
+ if(row.querySelector("input,select,textarea"))return;
+ var rows=dlgCollect(),i=rows.indexOf(row);if(i>=0)dlgOpen(i);});
+document.addEventListener("keydown",function(e){
+ if(!dlgPop.classList.contains("open"))return;
+ var t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName||""))return;
+ if(e.key==="Escape")dlgClose();
+ else if(e.key==="ArrowRight")dlgStep(1);
+ else if(e.key==="ArrowLeft")dlgStep(-1);});
+var _dlgTouchX=null;
+dlgPop.addEventListener("touchstart",function(e){_dlgTouchX=e.changedTouches[0].clientX;},{passive:true});
+dlgPop.addEventListener("touchend",function(e){if(_dlgTouchX===null)return;
+ var dx=e.changedTouches[0].clientX-_dlgTouchX;_dlgTouchX=null;
+ if(Math.abs(dx)>50)dlgStep(dx<0?1:-1);},{passive:true});
+window.__dlgPop={open:dlgOpen,step:dlgStep,close:dlgClose,
+ isOpen:function(){return dlgPop.classList.contains("open");},
+ idx:function(){return dlgIdx;},count:function(){return dlgRows.length;}};
 })();
 </script></body></html>
