@@ -213,6 +213,28 @@ body.proj-big #sentPop .g .tok{font-size:clamp(38px,6vw,56px)}
 body.proj-big #sentPop .z{font-size:30px}
 @media(max-width:640px){#sentPop{padding:10px}#sentPop .box{padding:20px 16px 14px;border-radius:20px}#sentPop .g{gap:8px;margin:18px 0 4px}#sentPop .g .tok{font-size:30px;padding:5px 13px;white-space:normal;overflow-wrap:break-word}#sentPop .z{font-size:20px}#sentPop .popnav{gap:8px}#sentPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#sentPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
 
+/* 影片彈窗（2026-12-24）：逐句/課文影片彈窗播，關閉回原處或句子彈窗，詞彙彈窗在上層 */
+#vidPop{position:fixed;inset:0;background:rgba(93,74,99,.55);display:none;place-items:center;z-index:95;padding:14px}
+#vidPop .box{background:#fff;border-radius:24px;padding:18px 20px 14px;max-width:880px;width:100%;max-height:94dvh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;box-sizing:border-box;text-align:center;position:relative;box-shadow:0 10px 34px rgba(93,74,99,.30)}
+#vidPop .box::-webkit-scrollbar{display:none;width:0;height:0}
+#vidPop .badge2{display:inline-block;background:var(--lavsoft);color:var(--accent);border-radius:999px;padding:5px 18px;font-size:15px;font-weight:800;letter-spacing:.06em}
+#vidPop .vwrap{width:max(240px,min(100%,780px,calc((100dvh - 360px)*1.3333)));margin:12px auto 0}
+#vidPop #vidPopStatus{margin:8px 0 0;color:var(--dim);font-weight:700}
+#vidPop .g{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px 0 2px;line-height:1.5;white-space:normal}
+#vidPop .g .tok{display:inline-flex;align-items:center;font-size:clamp(24px,4vw,34px);font-weight:800;padding:5px 15px;border-radius:13px;white-space:nowrap;word-break:keep-all;max-width:100%;box-sizing:border-box}
+#vidPop .g .pause{flex:0 0 auto}
+#vidPop .z{font-size:clamp(18px,2.6vw,22px);color:var(--dim);margin:8px 0 2px;line-height:1.55;white-space:pre-wrap}
+#vidPop .vidtools{margin-top:10px}
+#vidPop .vidtools button{min-height:46px;padding:8px 30px;font-size:17px;font-weight:800;margin:0}
+#vidPop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 2px 2px;background:#fff}
+#vidPop .popnav button{min-height:48px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:220px}
+#vidPop .popcount{color:var(--dim);font-size:15px;font-weight:800;white-space:nowrap}
+#vidPop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1;z-index:2}
+body.proj-big #vidPop .g .tok{font-size:clamp(30px,4.6vw,42px)}
+body.proj-big #vidPop .z{font-size:26px}
+body.proj-big #vidPop .vwrap{width:max(240px,min(100%,780px,calc((100dvh - 400px)*1.3333)))}
+@media(max-width:640px){#vidPop{padding:10px}#vidPop .box{padding:16px 14px 12px;border-radius:20px}#vidPop .vwrap{width:max(220px,min(100%,calc((100dvh - 380px)*1.3333)))}#vidPop .g{gap:7px;margin:10px 0 2px}#vidPop .g .tok{font-size:23px;padding:4px 11px;white-space:normal;overflow-wrap:break-word}#vidPop .z{font-size:18px}#vidPop .popnav{gap:8px}#vidPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#vidPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
+
 
 .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 10px 10px;transition:border-color .18s,transform .18s}

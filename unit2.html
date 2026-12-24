@@ -214,6 +214,28 @@ body.proj-big #sentPop .g .tok{font-size:clamp(38px,6vw,56px)}
 body.proj-big #sentPop .z{font-size:30px}
 @media(max-width:640px){#sentPop{padding:10px}#sentPop .box{padding:20px 16px 14px;border-radius:20px}#sentPop .g{gap:8px;margin:18px 0 4px}#sentPop .g .tok{font-size:30px;padding:5px 13px;white-space:normal;overflow-wrap:break-word}#sentPop .z{font-size:20px}#sentPop .popnav{gap:8px}#sentPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#sentPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
 
+/* 影片彈窗（2026-12-24）：逐句/課文影片彈窗播，關閉回原處或句子彈窗，詞彙彈窗在上層 */
+#vidPop{position:fixed;inset:0;background:rgba(93,74,99,.55);display:none;place-items:center;z-index:95;padding:14px}
+#vidPop .box{background:#fff;border-radius:24px;padding:18px 20px 14px;max-width:880px;width:100%;max-height:94dvh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;box-sizing:border-box;text-align:center;position:relative;box-shadow:0 10px 34px rgba(93,74,99,.30)}
+#vidPop .box::-webkit-scrollbar{display:none;width:0;height:0}
+#vidPop .badge2{display:inline-block;background:var(--lavsoft);color:var(--accent);border-radius:999px;padding:5px 18px;font-size:15px;font-weight:800;letter-spacing:.06em}
+#vidPop .vwrap{width:max(240px,min(100%,780px,calc((100dvh - 360px)*1.3333)));margin:12px auto 0}
+#vidPop #vidPopStatus{margin:8px 0 0;color:var(--dim);font-weight:700}
+#vidPop .g{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px 0 2px;line-height:1.5;white-space:normal}
+#vidPop .g .tok{display:inline-flex;align-items:center;font-size:clamp(24px,4vw,34px);font-weight:800;padding:5px 15px;border-radius:13px;white-space:nowrap;word-break:keep-all;max-width:100%;box-sizing:border-box}
+#vidPop .g .pause{flex:0 0 auto}
+#vidPop .z{font-size:clamp(18px,2.6vw,22px);color:var(--dim);margin:8px 0 2px;line-height:1.55;white-space:pre-wrap}
+#vidPop .vidtools{margin-top:10px}
+#vidPop .vidtools button{min-height:46px;padding:8px 30px;font-size:17px;font-weight:800;margin:0}
+#vidPop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 2px 2px;background:#fff}
+#vidPop .popnav button{min-height:48px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:220px}
+#vidPop .popcount{color:var(--dim);font-size:15px;font-weight:800;white-space:nowrap}
+#vidPop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1;z-index:2}
+body.proj-big #vidPop .g .tok{font-size:clamp(30px,4.6vw,42px)}
+body.proj-big #vidPop .z{font-size:26px}
+body.proj-big #vidPop .vwrap{width:max(240px,min(100%,780px,calc((100dvh - 400px)*1.3333)))}
+@media(max-width:640px){#vidPop{padding:10px}#vidPop .box{padding:16px 14px 12px;border-radius:20px}#vidPop .vwrap{width:max(220px,min(100%,calc((100dvh - 380px)*1.3333)))}#vidPop .g{gap:7px;margin:10px 0 2px}#vidPop .g .tok{font-size:23px;padding:4px 11px;white-space:normal;overflow-wrap:break-word}#vidPop .z{font-size:18px}#vidPop .popnav{gap:8px}#vidPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#vidPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
+
 
 .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 10px 10px;transition:border-color .18s,transform .18s}
@@ -447,13 +469,12 @@ section{margin:30px 0 0}
 <div class="hero-meta"><span id="lessonCount">課文 9 句</span><span>詞彙 26 個</span><span>教育部影片</span><span>語序練習 20 題</span><span>句型：位置／不要</span></div></div></header>
 <nav><a class="home" href="index.html">← 回入口網站</a><a href="#video">課文影片</a><a href="#lesson">課文</a><a href="#vocab">手語詞彙</a><a href="#act">綜合活動</a><a href="#order">語序練習</a><a href="#task">任務卡</a></nav>
 <main>
-<section id="video"><div class="sec-head"><h2>課文影片</h2><span class="en">MOE Video</span></div><p class="sec-desc">教育部第 8 冊第 2 單元影片，上課直接在這裡播。「觀看課文影片」從課文段開始，跳過前面的詞彙教學；「從頭播放」從最前面播，包含詞彙教學。下方課文每一句右邊也有播放鈕，只播那一句，播完會自動停。</p>
-<div class="vwrap" id="vwrap"><div class="vph">點下方按鈕載入影片<br>載入後請按播放鍵</div></div>
-<div style="margin-top:10px"><button class="primary" onclick="playVideo(START)">▶ 觀看課文影片</button>
-<button onclick="playVideo(0)">▶ 從頭播放（含詞彙教學）</button>
-<button onclick="stopVideo()">停止播放</button>
+<section id="video"><div class="sec-head"><h2>課文影片</h2><span class="en">MOE Video</span></div><p class="sec-desc">教育部第 8 冊第 2 單元影片，點按鈕彈窗播放，關閉回到原處。「觀看課文影片」從課文段開始，跳過前面的詞彙教學；「從頭播放」從最前面播，包含詞彙教學。下方課文每一句右邊也有播放鈕，只播那一句，播完會自動停。</p>
+<div class="vwrap" id="vwrap"><div class="vph">點下方按鈕，影片會彈窗播放<br>關閉後回到原處</div></div>
+<div style="margin-top:10px"><button class="primary" onclick="openVidPop('lesson')">▶ 觀看課文影片</button>
+<button onclick="openVidPop('start')">▶ 從頭播放（含詞彙教學）</button>
 <a href="https://drive.google.com/file/d/1dAe6LljusaYdKMp7NsY8V3-S0cNrIK25/view" target="_blank" rel="noopener"><button>在 Google Drive 開啟</button></a></div>
-<div id="vpanel"></div><p class="small">逐句播放：點課文每句右邊的「▶ 影片」，只播那一句、播完自動停（Drive 預覽不會自動播放，載入後請按播放鍵）。</p></section>
+<div id="vpanel"></div><p class="small">逐句播放：點課文每句右邊的「▶ 影片」，彈窗只播那一句、播完自動停，彈窗裡可上一句／下一句／重播（Drive 預覽不會自動播放，載入後請按播放鍵）。</p></section>
 <section id="lesson"><div class="task-head"><div class="sec-head"><h2>課文</h2><span class="en">Lesson Text</span></div><span class="small" id="lessonMark"></span>
 <div class="task-btns"><button class="primary" id="hideBtn" onclick="toggleZh()">隱藏中文翻譯</button>
 <button id="lessonEditBtn" onclick="toggleLessonEdit()">編輯課文</button>
@@ -500,6 +521,16 @@ section{margin:30px 0 0}
 <div class="z" id="sentPopZ"></div>
 <button class="primary sentvideo" id="sentPopVideo" onclick="playSentPopVideo()">▶ 影片</button>
 <div class="popnav"><button type="button" id="sentPopPrev" onclick="navSentPop(-1)" aria-label="上一句">‹ 上一句</button><span class="popcount" id="sentPopCount"></span><button type="button" id="sentPopNext" onclick="navSentPop(1)" aria-label="下一句">下一句 ›</button></div>
+</div></div>
+<div id="vidPop" onclick="if(event.target===this)closeVidPop()"><div class="box">
+<button class="x" onclick="closeVidPop()" aria-label="關閉影片">✕</button>
+<div class="badge2" id="vidPopBadge"></div>
+<div class="vwrap" id="vidWrap"><div class="vph">載入中…</div></div>
+<p class="small" id="vidPopStatus"></p>
+<div class="g" id="vidPopG"></div>
+<div class="z" id="vidPopZ"></div>
+<div class="vidtools"><button class="primary" id="vidPopReplay" onclick="replayVidPop()">↻ 重播</button></div>
+<div class="popnav" id="vidPopNav"><button type="button" id="vidPopPrev" onclick="navVidPop(-1)" aria-label="上一句">‹ 上一句</button><span class="popcount" id="vidPopCount"></span><button type="button" id="vidPopNext" onclick="navVidPop(1)" aria-label="下一句">下一句 ›</button></div>
 </div></div>
 <div id="pop" onclick="if(event.target===this)closePop()"><div class="box">
 <button class="x" onclick="closePop()" aria-label="關閉">✕</button>
@@ -762,21 +793,74 @@ function roleClass(role,seen){if(!(role in seen)){const pref={"服務生":0,"媽
 /* video */
 let vTimer=null,vLoadCb=null;
 function videoLoaded(){if(vLoadCb){const f=vLoadCb;vLoadCb=null;f();}}
-function playVideo(t,cb){clearTimeout(vTimer);vLoadCb=cb||null;$("#vpanel").innerHTML="";
- $("#vwrap").innerHTML='<iframe allow="autoplay; fullscreen" allowfullscreen onload="videoLoaded()" src="https://drive.google.com/file/d/'+U.video+'/preview?autoplay=1#t='+t+'"></iframe>';}
-function stopVideo(){clearTimeout(vTimer);vLoadCb=null;$("#vpanel").innerHTML="";
- $("#vwrap").innerHTML='<div class="vph">影片已停止<br>點下方按鈕重新載入</div>';}
-function playSentence(i){if(i>=U.times.length){$("#vpanel").innerHTML="<p class='score'>第"+(i+1)+"句是新增的句子，沒有對應的影片時間</p>";return;}
- document.getElementById("video").scrollIntoView({behavior:"smooth"});
+function playVideo(t,cb,wrap){clearTimeout(vTimer);vLoadCb=cb||null;
+ $(wrap||"#vwrap").innerHTML='<iframe allow="autoplay; fullscreen" allowfullscreen onload="videoLoaded()" src="https://drive.google.com/file/d/'+U.video+'/preview?autoplay=1#t='+t+'"></iframe>';}
+function stopVideo(){clearTimeout(vTimer);vLoadCb=null;
+ $("#vwrap").innerHTML='<div class="vph">點下方按鈕，影片會彈窗播放<br>關閉後回到原處</div>';}
+/* 影片彈窗：逐句/課文段/從頭都在彈窗播（Drive 3 倍縮放沿用 .vwrap），
+   下方顯示該句語序+中文，上一句/下一句重新載入該句時間，播完自動停可重播；
+   從句子彈窗進來時句子彈窗留在下層，關閉影片回到該句（切句同步）；詞彙彈窗 z-index 更高在上層 */
+let vidMode="sentence",vidIdx=-1,vidFromSent=false;
+function vidPopOpen(){const p=$("#vidPop");return !!(p&&p.style.display==="grid");}
+function vidMax(){return Math.min(U.times.length,lessonList.length);}
+function vidStatus(t){const s=$("#vidPopStatus");if(s)s.textContent=t;}
+function renderVidPopText(){const nav=$("#vidPopNav"),g=$("#vidPopG"),z=$("#vidPopZ");
+ if(vidMode==="sentence"){const s=lessonList[vidIdx]||{g:"",z:""};
+  $("#vidPopBadge").textContent="課文第 "+(vidIdx+1)+" 句・影片";
+  g.innerHTML=glossHtml(s.g);g.style.display="";
+  const hide=(typeof zhHidden!=="undefined"&&zhHidden);
+  z.textContent=s.z||"";z.style.display=(!s.z||hide)?"none":"block";
+  $("#vidPopCount").textContent="第 "+(vidIdx+1)+" / 共 "+lessonList.length+" 句";
+  $("#vidPopPrev").disabled=vidIdx<=0;
+  $("#vidPopNext").disabled=vidIdx>=vidMax()-1;
+  nav.style.display="flex";}
+ else{$("#vidPopBadge").textContent=vidMode==="lesson"?"課文影片":"從頭播放（含詞彙教學）";
+  g.innerHTML="";g.style.display="none";
+  z.textContent=vidMode==="lesson"?"從課文段開始，跳過前面的詞彙教學":"從最前面播，包含詞彙教學";
+  z.style.display="block";nav.style.display="none";}}
+function refreshVidPopText(){if(vidPopOpen())renderVidPopText();}
+function showVidPop(){renderVidPopText();$("#vidPop").style.display="grid";
+ const bx=$("#vidPop .box");if(bx)bx.scrollTop=0;}
+function loadVidPop(t){vidStatus("載入中…載入後請按播放鍵（Drive 預覽不會自動播放）");
+ playVideo(t,()=>vidStatus("播放中…請按播放鍵"),"#vidWrap");}
+function openVidPop(mode){vidMode=mode;vidFromSent=false;showVidPop();
+ loadVidPop(mode==="lesson"?START:0);}
+function loadVidSentence(){const i=vidIdx;renderVidPopText();
  const end=(i+1<U.times.length?U.times[i+1]:U.times[i]+6)+1.5;
- $("#vpanel").innerHTML="<p class='score'>第"+(i+1)+"句載入中…載入後請按播放鍵</p>";
- /* 計時從播放器載入完成才開始（比照原學習網站），不能從點按鈕就計時：
+ vidStatus("第"+(i+1)+"句載入中…載入後請按播放鍵");
+ /* 計時從播放器載入完成才開始，不能從點按鈕就計時：
     Drive 預覽不會自動播放，載入＋按播放常超過一句長度，提早計時會在句子播完前就停掉 */
  playVideo(U.times[i],()=>{
-  $("#vpanel").innerHTML="<p class='score'>第"+(i+1)+"句播放中…請按播放鍵</p>";
-  clearTimeout(vTimer);vTimer=setTimeout(()=>{stopVideo();
-   $("#vpanel").innerHTML="<p class='score'>第"+(i+1)+"句播完了</p><button class='primary' onclick='playSentence("+i+")'>重播這一句</button>"+
-   (i+1<Math.min(U.times.length,lessonList.length)?"<button onclick='playSentence("+(i+1)+")'>下一句</button>":"");},(end-U.times[i])*1000);});}
+  vidStatus("第"+(i+1)+"句播放中…請按播放鍵");
+  clearTimeout(vTimer);vTimer=setTimeout(()=>{
+   if(!vidPopOpen()||vidMode!=="sentence"||vidIdx!==i)return;
+   clearTimeout(vTimer);vLoadCb=null;
+   $("#vidWrap").innerHTML='<div class="vph">第'+(i+1)+'句播完了<br>點「重播」再看一次，或按下一句</div>';
+   vidStatus("第"+(i+1)+"句播完了");},(end-U.times[i])*1000);}, "#vidWrap");}
+function playSentence(i,fromSent){if(i>=U.times.length)return;
+ vidMode="sentence";vidIdx=i;vidFromSent=!!fromSent;showVidPop();loadVidSentence();}
+function replayVidPop(){if(vidMode==="sentence")loadVidSentence();
+ else loadVidPop(vidMode==="lesson"?START:0);}
+function navVidPop(d){if(!vidPopOpen()||vidMode!=="sentence")return;
+ const i=vidIdx+d;if(i<0||i>=vidMax())return;vidIdx=i;
+ if(vidFromSent&&sentPopIdx>=0){sentPopIdx=i;renderSentPop();}
+ loadVidSentence();}
+function closeVidPop(){clearTimeout(vTimer);vLoadCb=null;
+ const p=$("#vidPop");if(p)p.style.display="none";
+ const w=$("#vidWrap");if(w)w.innerHTML='<div class="vph">影片已關閉</div>';
+ if(vidFromSent&&sentPopIdx>=0)renderSentPop();
+ vidFromSent=false;}
+document.addEventListener("keydown",e=>{if(!vidPopOpen())return;
+ const vp=$("#pop");if(vp&&vp.style.display==="grid")return;
+ const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
+ if(e.key==="Escape"){closeVidPop();e.stopImmediatePropagation();}
+ else if(e.key==="ArrowLeft"){navVidPop(-1);e.stopImmediatePropagation();}
+ else if(e.key==="ArrowRight"){navVidPop(1);e.stopImmediatePropagation();}});
+(function(){let tx=null,ty=null;const p=$("#vidPop");if(!p)return;
+ p.addEventListener("touchstart",e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+ p.addEventListener("touchend",e=>{if(tx===null)return;const t=e.changedTouches[0];
+  const dx=t.clientX-tx,dy=t.clientY-ty;tx=ty=null;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6)navVidPop(dx<0?1:-1);},{passive:true});})();
 /* lesson */
 /* 手語詞彙顯示以／隔開（只改顯示，不改儲存資料）；多空格=停頓，保留額外空格 */
 function glossSep(s){return String(s==null?"":s)
@@ -810,6 +894,7 @@ function renderLesson(){const lc=$("#lessonCount");if(lc)lc.textContent="課文 
    return '<div class="sent sent-click" data-sent="'+i+'" onclick="sentCardClick(event,'+i+')" title="點句子放大看"><div style="flex:1"><div class="g">'+glossHtml(s.g)+'</div>'
     +(s.z?'<div class="z">'+lEsc(s.z)+'</div>':"")+'</div>'+vid+'</div>';}).join("");
   if(sentPopIdx>=0)renderSentPop();
+  if(typeof refreshVidPopText==="function")refreshVidPopText();
   return;}
  $("#lessonBox").innerHTML='<p class="small">編輯模式：全部句子列出，改完按「完成編輯」</p>'+lessonList.map((s,i)=>{
   const vid=i<U.times.length?'<button onclick="playSentence('+i+')">▶ 影片</button>'
@@ -846,7 +931,7 @@ function toggleLessonEdit(){
   if(lessonList.some(x=>!x.g.trim())){const msg=$("#lessonMsg");if(msg)msg.textContent="手語語序不能空白，請補上再按完成編輯";return;}
   lessonList.forEach(x=>{x.g=x.g.trim();x.z=x.z.trim();});
   lessonEditing=false;renderLesson();saveLesson();return;}
- closeSentPop();lessonEditing=true;renderLesson();}
+ closeSentPop();if(typeof closeVidPop==="function")closeVidPop();lessonEditing=true;renderLesson();}
 function lessonText(i,k,v,live){
  if(live){/* 邊打邊存，不重繪（重繪會閃爍、移位完成編輯按鈕使點擊遺失） */
   if(lessonList[i][k]===v)return;lessonList[i][k]=v;
@@ -891,8 +976,9 @@ function navSentPop(d){if(!sentPopOpen())return;
 function sentCardClick(e,i){if(lessonEditing)return;
  if(e.target.closest(".tok,button,input,a,label,textarea,select"))return;
  openSentPop(i);}
-function playSentPopVideo(){const i=sentPopIdx;closeSentPop();if(i>=0)playSentence(i);}
+function playSentPopVideo(){if(sentPopIdx>=0)playSentence(sentPopIdx,true);}
 document.addEventListener("keydown",e=>{if(!sentPopOpen())return;
+ const vdp=$("#vidPop");if(vdp&&vdp.style.display==="grid")return; /* 影片彈窗開著時由它處理 */
  const vp=$("#pop");if(vp&&vp.style.display==="grid")return; /* 詞彙彈窗開著時由它處理，關閉後回句子彈窗 */
  const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
  if(e.key==="Escape"){closeSentPop();e.stopImmediatePropagation();}
