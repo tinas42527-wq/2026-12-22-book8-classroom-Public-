@@ -107,6 +107,9 @@ span.tok{cursor:pointer;border-radius:7px;padding:1px 3px}span.tok:hover,span.to
 #pop .exedit label{display:block;font-weight:800;color:var(--dark);margin:8px 0 4px;font-size:14px}
 #pop .exedit input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:9px 11px;border-radius:10px;border:1.5px solid var(--c2);background:#fff;color:var(--dark)}
 #pop .exmsg{margin-top:8px}
+#pop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 2px 2px;background:#fff}
+#pop .popnav button{min-height:46px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:210px}
+#pop .popcount{color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
 #pop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1}.score{font-weight:800;color:var(--dark);font-size:18px}.ordmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}.ordmeta .score,#qTitle{background:var(--c1);border:1.5px solid var(--c2);border-radius:999px;padding:5px 16px;font-weight:800;color:var(--dark);font-size:18px;margin:0;line-height:1.4;white-space:nowrap}#order .task-btns{margin-left:0}
 @media (max-width:640px){
 main{padding:10px 10px 48px}
@@ -132,6 +135,7 @@ button.tok{font-size:17px;padding:7px 14px}
 #pop .ex .g{font-size:21px}
 #pop .ex .z{font-size:17px}
 #pop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}
+#pop .popnav{gap:8px;padding-top:8px}#pop .popnav button{min-height:44px;padding:7px 10px;font-size:16px}
 }
 /* ===== Muse 版設計移植（2026-12-22）：hero 卡片/襯線標題/區塊標籤/白卡片/粉嫩色票 ===== */
 :root{--serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -465,6 +469,7 @@ section{margin:30px 0 0}
 <div class="badge2" id="popbadge"></div><div class="word" id="popword"></div>
 <div id="popbody"><div class="noimg">載入中…</div></div>
 <div class="ex"><div class="exhead"><div class="lab">例句<span class="small" id="popExMark"></span></div><button id="popExEditBtn" onclick="toggleExampleEdit()">編輯例句</button><button onclick="resetExample()">還原預設</button></div><div class="g" id="popExG"></div><div class="z" id="popExZ"></div><div class="exedit" id="popExEdit" style="display:none"></div><p class="small exmsg" id="popExMsg"></p></div>
+<div class="popnav"><button type="button" onclick="navPop(-1)" aria-label="上一個詞彙">‹ 上一個</button><span class="popcount" id="popCount"></span><button type="button" onclick="navPop(1)" aria-label="下一個詞彙">下一個 ›</button></div>
 </div></div>
 <script>
 const U={"n": 4, "title": "刷卡還是付現？", "video": "1zIrb9B9OW_GiOg8l422ZhBAgSYC5dyXD", "start": 184, "times": [194.2, 196.8, 200.9, 203.0, 205.8, 211.1, 218.4, 221.8], "lesson": [["晚餐 完，", "晚餐結束，"], ["爸爸 去 算 多少錢，", "爸爸去結帳，"], ["服務生 告訴 他：", "服務生告訴他："], ["「全部 九百五十元。」", "「一共九百五十元。」"], ["「你 刷卡 付錢 什麼？」", "「你要刷卡還是付現？」"], ["爸爸 刷卡，簽名 完，發票 拿。", "爸爸刷卡，簽好了名，拿取發票。"], ["晚餐 豐盛 好吃，", "晚餐豐盛又好吃，"], ["謝謝 爸爸。", "謝謝爸爸。"]], "vocab": ["服務生", "九百五十元", "付錢", "刷卡", "發票", "簽名", "拿", "西瓜", "香蕉", "早餐", "地瓜", "晚餐", "完", "算", "多少錢", "告訴", "全部", "什麼", "豐盛", "好吃", "謝謝", "爸爸"], "patterns": [["選擇問句：選項一＋選項二＋什麼？", [["你 刷卡 付錢 什麼？", "你要刷卡還是付現？"], ["姊姊 刷卡 付錢 什麼？", "姊姊是刷卡還是付現？"]]], ["活動＋完，人＋接著做某事", [["晚餐 完，爸爸 去 算 多少錢。", "晚餐結束，爸爸去結帳。"], ["午餐 全部 五百元，吃飯 完，媽媽 去 刷卡。", "午餐總共五百元，吃完飯，媽媽去刷卡結帳。"]]]], "slots": [["對話練習一", "看圖回答問題：誰付錢買西瓜和香蕉？哥哥吃完去做什麼？早餐總共多少錢？", [["問：西瓜 香蕉 買 付錢 誰？／誰付錢買西瓜和香蕉？", "答：西瓜 香蕉 買 奶奶 付錢。／奶奶付錢買西瓜和香蕉。"], ["哥哥 吃 完，去 做 什麼？／哥哥吃完飯，去做什麼？", "哥哥 去 算 多少錢。／哥哥去結帳。"], ["今天 早餐 全部 多少錢？／今天早餐總共多少錢？", "今天 早餐 全部 一百二十五元。／今天早餐總共一百二十五元。"]]], ["對話練習二", "請根據情境，用手語回答問題：姊姊買了什麼？刷卡還是付現？付了多少錢？", [["問：姊姊 買 什麼？／姊姊買了什麼？", "答：姊姊 地瓜 二 蘋果 五 買。／姊姊買了兩個地瓜和五個蘋果。"], ["姊姊 刷卡 付錢 什麼？／姊姊是刷卡還是付現？", "姊姊 付錢。／姊姊付現。"], ["姊姊 付錢 多少錢？／姊姊付了多少錢？", "姊姊 付錢 全部 兩百三十元。／姊姊總共付了兩百三十元。"]]], ["看圖說故事", "晚餐結束後爸爸結帳，大家謝謝爸爸請吃豐盛的晚餐。", [["誰 去 算 多少錢？", "爸爸 去 算 多少錢。"], ["大家 說 什麼？", "謝謝 爸爸。"]]]], "task_title": "結帳", "cats": [["結帳的人", ["爸爸", "媽媽", "哥哥", "姊姊"]], ["服務生", ["服務生", "老闆"]], ["全部金額", ["九百五十元", "五百元", "六百元", "三百元", "一千元"]], ["付款方式", ["刷卡", "付現"]], ["簽名", ["簽名完", "不用簽名"]], ["拿發票的人", ["爸爸", "媽媽", "哥哥", "姊姊", "我"]], ["晚餐感覺", ["豐盛好吃", "好吃", "很飽", "開心"]], ["謝謝的人", ["爸爸", "媽媽", "哥哥", "姊姊"]], ["回家時間", ["現在回家", "等一下回家", "拍照完回家"]]], "script": [["服務生", "晚餐 完，全部 {2}。", "晚餐結束，一共{2}。"], ["客人", "好，{0} 去 算 多少錢。", "好，{0}去結帳。"], ["服務生", "你 刷卡 付錢 什麼？", "你要刷卡還是付現？"], ["客人", "我 {3}。", "我{3}。"], ["服務生", "好，{4}，發票 給(你)。", "好，{4}，發票給你。"], ["客人", "{5} 發票 拿。謝謝 {1}。", "{5}拿取發票。謝謝{1}。"], ["服務生", "晚餐 吃 得 開心 嗎？", "晚餐吃得開心嗎？"], ["客人", "晚餐 {6}，謝謝 {7}。", "晚餐{6}，謝謝{7}。"], ["服務生", "謝謝 你們 來，歡迎 再來。", "謝謝你們來，歡迎再來。"], ["客人", "好，我們 {8}。", "好，我們{8}。"]], "extra": [["晚餐 完", "晚餐結束"], ["爸爸 去 算 多少錢", "爸爸去結帳"], ["全部 九百五十元", "一共九百五十元"], ["你 刷卡 付錢 什麼", "你要刷卡還是付現"], ["爸爸 刷卡", "爸爸刷卡"], ["簽名 完 發票 拿", "簽名完拿發票"], ["晚餐 豐盛 好吃", "晚餐豐盛好吃"], ["謝謝 爸爸", "謝謝爸爸"], ["服務生 告訴 他", "服務生告訴他"], ["媽媽 去 算 多少錢", "媽媽去結帳"], ["全部 五百元", "一共五百元"], ["我 付錢", "我付現"]], "rules": [{"t": "allow", "i": 3, "iv": ["刷卡"], "j": 4, "jv": ["簽名完"]}, {"t": "allow", "i": 3, "iv": ["付現"], "j": 4, "jv": ["不用簽名"]}, {"t": "allow", "i": 0, "iv": ["爸爸"], "j": 7, "jv": ["爸爸"]}, {"t": "allow", "i": 0, "iv": ["媽媽"], "j": 7, "jv": ["媽媽"]}, {"t": "allow", "i": 0, "iv": ["哥哥"], "j": 7, "jv": ["哥哥"]}, {"t": "allow", "i": 0, "iv": ["姊姊"], "j": 7, "jv": ["姊姊"]}], "patShort": ["句型一・一共多少錢", "句型二・刷卡還是付現"], "examples": {"服務生": ["服務生 告訴 他：", "服務生告訴他："], "九百五十元": ["「全部 九百五十元。」", "「一共九百五十元。」"], "付錢": ["「你 刷卡 付錢 什麼？」", "「你要刷卡還是付現？」"], "刷卡": ["「你 刷卡 付錢 什麼？」", "「你要刷卡還是付現？」"], "發票": ["簽名 完 發票 拿", "簽名完拿發票"], "簽名": ["簽名 完 發票 拿", "簽名完拿發票"], "拿": ["爸爸 刷卡，簽名 完，發票 拿。", "爸爸刷卡，簽好了名，拿取發票。"], "西瓜": ["西瓜 香蕉 買 付錢 誰？", "誰付錢買西瓜和香蕉？"], "香蕉": ["西瓜 香蕉 買 付錢 誰？", "誰付錢買西瓜和香蕉？"], "早餐": ["今天 早餐 全部 多少錢？", "今天早餐總共多少錢？"], "地瓜": ["姊姊 地瓜 二 蘋果 五 買。", "姊姊買了兩個地瓜和五個蘋果。"], "晚餐": ["晚餐 完，", "晚餐結束，"], "完": ["晚餐 完，", "晚餐結束，"], "算": ["爸爸 去 算 多少錢，", "爸爸去結帳，"], "多少錢": ["爸爸 去 算 多少錢，", "爸爸去結帳，"], "告訴": ["服務生 告訴 他：", "服務生告訴他："], "全部": ["「全部 九百五十元。」", "「一共九百五十元。」"], "什麼": ["「你 刷卡 付錢 什麼？」", "「你要刷卡還是付現？」"], "豐盛": ["晚餐 豐盛 好吃，", "晚餐豐盛又好吃，"], "好吃": ["晚餐 豐盛 好吃，", "晚餐豐盛又好吃，"], "謝謝": ["謝謝 爸爸。", "謝謝爸爸。"], "爸爸": ["爸爸 去 算 多少錢，", "爸爸去結帳，"]}};
@@ -911,7 +916,7 @@ function resetVocab(){vocabList=[...U.vocab];editVocab=[...U.vocab];vocabDeleted
  renderVocab();if(vocabEditing)renderVocabEdit("已還原預設詞彙・保存到雲端中…");
  saveVocabCloud("已還原預設詞彙");}
 renderVocab();loadVocabCloud();
-function closePop(){$("#pop").style.display="none";}
+function closePop(){popSeq++;exEditing=false;$("#pop").style.display="none";}
 function defaultExampleOf(w){if(U.examples[w])return U.examples[w];
  const s=lessonList.find(s=>s.g.split(/\s+/).some(t=>t.replace(/[，。！？、：；「」『』…]/g,"")===w))||lessonList.find(s=>s.g.includes(w));
  return s?[s.g,s.z]:["我 "+w+"。","我"+w+"。"];}
@@ -976,7 +981,7 @@ async function resetExample(){if(!popWord)return;const w=popWord;
  exMsg="保存到雲端中…";renderExample(w);
  await syncExamples("已還原預設例句（雲端）✓");}
 loadExamplesCloud();
-let popWord="";
+let popWord="",popIdx=-1,popSeq=0;
 function popTools(w){popWord=w;return '<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadVocabImg(this)"></label><span class="small" id="popImgMsg"></span></div>';}
 async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!popWord)return;
  const w=popWord,msg=$("#popImgMsg");if(msg)msg.textContent="上傳中…";
@@ -990,12 +995,29 @@ async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!pop
   const m2=$("#popImgMsg");if(m2)m2.textContent="已存到雲端 ✓";
   renderVocab();
  }catch(e){const m2=$("#popImgMsg");if(m2)m2.textContent="失敗："+e.message+"，請再試一次";}}
-async function showVocab(w,src){$("#popbadge").textContent="第8冊第"+U.n+"單元";
- $("#popword").textContent=w;popWord=w;exEditing=false;exMsg="";renderExample(w);
- $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">載入中…</div>')+popTools(w);
- $("#pop").style.display="grid";
+async function showVocab(w,src){const seq=++popSeq;
+ $("#popbadge").textContent="第8冊第"+U.n+"單元";
+ $("#popword").textContent=w;popWord=w;popIdx=vocabList.indexOf(w);exEditing=false;exMsg="";renderExample(w);
+ const pc=$("#popCount");if(pc)pc.textContent=popIdx>=0?("第 "+(popIdx+1)+" / "+vocabList.length+" 個"):"";
+ $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">載入中…</div>')+popTools(w);
+ $("#pop").style.display="grid";const bx=$("#pop .box");if(bx)bx.scrollTop=0;
  if(!src){try{src=await vocabImg(w);}catch(_ ){src=null;}
-  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+  if(seq!==popSeq||popWord!==w)return;
+  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+function navPop(d){if(!vocabList.length)return;
+ if(exEditing){const gi=$("#popExGIn");if(gi&&gi.value.trim())saveExample(true);else exEditing=false;}
+ const cur=vocabList.indexOf(popWord);
+ const i=cur<0?(d>0?0:vocabList.length-1):(cur+d+vocabList.length)%vocabList.length;
+ const card=$$("#vocabGrid .card")[i];
+ showVocab(vocabList[i],card?card.dataset.src:undefined);}
+document.addEventListener("keydown",e=>{if($("#pop").style.display!=="grid")return;
+ const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
+ if(e.key==="ArrowLeft")navPop(-1);else if(e.key==="ArrowRight")navPop(1);});
+(function(){let tx=null,ty=null;const pop=$("#pop");if(!pop)return;
+ pop.addEventListener("touchstart",e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+ pop.addEventListener("touchend",e=>{if(tx===null||exEditing)return;const t=e.changedTouches[0];
+  const dx=t.clientX-tx,dy=t.clientY-ty;tx=ty=null;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6)navPop(dx<0?1:-1);},{passive:true});})();
 
 /* 句型可編輯：名稱/公式/範例可改、範例新增/刪除，雲端保存（教室分流同課文） */
 const PAT_CLOUD="/book8unit"+U.n+"Patterns"+ROOM_SUFFIX+".json";

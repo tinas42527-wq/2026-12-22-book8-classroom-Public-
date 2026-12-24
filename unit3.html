@@ -107,6 +107,9 @@ span.tok{cursor:pointer;border-radius:7px;padding:1px 3px}span.tok:hover,span.to
 #pop .exedit label{display:block;font-weight:800;color:var(--dark);margin:8px 0 4px;font-size:14px}
 #pop .exedit input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:9px 11px;border-radius:10px;border:1.5px solid var(--c2);background:#fff;color:var(--dark)}
 #pop .exmsg{margin-top:8px}
+#pop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 2px 2px;background:#fff}
+#pop .popnav button{min-height:46px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:210px}
+#pop .popcount{color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
 #pop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1}.score{font-weight:800;color:var(--dark);font-size:18px}.ordmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}.ordmeta .score,#qTitle{background:var(--c1);border:1.5px solid var(--c2);border-radius:999px;padding:5px 16px;font-weight:800;color:var(--dark);font-size:18px;margin:0;line-height:1.4;white-space:nowrap}#order .task-btns{margin-left:0}
 @media (max-width:640px){
 main{padding:10px 10px 48px}
@@ -132,6 +135,7 @@ button.tok{font-size:17px;padding:7px 14px}
 #pop .ex .g{font-size:21px}
 #pop .ex .z{font-size:17px}
 #pop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}
+#pop .popnav{gap:8px;padding-top:8px}#pop .popnav button{min-height:44px;padding:7px 10px;font-size:16px}
 }
 /* ===== Muse 版設計移植（2026-12-22）：hero 卡片/襯線標題/區塊標籤/白卡片/粉嫩色票 ===== */
 :root{--serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -465,6 +469,7 @@ section{margin:30px 0 0}
 <div class="badge2" id="popbadge"></div><div class="word" id="popword"></div>
 <div id="popbody"><div class="noimg">載入中…</div></div>
 <div class="ex"><div class="exhead"><div class="lab">例句<span class="small" id="popExMark"></span></div><button id="popExEditBtn" onclick="toggleExampleEdit()">編輯例句</button><button onclick="resetExample()">還原預設</button></div><div class="g" id="popExG"></div><div class="z" id="popExZ"></div><div class="exedit" id="popExEdit" style="display:none"></div><p class="small exmsg" id="popExMsg"></p></div>
+<div class="popnav"><button type="button" onclick="navPop(-1)" aria-label="上一個詞彙">‹ 上一個</button><span class="popcount" id="popCount"></span><button type="button" onclick="navPop(1)" aria-label="下一個詞彙">下一個 ›</button></div>
 </div></div>
 <script>
 const U={"n": 3, "title": "蔬菜對身體好", "video": "1CUKmrGRcmplk3CvSerLJcXuWVWTT9kOu", "start": 190, "times": [200.5, 206.9, 214.3, 218.3, 226.7, 233.6, 238.3, 250.9, 257.3], "lesson": [["蔬菜", "對身體好"], ["雞 魚 這兩個 爸爸 吃 喜歡，", "爸爸愛吃雞肉和魚，"], ["牛排 蝦 我 吃 喜歡，", "我愛吃牛排和蝦子，"], ["菜 我們兩個 吃 不喜歡。", "我們都不愛吃蔬菜。"], ["媽媽 告訴(我)：", "媽媽告訴我："], ["「菜 吃 多，身體 健康 會﹗」", "「多吃蔬菜，身體才會健康﹗」"], ["玉米 竹筍 茄子 地瓜葉，", "玉米、竹筍、茄子和地瓜葉，"], ["這幾樣 營養 好吃，", "這幾樣都營養又好吃，"], ["身體 強壯 幫忙 能，長大 快。", "能幫助身體強壯，快快長大。"]], "vocab": ["蝦", "強壯", "玉米", "竹筍", "茄子", "地瓜葉", "這幾樣", "營養", "能", "健康", "長大", "雞", "魚", "牛排", "菜", "喜歡", "不喜歡", "告訴(我)", "多", "身體", "好吃", "幫忙", "快", "這兩個"], "patterns": [["食物＋人＋吃＋喜歡／不喜歡", [["雞 魚 這兩個 爸爸 吃 喜歡。", "爸爸愛吃雞肉和魚。"], ["菜 我們兩個 吃 不喜歡。", "我們都不愛吃蔬菜。"], ["雞肉 媽媽 吃 喜歡，蝦 吃 不喜歡。", "媽媽喜歡吃雞肉，不喜歡吃蝦子。"]]], ["告訴（方向朝向被告知的人）＋內容", [["媽媽 告訴(我)：「菜 吃 多，身體 健康 會﹗」", "媽媽告訴我：「多吃蔬菜，身體才會健康﹗」"], ["地瓜葉 男孩 吃 不喜歡。媽媽 告訴(他)：「地瓜葉 吃 多，身體 健康 會！」", "男孩不喜歡吃地瓜葉。媽媽告訴他：「多吃地瓜葉，身體才會健康！」"]]]], "slots": [["對話練習一", "看圖回答問題：女孩喜歡什麼？男孩不喜歡吃什麼？男孩喜歡做什麼？", [["問：女孩 喜歡 什麼？／女孩喜歡什麼？", "答：玉米湯 女孩 喜歡。／女孩喜歡玉米湯。"], ["男孩 吃 不喜歡 什麼？／男孩不喜歡吃什麼？", "豬肉 男孩 吃 不喜歡。／男孩不喜歡吃豬肉。"], ["男孩 做 喜歡 什麼？／男孩喜歡做什麼？", "家人 一起 去 餐廳 吃飯 男孩 喜歡。／男孩喜歡和家人一起去餐廳吃飯。"]]], ["對話練習二", "請根據情境，用手語回答問題：男孩喜歡和不喜歡做什麼？媽媽跟男孩說什麼？", [["問：男孩 做 喜歡 什麼？／男孩喜歡做什麼？", "答：男孩 讀書 喜歡。／男孩喜歡讀書。"], ["男孩 做 不喜歡 什麼？／男孩不喜歡做什麼？", "男孩 運動 不喜歡。／男孩不喜歡運動。"], ["男孩 媽媽 告訴(他) 什麼？／媽媽跟男孩說什麼？", "男孩 媽媽 告訴(他)：「打棒球 跳繩 玩飛盤 你 去。」／媽媽跟男孩說：「你去打棒球、跳繩和玩飛盤。」"]]], ["看圖說故事", "我們不愛吃蔬菜，媽媽提醒我們多吃蔬菜，身體才會健康強壯。", [["我們 吃 不喜歡 什麼？", "菜 我們兩個 吃 不喜歡。"], ["媽媽 說 什麼？", "菜 吃 多，身體 健康 會。"]]]], "task_title": "多吃蔬菜", "cats": [["爸爸喜歡吃的", ["雞肉", "魚", "牛排", "蝦子"]], ["我喜歡吃的", ["牛排", "蝦子", "雞肉", "魚"]], ["我們不喜歡吃的菜", ["茄子", "地瓜葉", "竹筍", "玉米"]], ["媽媽說多吃的菜", ["玉米", "竹筍", "茄子", "地瓜葉"]], ["營養又好吃的菜", ["竹筍", "玉米", "地瓜葉", "茄子"]], ["一起吃飯的人", ["媽媽", "爸爸", "妹妹", "哥哥", "姊姊"]], ["身體的好處", ["身體健康", "身體強壯", "長大快"]], ["我的回應", ["我試試吃一點", "我多吃一點", "我慢慢吃"]], ["下次想吃的菜", ["玉米", "竹筍", "茄子", "地瓜葉"]]], "script": [["媽媽", "爸爸 {0} 吃 喜歡，你 {1} 吃 喜歡。", "爸爸愛吃{0}，你愛吃{1}。"], ["我", "對，可是 {2} 我們 吃 不喜歡。", "對，可是我們不愛吃{2}。"], ["媽媽", "{3} 吃 多，身體 健康 會。", "多吃{3}，身體才會健康。"], ["我", "{4} 營養 好吃 嗎？", "{4}營養又好吃嗎？"], ["媽媽", "對，{4} 營養 好吃。{5} 一起 吃。", "對，{4}營養又好吃。{5}一起吃。"], ["我", "好，{7}。", "好，{7}。"], ["媽媽", "吃 菜 多，{6} 幫忙 能。", "多吃蔬菜，能幫助{6}。"], ["我", "我 吃 完 了，{4} 好吃。", "我吃完了，{4}好吃。"], ["媽媽", "你 很棒！下次 {8} 吃 試試。", "你很棒！下次試試吃{8}。"], ["我", "好，下次 {8} 我 吃 試試。", "好，下次我試試吃{8}。"], ["媽媽", "我們 一起 健康 長大。", "我們一起健康長大。"]], "extra": [["爸爸 雞 吃 喜歡", "爸爸愛吃雞肉"], ["爸爸 魚 吃 喜歡", "爸爸愛吃魚"], ["我 牛排 吃 喜歡", "我愛吃牛排"], ["我 蝦 吃 喜歡", "我愛吃蝦子"], ["菜 我 吃 不喜歡", "我不愛吃蔬菜"], ["菜 吃 多 身體 健康", "多吃菜身體健康"], ["玉米 營養 好吃", "玉米營養好吃"], ["竹筍 營養 好吃", "竹筍營養好吃"], ["茄子 身體 強壯 幫忙", "茄子幫助身體強壯"], ["地瓜葉 吃 多 長大 快", "多吃地瓜葉長大快"], ["媽媽 告訴(我) 吃 菜", "媽媽告訴我吃蔬菜"]], "rules": [{"t": "neq", "c": [2, 3]}, {"t": "neq", "c": [2, 4]}, {"t": "neq", "c": [3, 4]}, {"t": "neq", "c": [4, 8]}], "patShort": ["句型一・喜歡與不喜歡", "句型二・多吃才健康"], "examples": {"蝦": ["牛排 蝦 我 吃 喜歡，", "我愛吃牛排和蝦子，"], "強壯": ["身體 強壯 幫忙 能，長大 快。", "能幫助身體強壯，快快長大。"], "玉米": ["玉米 竹筍 茄子 地瓜葉，", "玉米、竹筍、茄子和地瓜葉，"], "竹筍": ["玉米 竹筍 茄子 地瓜葉，", "玉米、竹筍、茄子和地瓜葉，"], "茄子": ["玉米 竹筍 茄子 地瓜葉，", "玉米、竹筍、茄子和地瓜葉，"], "地瓜葉": ["玉米 竹筍 茄子 地瓜葉，", "玉米、竹筍、茄子和地瓜葉，"], "這幾樣": ["這幾樣 營養 好吃，", "這幾樣都營養又好吃，"], "營養": ["這幾樣 營養 好吃，", "這幾樣都營養又好吃，"], "能": ["身體 強壯 幫忙 能，長大 快。", "能幫助身體強壯，快快長大。"], "健康": ["「菜 吃 多，身體 健康 會﹗」", "「多吃蔬菜，身體才會健康﹗」"], "長大": ["地瓜葉 吃 多 長大 快", "多吃地瓜葉長大快"], "雞": ["雞 魚 這兩個 爸爸 吃 喜歡，", "爸爸愛吃雞肉和魚，"], "魚": ["雞 魚 這兩個 爸爸 吃 喜歡，", "爸爸愛吃雞肉和魚，"], "牛排": ["牛排 蝦 我 吃 喜歡，", "我愛吃牛排和蝦子，"], "菜": ["菜 我們兩個 吃 不喜歡。", "我們都不愛吃蔬菜。"], "喜歡": ["雞 魚 這兩個 爸爸 吃 喜歡，", "爸爸愛吃雞肉和魚，"], "不喜歡": ["菜 我們兩個 吃 不喜歡。", "我們都不愛吃蔬菜。"], "告訴(我)": ["媽媽 告訴(我)：", "媽媽告訴我："], "多": ["菜 吃 多 身體 健康", "多吃菜身體健康"], "身體": ["身體 強壯 幫忙 能，長大 快。", "能幫助身體強壯，快快長大。"], "好吃": ["這幾樣 營養 好吃，", "這幾樣都營養又好吃，"], "幫忙": ["身體 強壯 幫忙 能，長大 快。", "能幫助身體強壯，快快長大。"], "快": ["身體 強壯 幫忙 能，長大 快。", "能幫助身體強壯，快快長大。"], "這兩個": ["雞 魚 這兩個 爸爸 吃 喜歡，", "爸爸愛吃雞肉和魚，"]}};
@@ -911,7 +916,7 @@ function resetVocab(){vocabList=[...U.vocab];editVocab=[...U.vocab];vocabDeleted
  renderVocab();if(vocabEditing)renderVocabEdit("已還原預設詞彙・保存到雲端中…");
  saveVocabCloud("已還原預設詞彙");}
 renderVocab();loadVocabCloud();
-function closePop(){$("#pop").style.display="none";}
+function closePop(){popSeq++;exEditing=false;$("#pop").style.display="none";}
 function defaultExampleOf(w){if(U.examples[w])return U.examples[w];
  const s=lessonList.find(s=>s.g.split(/\s+/).some(t=>t.replace(/[，。！？、：；「」『』…]/g,"")===w))||lessonList.find(s=>s.g.includes(w));
  return s?[s.g,s.z]:["我 "+w+"。","我"+w+"。"];}
@@ -976,7 +981,7 @@ async function resetExample(){if(!popWord)return;const w=popWord;
  exMsg="保存到雲端中…";renderExample(w);
  await syncExamples("已還原預設例句（雲端）✓");}
 loadExamplesCloud();
-let popWord="";
+let popWord="",popIdx=-1,popSeq=0;
 function popTools(w){popWord=w;return '<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadVocabImg(this)"></label><span class="small" id="popImgMsg"></span></div>';}
 async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!popWord)return;
  const w=popWord,msg=$("#popImgMsg");if(msg)msg.textContent="上傳中…";
@@ -990,12 +995,29 @@ async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!pop
   const m2=$("#popImgMsg");if(m2)m2.textContent="已存到雲端 ✓";
   renderVocab();
  }catch(e){const m2=$("#popImgMsg");if(m2)m2.textContent="失敗："+e.message+"，請再試一次";}}
-async function showVocab(w,src){$("#popbadge").textContent="第8冊第"+U.n+"單元";
- $("#popword").textContent=w;popWord=w;exEditing=false;exMsg="";renderExample(w);
- $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">載入中…</div>')+popTools(w);
- $("#pop").style.display="grid";
+async function showVocab(w,src){const seq=++popSeq;
+ $("#popbadge").textContent="第8冊第"+U.n+"單元";
+ $("#popword").textContent=w;popWord=w;popIdx=vocabList.indexOf(w);exEditing=false;exMsg="";renderExample(w);
+ const pc=$("#popCount");if(pc)pc.textContent=popIdx>=0?("第 "+(popIdx+1)+" / "+vocabList.length+" 個"):"";
+ $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">載入中…</div>')+popTools(w);
+ $("#pop").style.display="grid";const bx=$("#pop .box");if(bx)bx.scrollTop=0;
  if(!src){try{src=await vocabImg(w);}catch(_ ){src=null;}
-  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+  if(seq!==popSeq||popWord!==w)return;
+  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+function navPop(d){if(!vocabList.length)return;
+ if(exEditing){const gi=$("#popExGIn");if(gi&&gi.value.trim())saveExample(true);else exEditing=false;}
+ const cur=vocabList.indexOf(popWord);
+ const i=cur<0?(d>0?0:vocabList.length-1):(cur+d+vocabList.length)%vocabList.length;
+ const card=$$("#vocabGrid .card")[i];
+ showVocab(vocabList[i],card?card.dataset.src:undefined);}
+document.addEventListener("keydown",e=>{if($("#pop").style.display!=="grid")return;
+ const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
+ if(e.key==="ArrowLeft")navPop(-1);else if(e.key==="ArrowRight")navPop(1);});
+(function(){let tx=null,ty=null;const pop=$("#pop");if(!pop)return;
+ pop.addEventListener("touchstart",e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+ pop.addEventListener("touchend",e=>{if(tx===null||exEditing)return;const t=e.changedTouches[0];
+  const dx=t.clientX-tx,dy=t.clientY-ty;tx=ty=null;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6)navPop(dx<0?1:-1);},{passive:true});})();
 
 /* 句型可編輯：名稱/公式/範例可改、範例新增/刪除，雲端保存（教室分流同課文） */
 const PAT_CLOUD="/book8unit"+U.n+"Patterns"+ROOM_SUFFIX+".json";

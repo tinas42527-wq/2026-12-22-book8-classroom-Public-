@@ -107,6 +107,9 @@ span.tok{cursor:pointer;border-radius:7px;padding:1px 3px}span.tok:hover,span.to
 #pop .exedit label{display:block;font-weight:800;color:var(--dark);margin:8px 0 4px;font-size:14px}
 #pop .exedit input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:9px 11px;border-radius:10px;border:1.5px solid var(--c2);background:#fff;color:var(--dark)}
 #pop .exmsg{margin-top:8px}
+#pop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 2px 2px;background:#fff}
+#pop .popnav button{min-height:46px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:210px}
+#pop .popcount{color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
 #pop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1}.score{font-weight:800;color:var(--dark);font-size:18px}.ordmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}.ordmeta .score,#qTitle{background:var(--c1);border:1.5px solid var(--c2);border-radius:999px;padding:5px 16px;font-weight:800;color:var(--dark);font-size:18px;margin:0;line-height:1.4;white-space:nowrap}#order .task-btns{margin-left:0}
 @media (max-width:640px){
 main{padding:10px 10px 48px}
@@ -132,6 +135,7 @@ button.tok{font-size:17px;padding:7px 14px}
 #pop .ex .g{font-size:21px}
 #pop .ex .z{font-size:17px}
 #pop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}
+#pop .popnav{gap:8px;padding-top:8px}#pop .popnav button{min-height:44px;padding:7px 10px;font-size:16px}
 }
 /* ===== Muse 版設計移植（2026-12-22）：hero 卡片/襯線標題/區塊標籤/白卡片/粉嫩色票 ===== */
 :root{--serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -465,6 +469,7 @@ section{margin:30px 0 0}
 <div class="badge2" id="popbadge"></div><div class="word" id="popword"></div>
 <div id="popbody"><div class="noimg">載入中…</div></div>
 <div class="ex"><div class="exhead"><div class="lab">例句<span class="small" id="popExMark"></span></div><button id="popExEditBtn" onclick="toggleExampleEdit()">編輯例句</button><button onclick="resetExample()">還原預設</button></div><div class="g" id="popExG"></div><div class="z" id="popExZ"></div><div class="exedit" id="popExEdit" style="display:none"></div><p class="small exmsg" id="popExMsg"></p></div>
+<div class="popnav"><button type="button" onclick="navPop(-1)" aria-label="上一個詞彙">‹ 上一個</button><span class="popcount" id="popCount"></span><button type="button" onclick="navPop(1)" aria-label="下一個詞彙">下一個 ›</button></div>
 </div></div>
 <script>
 const U={"n": 2, "title": "餐桌禮儀", "video": "1dAe6LljusaYdKMp7NsY8V3-S0cNrIK25", "start": 254, "times": [264.1, 272.0, 278.8, 289.3, 298.5, 304.7, 310.4, 313.0, 324.5], "lesson": [["妹妹 牛排 吃(牛排) 從來沒有，", "妹妹從來沒有吃過牛排，"], ["今天 來 餐廳 牛排 吃(牛排)。", "今天來餐廳吃牛排。"], ["桌子上 刀子 叉子 湯匙", "桌上有刀子、叉子和湯匙，"], ["每個 全部 有，", "每個人都有，"], ["刀子 湯匙 右邊，叉子 左邊。", "刀子和湯匙在右邊，叉子在左邊。"], ["「牛排 切(輕輕切)，切(大力切) 不！」", "「牛排要輕輕切，不要大力切！」"], ["「吃 喝湯，吵雜 不！」", "「吃東西和喝湯，不要發出聲音！」"], ["媽媽 說：", "媽媽說："], ["「這幾點 吃飯 禮貌 是。」", "「這些是餐桌禮儀。」"]], "vocab": ["來", "餐廳", "桌子", "桌子上", "刀子", "叉子", "湯匙", "每個", "吵雜", "吵鬧", "切(輕輕切)", "切(大力切)", "喝湯", "這幾點", "禮貌", "放", "注意", "牛排", "吃(牛排)", "從來沒有", "右邊", "左邊", "全部", "媽媽", "說", "吃飯"], "patterns": [["物品＋位置（右邊／左邊）", [["刀子 湯匙 右邊，叉子 左邊。", "刀子和湯匙在右邊，叉子在左邊。"], ["桌子 這裡 刀子 一 湯匙 二 叉子 二 放。", "桌上放了一支刀子、兩支湯匙和兩支叉子。"]]], ["做某事＋不（不要做某事）", [["牛排 切(輕輕切)，切(大力切) 不。", "切牛排要輕輕切，不要大力切。"], ["餐廳 跑 不，吵鬧 不。", "在餐廳不要跑步，不要吵鬧。"]]]], "slots": [["對話練習一", "看圖回答問題：爸爸在哪裡工作？哥哥和妹妹吃什麼？桌上放了什麼？", [["問：爸爸 工作 哪裡？／爸爸在哪裡工作？", "答：爸爸 餐廳 工作。／爸爸在餐廳工作。"], ["哥哥 妹妹 吃 什麼？／哥哥和妹妹在吃什麼？", "哥哥 牛排 吃(牛排)，妹妹 吃漢堡。／哥哥吃牛排，妹妹吃漢堡。"], ["桌子 這裡 放 什麼？／桌上放了什麼？", "桌子 這裡 刀子 一 湯匙 二 叉子 二 放。／桌上放了一支刀子、兩支湯匙和兩支叉子。"]]], ["對話練習二", "請根據情境，用手語回答問題：他們在哪裡吃飯？晚上吃什麼？要注意什麼禮貌？", [["問：他們 吃飯 哪裡？／他們在哪裡吃飯？", "答：他們 餐廳 吃飯。／他們在餐廳吃飯。"], ["他們 晚上 吃 什麼？／他們晚上吃什麼？", "他們 晚上 吃 洋蔥炒牛肉 番茄炒蛋 香菇雞湯。／他們晚上吃洋蔥炒牛肉、番茄炒蛋和香菇雞湯。"], ["餐廳 吃飯，禮貌 注意 什麼？／在餐廳吃飯，要注意什麼禮貌？", "餐廳 跑 不，吵鬧 不。／在餐廳不要跑步，不要吵鬧。"]]], ["看圖說故事", "妹妹第一次吃牛排，媽媽教她餐具的位置和餐桌禮儀。", [["妹妹 今天 做 什麼？", "她 來 餐廳 牛排 吃(牛排)。"], ["媽媽 教 她 什麼？", "這幾點 吃飯 禮貌 是。"]]]], "task_title": "餐桌禮儀小老師", "cats": [["主角", ["妹妹", "弟弟", "我", "哥哥", "姊姊"]], ["第一次吃的食物", ["牛排", "披薩", "漢堡", "水餃"]], ["去哪裡吃", ["餐廳", "披薩店", "水餃店"]], ["桌上的餐具", ["刀子叉子湯匙", "刀子和叉子", "湯匙和叉子"]], ["右邊的餐具", ["刀子", "湯匙", "叉子"]], ["左邊的餐具", ["叉子", "刀子", "湯匙"]], ["要輕輕做的事", ["輕輕切牛排", "輕輕拿湯匙", "輕輕放叉子"]], ["不要做的事", ["大力切牛排", "喝湯吵雜", "吃東西吵雜"]], ["禮貌提醒", ["慢慢吃", "小聲一點", "看著對方說話", "謝謝服務生"]]], "script": [["媽媽", "{0}，今天 我們 來 {2}。", "{0}，今天我們來{2}。"], ["我", "好，我 {1} 吃 從來沒有。", "好，我從來沒有吃過{1}。"], ["媽媽", "桌子上 {3}，每個 全部 有。", "桌上有{3}，每個人都有。"], ["我", "{4} 右邊，{5} 左邊，對不對？", "{4}在右邊，{5}在左邊，對不對？"], ["媽媽", "對。記得 {6}。", "對。記得{6}。"], ["我", "好，我 {7} 不。", "好，我不要{7}。"], ["媽媽", "吃 喝湯，吵雜 不。這幾點 吃飯 禮貌 是。", "吃東西和喝湯，不要發出聲音。這些是餐桌禮儀。"], ["我", "我 記得。還要 {8}。", "我記得了。還要{8}。"], ["媽媽", "你 做 得 很好，慢慢 吃。", "你做得很好，慢慢吃。"], ["我", "謝謝 媽媽 教 我。", "謝謝媽媽教我。"]], "extra": [["刀子 右邊", "刀子在右邊"], ["叉子 左邊", "叉子在左邊"], ["湯匙 右邊", "湯匙在右邊"], ["桌子上 刀子 叉子 湯匙", "桌上有刀子叉子湯匙"], ["牛排 切(輕輕切)", "牛排輕輕切"], ["切(大力切) 不", "不要大力切"], ["喝湯 吵雜 不", "喝湯不要吵"], ["妹妹 牛排 吃 從來沒有", "妹妹沒吃過牛排"], ["今天 來 餐廳 吃飯", "今天來餐廳吃飯"], ["這幾點 吃飯 禮貌 是", "這些是餐桌禮儀"], ["媽媽 說 禮貌 重要", "媽媽說禮貌重要"], ["每個 全部 有 湯匙", "每個人都有湯匙"]], "rules": [{"t": "neq", "c": [4, 5]}, {"t": "allow", "i": 1, "iv": ["牛排"], "j": 2, "jv": ["餐廳"]}, {"t": "allow", "i": 1, "iv": ["披薩"], "j": 2, "jv": ["披薩店", "餐廳"]}, {"t": "allow", "i": 1, "iv": ["漢堡"], "j": 2, "jv": ["餐廳"]}, {"t": "allow", "i": 1, "iv": ["水餃"], "j": 2, "jv": ["水餃店", "餐廳"]}, {"t": "allow", "i": 3, "iv": ["刀子和叉子"], "j": 4, "jv": ["刀子", "叉子"]}, {"t": "allow", "i": 3, "iv": ["刀子和叉子"], "j": 5, "jv": ["刀子", "叉子"]}, {"t": "allow", "i": 3, "iv": ["湯匙和叉子"], "j": 4, "jv": ["湯匙", "叉子"]}, {"t": "allow", "i": 3, "iv": ["湯匙和叉子"], "j": 5, "jv": ["湯匙", "叉子"]}, {"t": "allow", "i": 1, "iv": ["牛排"], "j": 6, "jv": ["輕輕切牛排", "輕輕拿湯匙", "輕輕放叉子"]}, {"t": "allow", "i": 1, "iv": ["披薩", "漢堡", "水餃"], "j": 6, "jv": ["輕輕拿湯匙", "輕輕放叉子"]}, {"t": "allow", "i": 1, "iv": ["牛排"], "j": 7, "jv": ["大力切牛排", "喝湯吵雜", "吃東西吵雜"]}, {"t": "allow", "i": 1, "iv": ["披薩", "漢堡", "水餃"], "j": 7, "jv": ["喝湯吵雜", "吃東西吵雜"]}], "patShort": ["句型一・餐具位置", "句型二・不要做某事"], "examples": {"來": ["今天 來 餐廳 牛排 吃(牛排)。", "今天來餐廳吃牛排。"], "餐廳": ["今天 來 餐廳 牛排 吃(牛排)。", "今天來餐廳吃牛排。"], "桌子": ["桌子 這裡 刀子 一 湯匙 二 叉子 二 放。", "桌上放了一支刀子、兩支湯匙和兩支叉子。"], "桌子上": ["桌子上 刀子 叉子 湯匙", "桌上有刀子、叉子和湯匙，"], "刀子": ["桌子上 刀子 叉子 湯匙", "桌上有刀子、叉子和湯匙，"], "叉子": ["桌子上 刀子 叉子 湯匙", "桌上有刀子、叉子和湯匙，"], "湯匙": ["桌子上 刀子 叉子 湯匙", "桌上有刀子、叉子和湯匙，"], "每個": ["每個 全部 有，", "每個人都有，"], "吵雜": ["喝湯 吵雜 不", "喝湯不要吵"], "吵鬧": ["餐廳 跑 不，吵鬧 不。", "在餐廳不要跑步，不要吵鬧。"], "切(輕輕切)": ["牛排 切(輕輕切)", "牛排輕輕切"], "切(大力切)": ["切(大力切) 不", "不要大力切"], "喝湯": ["喝湯 吵雜 不", "喝湯不要吵"], "這幾點": ["「這幾點 吃飯 禮貌 是。」", "「這些是餐桌禮儀。」"], "禮貌": ["「這幾點 吃飯 禮貌 是。」", "「這些是餐桌禮儀。」"], "放": ["桌子 這裡 刀子 一 湯匙 二 叉子 二 放。", "桌上放了一支刀子、兩支湯匙和兩支叉子。"], "注意": ["餐廳 吃飯，禮貌 注意 什麼？", "在餐廳吃飯，要注意什麼禮貌？"], "牛排": ["妹妹 牛排 吃(牛排) 從來沒有，", "妹妹從來沒有吃過牛排，"], "吃(牛排)": ["妹妹 牛排 吃(牛排) 從來沒有，", "妹妹從來沒有吃過牛排，"], "從來沒有": ["妹妹 牛排 吃(牛排) 從來沒有，", "妹妹從來沒有吃過牛排，"], "右邊": ["刀子 右邊", "刀子在右邊"], "左邊": ["刀子 湯匙 右邊，叉子 左邊。", "刀子和湯匙在右邊，叉子在左邊。"], "全部": ["每個 全部 有，", "每個人都有，"], "媽媽": ["媽媽 說：", "媽媽說："], "說": ["媽媽 說：", "媽媽說："], "吃飯": ["「這幾點 吃飯 禮貌 是。」", "「這些是餐桌禮儀。」"]}};
@@ -911,7 +916,7 @@ function resetVocab(){vocabList=[...U.vocab];editVocab=[...U.vocab];vocabDeleted
  renderVocab();if(vocabEditing)renderVocabEdit("已還原預設詞彙・保存到雲端中…");
  saveVocabCloud("已還原預設詞彙");}
 renderVocab();loadVocabCloud();
-function closePop(){$("#pop").style.display="none";}
+function closePop(){popSeq++;exEditing=false;$("#pop").style.display="none";}
 function defaultExampleOf(w){if(U.examples[w])return U.examples[w];
  const s=lessonList.find(s=>s.g.split(/\s+/).some(t=>t.replace(/[，。！？、：；「」『』…]/g,"")===w))||lessonList.find(s=>s.g.includes(w));
  return s?[s.g,s.z]:["我 "+w+"。","我"+w+"。"];}
@@ -976,7 +981,7 @@ async function resetExample(){if(!popWord)return;const w=popWord;
  exMsg="保存到雲端中…";renderExample(w);
  await syncExamples("已還原預設例句（雲端）✓");}
 loadExamplesCloud();
-let popWord="";
+let popWord="",popIdx=-1,popSeq=0;
 function popTools(w){popWord=w;return '<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadVocabImg(this)"></label><span class="small" id="popImgMsg"></span></div>';}
 async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!popWord)return;
  const w=popWord,msg=$("#popImgMsg");if(msg)msg.textContent="上傳中…";
@@ -990,12 +995,29 @@ async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!pop
   const m2=$("#popImgMsg");if(m2)m2.textContent="已存到雲端 ✓";
   renderVocab();
  }catch(e){const m2=$("#popImgMsg");if(m2)m2.textContent="失敗："+e.message+"，請再試一次";}}
-async function showVocab(w,src){$("#popbadge").textContent="第8冊第"+U.n+"單元";
- $("#popword").textContent=w;popWord=w;exEditing=false;exMsg="";renderExample(w);
- $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">載入中…</div>')+popTools(w);
- $("#pop").style.display="grid";
+async function showVocab(w,src){const seq=++popSeq;
+ $("#popbadge").textContent="第8冊第"+U.n+"單元";
+ $("#popword").textContent=w;popWord=w;popIdx=vocabList.indexOf(w);exEditing=false;exMsg="";renderExample(w);
+ const pc=$("#popCount");if(pc)pc.textContent=popIdx>=0?("第 "+(popIdx+1)+" / "+vocabList.length+" 個"):"";
+ $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">載入中…</div>')+popTools(w);
+ $("#pop").style.display="grid";const bx=$("#pop .box");if(bx)bx.scrollTop=0;
  if(!src){try{src=await vocabImg(w);}catch(_ ){src=null;}
-  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+  if(seq!==popSeq||popWord!==w)return;
+  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+function navPop(d){if(!vocabList.length)return;
+ if(exEditing){const gi=$("#popExGIn");if(gi&&gi.value.trim())saveExample(true);else exEditing=false;}
+ const cur=vocabList.indexOf(popWord);
+ const i=cur<0?(d>0?0:vocabList.length-1):(cur+d+vocabList.length)%vocabList.length;
+ const card=$$("#vocabGrid .card")[i];
+ showVocab(vocabList[i],card?card.dataset.src:undefined);}
+document.addEventListener("keydown",e=>{if($("#pop").style.display!=="grid")return;
+ const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
+ if(e.key==="ArrowLeft")navPop(-1);else if(e.key==="ArrowRight")navPop(1);});
+(function(){let tx=null,ty=null;const pop=$("#pop");if(!pop)return;
+ pop.addEventListener("touchstart",e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+ pop.addEventListener("touchend",e=>{if(tx===null||exEditing)return;const t=e.changedTouches[0];
+  const dx=t.clientX-tx,dy=t.clientY-ty;tx=ty=null;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6)navPop(dx<0?1:-1);},{passive:true});})();
 
 /* 句型可編輯：名稱/公式/範例可改、範例新增/刪除，雲端保存（教室分流同課文） */
 const PAT_CLOUD="/book8unit"+U.n+"Patterns"+ROOM_SUFFIX+".json";
