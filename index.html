@@ -93,7 +93,7 @@ span.tok{cursor:pointer;border-radius:7px;padding:1px 3px}span.tok:hover,span.to
 #pop .box::-webkit-scrollbar{display:none;width:0;height:0}
 #pop .badge2{display:inline-block;background:var(--c1);color:var(--dark);border-radius:999px;padding:5px 16px;font-size:15px;font-weight:700}
 #pop .word{font-size:40px;font-weight:800;margin:10px 0 14px;color:var(--dark);line-height:1.2}
-#pop img{display:block;margin:0 auto;width:auto;max-width:100%;height:auto;max-height:44vh;max-height:44dvh;object-fit:contain;background:transparent;border-radius:16px}
+#pop img{display:block;margin:0 auto;width:100%;height:min(54dvh,calc(94dvh - 300px));max-height:min(54dvh,calc(94dvh - 300px));object-fit:contain;background:transparent;border-radius:16px}
 #pop .noimg{padding:72px 0;color:var(--muted);font-size:22px;background:var(--c1);border-radius:16px}
 #pop .ex{margin-top:12px;background:var(--c1);border-radius:16px;padding:14px 18px;text-align:left}
 #pop .ex .lab{font-size:15px;font-weight:800;color:var(--ac)}
@@ -125,10 +125,10 @@ button{padding:6px 12px;font-size:15px}
 button.tok{font-size:17px;padding:7px 14px}
 .vocrow input{width:88px}
 #pop{padding:10px}
-#pop .box{padding:14px 14px;border-radius:20px;max-height:94dvh}
+#pop .box{padding:10px;border-radius:20px;max-height:94dvh}
 #pop .badge2{font-size:14px;padding:4px 14px}
 #pop .word{font-size:32px;margin:6px 0 8px}
-#pop img{max-height:36vh;max-height:36dvh}
+#pop img{height:min(46dvh,calc(94dvh - 310px));max-height:min(46dvh,calc(94dvh - 310px))}
 #pop .noimg{padding:56px 0;font-size:20px}
 #pop .ex{padding:12px 14px}
 #pop .ex .g{font-size:21px}
@@ -459,7 +459,7 @@ section{margin:30px 0 0}
 .task-btns button:not(.primary),.qtools button,.imgbtn,#pop .exhead button,.ordedit button,#catEdit button,.vocrow button,.ordtok button,.mbtn.ghost,.mbtn.danger,.btn.ghost,.btn.danger,.meditor button,.editor button,#deckTools button{font-size:12.5px;font-weight:500;color:var(--dim);background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:32px;height:auto;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transform:none}
 .task-btns button:not(.primary):hover,.qtools button:hover,.imgbtn:hover,#pop .exhead button:hover,.ordedit button:hover,#catEdit button:hover,.vocrow button:hover,.ordtok button:hover,.mbtn.ghost:hover,.mbtn.danger:hover,.btn.ghost:hover,.btn.danger:hover,.meditor button:hover,.editor button:hover,#deckTools button:hover{background:#fff;color:var(--ink);filter:none;transform:none}
 @media (max-width:640px){.task-btns button:not(.primary),.qtools button,.imgbtn,#pop .exhead button{font-size:12.5px;padding:4px 10px;min-height:32px;height:auto}}
-@media (min-width:641px){#pop{padding:12px}#pop .box{max-height:94dvh;padding:14px 20px 12px}#pop .badge2{font-size:13px;padding:3px 12px}#pop .word{font-size:34px;margin:5px 0 8px;line-height:1.15}#pop img{max-height:min(48dvh,calc(94dvh - 330px))}#pop .noimg{padding:40px 0}#pop .imgtools{margin-top:8px}#pop .ex{margin-top:8px;padding:10px 14px}#pop .ex .g{font-size:22px;line-height:1.35}#pop .ex .z{font-size:17px;line-height:1.4}#pop .popnav{margin-top:8px;padding-top:6px}#pop .popnav button{min-height:40px;padding:6px 16px}body.proj-big #pop img{max-height:min(42dvh,calc(94dvh - 400px))}}
+@media (min-width:641px){#pop{padding:12px}#pop .box{max-height:94dvh;padding:10px 12px 8px}#pop .badge2{font-size:13px;padding:3px 12px}#pop .word{font-size:34px;margin:5px 0 8px;line-height:1.15}#pop img{height:min(54dvh,calc(94dvh - 300px));max-height:min(54dvh,calc(94dvh - 300px))}#pop .noimg{padding:40px 0}#pop .imgtools{margin-top:8px}#pop .ex{margin-top:6px;padding:8px 12px}#pop .ex .g{font-size:22px;line-height:1.35}#pop .ex .z{font-size:17px;line-height:1.4}#pop .popnav{margin-top:6px;padding-top:4px}#pop .popnav button{min-height:40px;padding:6px 16px}body.proj-big #pop img{height:min(42dvh,calc(94dvh - 380px));max-height:min(42dvh,calc(94dvh - 380px))}}
 
 
 body{background:radial-gradient(1100px 520px at 12% -8%,#ffe3ee 0%,rgba(255,227,238,0) 60%),radial-gradient(1000px 560px at 95% 0%,#e9ddff 0%,rgba(233,221,255,0) 58%),radial-gradient(900px 700px at 50% 115%,#fff0d9 0%,rgba(255,240,217,0) 60%),linear-gradient(160deg,#fdf2f6 0%,#f7eefb 52%,#fdf6ec 100%)}
