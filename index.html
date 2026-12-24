@@ -194,6 +194,25 @@ span.tok:hover,span.tok:active{background:var(--butter);box-shadow:inset 0 0 0 2
 .sent .g .tok{display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;box-sizing:border-box;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
 .sent .g .pause{flex:0 0 auto}
 @media(max-width:640px){.sent .g{gap:6px 7px}.sent .g .tok{padding:3px 9px;white-space:normal;overflow-wrap:break-word}}
+/* 課文句子彈窗（2026-12-24）：點句子放大，上一句/下一句切換，詞彙彈窗在上層 */
+.sent-click{cursor:pointer}
+#sentPop{position:fixed;inset:0;background:rgba(93,74,99,.45);display:none;place-items:center;z-index:90;padding:16px}
+#sentPop .box{background:#fff;border-radius:24px;padding:26px 28px 18px;max-width:860px;width:100%;max-height:94dvh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;box-sizing:border-box;text-align:center;position:relative;box-shadow:0 10px 34px rgba(93,74,99,.28)}
+#sentPop .box::-webkit-scrollbar{display:none;width:0;height:0}
+#sentPop .badge2{display:inline-block;background:var(--lavsoft);color:var(--accent);border-radius:999px;padding:5px 18px;font-size:15px;font-weight:800;letter-spacing:.06em}
+#sentPop .g{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:24px 0 6px;line-height:1.5;white-space:normal}
+#sentPop .g .tok{display:inline-flex;align-items:center;font-size:clamp(30px,5.2vw,44px);font-weight:800;padding:6px 18px;border-radius:14px;white-space:nowrap;word-break:keep-all;max-width:100%;box-sizing:border-box}
+#sentPop .g .pause{flex:0 0 auto}
+#sentPop .z{font-size:clamp(20px,3vw,26px);color:var(--dim);margin:16px 0 4px;line-height:1.6;white-space:pre-wrap}
+#sentPop .sentvideo{min-height:48px;padding:10px 36px;font-size:19px;font-weight:800;margin:16px 0 4px}
+#sentPop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 2px 2px;background:#fff}
+#sentPop .popnav button{min-height:48px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:220px}
+#sentPop .popcount{color:var(--dim);font-size:15px;font-weight:800;white-space:nowrap}
+#sentPop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1}
+body.proj-big #sentPop .g .tok{font-size:clamp(38px,6vw,56px)}
+body.proj-big #sentPop .z{font-size:30px}
+@media(max-width:640px){#sentPop{padding:10px}#sentPop .box{padding:20px 16px 14px;border-radius:20px}#sentPop .g{gap:8px;margin:18px 0 4px}#sentPop .g .tok{font-size:30px;padding:5px 13px;white-space:normal;overflow-wrap:break-word}#sentPop .z{font-size:20px}#sentPop .popnav{gap:8px}#sentPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#sentPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
+
 
 .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 10px 10px;transition:border-color .18s,transform .18s}

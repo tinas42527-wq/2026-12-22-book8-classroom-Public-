@@ -195,6 +195,25 @@ span.tok:hover,span.tok:active{background:var(--butter);box-shadow:inset 0 0 0 2
 .sent .g .tok{display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;box-sizing:border-box;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
 .sent .g .pause{flex:0 0 auto}
 @media(max-width:640px){.sent .g{gap:6px 7px}.sent .g .tok{padding:3px 9px;white-space:normal;overflow-wrap:break-word}}
+/* 課文句子彈窗（2026-12-24）：點句子放大，上一句/下一句切換，詞彙彈窗在上層 */
+.sent-click{cursor:pointer}
+#sentPop{position:fixed;inset:0;background:rgba(93,74,99,.45);display:none;place-items:center;z-index:90;padding:16px}
+#sentPop .box{background:#fff;border-radius:24px;padding:26px 28px 18px;max-width:860px;width:100%;max-height:94dvh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;box-sizing:border-box;text-align:center;position:relative;box-shadow:0 10px 34px rgba(93,74,99,.28)}
+#sentPop .box::-webkit-scrollbar{display:none;width:0;height:0}
+#sentPop .badge2{display:inline-block;background:var(--lavsoft);color:var(--accent);border-radius:999px;padding:5px 18px;font-size:15px;font-weight:800;letter-spacing:.06em}
+#sentPop .g{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:24px 0 6px;line-height:1.5;white-space:normal}
+#sentPop .g .tok{display:inline-flex;align-items:center;font-size:clamp(30px,5.2vw,44px);font-weight:800;padding:6px 18px;border-radius:14px;white-space:nowrap;word-break:keep-all;max-width:100%;box-sizing:border-box}
+#sentPop .g .pause{flex:0 0 auto}
+#sentPop .z{font-size:clamp(20px,3vw,26px);color:var(--dim);margin:16px 0 4px;line-height:1.6;white-space:pre-wrap}
+#sentPop .sentvideo{min-height:48px;padding:10px 36px;font-size:19px;font-weight:800;margin:16px 0 4px}
+#sentPop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 2px 2px;background:#fff}
+#sentPop .popnav button{min-height:48px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:220px}
+#sentPop .popcount{color:var(--dim);font-size:15px;font-weight:800;white-space:nowrap}
+#sentPop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1}
+body.proj-big #sentPop .g .tok{font-size:clamp(38px,6vw,56px)}
+body.proj-big #sentPop .z{font-size:30px}
+@media(max-width:640px){#sentPop{padding:10px}#sentPop .box{padding:20px 16px 14px;border-radius:20px}#sentPop .g{gap:8px;margin:18px 0 4px}#sentPop .g .tok{font-size:30px;padding:5px 13px;white-space:normal;overflow-wrap:break-word}#sentPop .z{font-size:20px}#sentPop .popnav{gap:8px}#sentPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#sentPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
+
 
 .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 10px 10px;transition:border-color .18s,transform .18s}
@@ -474,6 +493,14 @@ section{margin:30px 0 0}
 </main>
 <footer><a href="index.html">← 回入口網站（第8冊）</a><p class="small">內容整理自臺灣手語第八冊《去餐廳吃飯》課本與教師手冊・第四單元「刷卡還是付現？」</p></footer>
 <div id="lb"><img alt=""><div class="cap"></div></div>
+<div id="sentPop" onclick="if(event.target===this)closeSentPop()"><div class="box">
+<button class="x" onclick="closeSentPop()" aria-label="關閉">✕</button>
+<div class="badge2" id="sentPopBadge"></div>
+<div class="g" id="sentPopG"></div>
+<div class="z" id="sentPopZ"></div>
+<button class="primary sentvideo" id="sentPopVideo" onclick="playSentPopVideo()">▶ 影片</button>
+<div class="popnav"><button type="button" id="sentPopPrev" onclick="navSentPop(-1)" aria-label="上一句">‹ 上一句</button><span class="popcount" id="sentPopCount"></span><button type="button" id="sentPopNext" onclick="navSentPop(1)" aria-label="下一句">下一句 ›</button></div>
+</div></div>
 <div id="pop" onclick="if(event.target===this)closePop()"><div class="box">
 <button class="x" onclick="closePop()" aria-label="關閉">✕</button>
 <div class="badge2" id="popbadge"></div><div class="word" id="popword"></div>
@@ -777,11 +804,12 @@ function renderLesson(){const lc=$("#lessonCount");if(lc)lc.textContent="課文 
  const m=$("#lessonMark");if(m)m.textContent=lessonIsEdited()?"（已修改）":"";
  const btn=$("#lessonEditBtn");if(btn)btn.textContent=lessonEditing?"完成編輯":"編輯課文";
  if(!lessonEditing){
-  $("#lessonBox").innerHTML='<p class="small">點課文詞彙看圖片和例句</p>'+lessonList.map((s,i)=>{
+  $("#lessonBox").innerHTML='<p class="small">點句子放大看・點詞彙看圖片和例句</p>'+lessonList.map((s,i)=>{
    const vid=i<U.times.length?'<button onclick="playSentence('+i+')">▶ 影片</button>'
     :'<button disabled title="新增的句子沒有對應的影片時間">無影片時間</button>';
-   return '<div class="sent"><div style="flex:1"><div class="g">'+glossHtml(s.g)+'</div>'
+   return '<div class="sent sent-click" data-sent="'+i+'" onclick="sentCardClick(event,'+i+')" title="點句子放大看"><div style="flex:1"><div class="g">'+glossHtml(s.g)+'</div>'
     +(s.z?'<div class="z">'+lEsc(s.z)+'</div>':"")+'</div>'+vid+'</div>';}).join("");
+  if(sentPopIdx>=0)renderSentPop();
   return;}
  $("#lessonBox").innerHTML='<p class="small">編輯模式：全部句子列出，改完按「完成編輯」</p>'+lessonList.map((s,i)=>{
   const vid=i<U.times.length?'<button onclick="playSentence('+i+')">▶ 影片</button>'
@@ -818,7 +846,7 @@ function toggleLessonEdit(){
   if(lessonList.some(x=>!x.g.trim())){const msg=$("#lessonMsg");if(msg)msg.textContent="手語語序不能空白，請補上再按完成編輯";return;}
   lessonList.forEach(x=>{x.g=x.g.trim();x.z=x.z.trim();});
   lessonEditing=false;renderLesson();saveLesson();return;}
- lessonEditing=true;renderLesson();}
+ closeSentPop();lessonEditing=true;renderLesson();}
 function lessonText(i,k,v,live){
  if(live){/* 邊打邊存，不重繪（重繪會閃爍、移位完成編輯按鈕使點擊遺失） */
   if(lessonList[i][k]===v)return;lessonList[i][k]=v;
@@ -834,6 +862,47 @@ function addLesson(){const g=$("#newLessonG").value.trim(),z=$("#newLessonZ").va
  if(!g){const msg=$("#lessonMsg");if(msg)msg.textContent="請先輸入新增句子的手語語序";return;}
  lessonList.push({g:g,z:z});renderLesson();saveLesson("已新增一句");}
 function resetLesson(){lessonList=DEFAULT_LESSON.map(s=>({...s}));renderLesson();saveLesson("已還原預設課文");}
+
+/* 課文句子彈窗：點句子卡放大（點詞彙/影片鈕不觸發），上一句/下一句/滑動/方向鍵切換；
+   詞彙彈窗 z-index 較高疊在上面，關閉後回到句子彈窗；編輯模式不開彈窗 */
+let sentPopIdx=-1;
+function sentPopOpen(){const p=$("#sentPop");return !!(p&&p.style.display==="grid");}
+function openSentPop(i){if(lessonEditing||!lessonList.length)return;
+ sentPopIdx=Math.max(0,Math.min(i,lessonList.length-1));
+ renderSentPop();$("#sentPop").style.display="grid";}
+function closeSentPop(){sentPopIdx=-1;const p=$("#sentPop");if(p)p.style.display="none";}
+function renderSentPop(){if(sentPopIdx<0)return;
+ if(sentPopIdx>=lessonList.length)sentPopIdx=lessonList.length-1;
+ const s=lessonList[sentPopIdx];if(!s)return;
+ $("#sentPopBadge").textContent="課文第 "+(sentPopIdx+1)+" 句";
+ $("#sentPopG").innerHTML=glossHtml(s.g);
+ const z=$("#sentPopZ"),hide=(typeof zhHidden!=="undefined"&&zhHidden);
+ z.textContent=s.z||"";z.style.display=(!s.z||hide)?"none":"block";
+ const v=$("#sentPopVideo");
+ if(sentPopIdx<U.times.length){v.disabled=false;v.textContent="▶ 影片";}
+ else{v.disabled=true;v.textContent="無影片時間";}
+ $("#sentPopCount").textContent="第 "+(sentPopIdx+1)+" / 共 "+lessonList.length+" 句";
+ $("#sentPopPrev").disabled=sentPopIdx<=0;
+ $("#sentPopNext").disabled=sentPopIdx>=lessonList.length-1;
+ const bx=$("#sentPop .box");if(bx)bx.scrollTop=0;}
+function navSentPop(d){if(!sentPopOpen())return;
+ const i=sentPopIdx+d;if(i<0||i>=lessonList.length)return;
+ sentPopIdx=i;renderSentPop();}
+function sentCardClick(e,i){if(lessonEditing)return;
+ if(e.target.closest(".tok,button,input,a,label,textarea,select"))return;
+ openSentPop(i);}
+function playSentPopVideo(){const i=sentPopIdx;closeSentPop();if(i>=0)playSentence(i);}
+document.addEventListener("keydown",e=>{if(!sentPopOpen())return;
+ const vp=$("#pop");if(vp&&vp.style.display==="grid")return; /* 詞彙彈窗開著時由它處理，關閉後回句子彈窗 */
+ const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
+ if(e.key==="Escape"){closeSentPop();e.stopImmediatePropagation();}
+ else if(e.key==="ArrowLeft")navSentPop(-1);
+ else if(e.key==="ArrowRight")navSentPop(1);});
+(function(){let tx=null,ty=null;const p=$("#sentPop");if(!p)return;
+ p.addEventListener("touchstart",e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+ p.addEventListener("touchend",e=>{if(tx===null)return;const t=e.changedTouches[0];
+  const dx=t.clientX-tx,dy=t.clientY-ty;tx=ty=null;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6)navSentPop(dx<0?1:-1);},{passive:true});})();
 renderLesson();loadLessonCloud();
 
 document.addEventListener("click",e=>{const t=e.target.closest(".tok");if(t&&t.dataset.w)showVocab(t.dataset.w);});
