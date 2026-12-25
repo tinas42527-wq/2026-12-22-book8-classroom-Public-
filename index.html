@@ -465,6 +465,9 @@ section{margin:30px 0 0}
 body{background:radial-gradient(1100px 520px at 12% -8%,#ffe3ee 0%,rgba(255,227,238,0) 60%),radial-gradient(1000px 560px at 95% 0%,#e9ddff 0%,rgba(233,221,255,0) 58%),radial-gradient(900px 700px at 50% 115%,#fff0d9 0%,rgba(255,240,217,0) 60%),linear-gradient(160deg,#fdf2f6 0%,#f7eefb 52%,#fdf6ec 100%)}
 main{max-width:1080px;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 56px}
 .phead{text-align:center;margin-bottom:clamp(26px,4vw,42px)}
+.phead-title{width:fit-content;max-width:100%;margin:0 auto;text-align:left}
+.phead-title .book-tag{margin-left:2px}
+.phead-title h1,.phead-title .subtitle{text-align:left}
 .book-tag{display:inline-block;padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid #f0c9da;color:#a86a8a;font-size:15px;font-weight:700;letter-spacing:.35em;text-indent:.35em}
 .phead h1{font-family:var(--serif);font-weight:900;font-size:clamp(34px,6.5vw,58px);line-height:1.25;margin:18px 0 8px;color:#6e5a45}
 .phead h1 .book-name{color:#b06f8d}
@@ -512,8 +515,8 @@ main{max-width:1080px;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 56px}
 .room-name-box input:focus{border-color:#d69ab2;box-shadow:0 0 0 3px rgba(214,154,178,.25)}
 .room-save-note{margin:6px 0 0;font-size:13px;color:#a98293;min-height:18px}
 </style></head><body>
-<main><header class="phead"><span class="book-tag">臺灣手語</span><h1>第 8 冊<span class="book-name">《去餐廳吃飯》</span></h1>
-<p class="subtitle">教師上課入口 — 點選單元卡片開啟互動網頁，或進入綜合任務單元闖關</p>
+<main><header class="phead"><div class="phead-title"><span class="book-tag">臺灣手語</span><h1>第 8 冊<span class="book-name">《去餐廳吃飯》</span></h1>
+<p class="subtitle">教師上課入口 — 點選單元卡片開啟互動網頁，或進入綜合任務單元闖關</p></div>
 <nav class="room-pick" id="roomPick" aria-label="選擇教室"><span class="rp-label">選擇教室</span><a data-room-pick="" href="index.html" title="共用版"><span class="rp-name">共用版</span></a><a data-room-pick="1" href="index.html?room=1" title="教室 1"><span class="rp-name">教室 1</span></a><a data-room-pick="2" href="index.html?room=2" title="教室 2"><span class="rp-name">教室 2</span></a><a data-room-pick="3" href="index.html?room=3" title="教室 3"><span class="rp-name">教室 3</span></a><a data-room-pick="4" href="index.html?room=4" title="教室 4"><span class="rp-name">教室 4</span></a></nav>
 <p class="room-pick-note">每位老師各選一間教室，課文、劇本等編輯各自保存、互不影響；練習圖片與詞彙例句各教室獨立保存（第一次開啟複製共用版一次，之後共用版新增不會再流進教室）；詞彙圖片是共用圖庫。教室不夠用，點「＋增加教室」自己加；想讓教室跟共用版一樣，在教室裡點「重新複製共用版」（會覆蓋本教室編輯）。</p>
 <div class="room-btns"><button type="button" class="room-name-btn" onclick="addRoom()">＋增加教室</button><button type="button" class="room-name-btn" id="roomNameToggle" onclick="toggleRoomNameEdit()">✏️ 編輯教室名稱</button><button type="button" class="room-name-btn" id="recopySharedBtn" onclick="recopyShared(this)" hidden>重新複製共用版</button></div>
