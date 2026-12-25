@@ -466,10 +466,8 @@ body{background:radial-gradient(1100px 520px at 12% -8%,#ffe3ee 0%,rgba(255,227,
 main{max-width:1080px;padding:10px clamp(16px,4vw,40px) 56px}
 .phead{text-align:center;margin-bottom:20px}
 .phead-title{width:fit-content;max-width:100%;margin:0 auto;text-align:left}
-.phead-title .book-tag{margin-left:2px}
 .phead-title h1,.phead-title .subtitle{text-align:left}
-.book-tag{display:inline-block;padding:4px 15px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid #f0c9da;color:#a86a8a;font-size:13.5px;font-weight:700;letter-spacing:.35em;text-indent:.35em}
-.phead h1{font-family:var(--serif);font-weight:900;font-size:clamp(32px,6vw,52px);line-height:1.2;margin:11px 0 5px;color:#6e5a45}
+.phead h1{font-family:var(--serif);font-weight:900;font-size:clamp(32px,6vw,52px);line-height:1.2;margin:2px 0 6px;color:#6e5a45}
 .phead h1 .book-name{color:#b06f8d}
 .phead .subtitle{font-size:clamp(15px,2.4vw,18px);color:#96707f;margin:0;line-height:1.7}
 .phead .hero-img{width:100%;border-radius:24px;margin-top:15px;display:block;box-shadow:0 8px 28px rgba(150,120,173,.16);border:3px solid #fff}
@@ -515,7 +513,7 @@ main{max-width:1080px;padding:10px clamp(16px,4vw,40px) 56px}
 .room-name-box input:focus{border-color:#d69ab2;box-shadow:0 0 0 3px rgba(214,154,178,.25)}
 .room-save-note{margin:6px 0 0;font-size:13px;color:#a98293;min-height:18px}
 </style></head><body><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid #e8b7cc;border-radius:999px;background:rgba(255,255,255,.92);color:#9b4d70;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:0 3px 10px rgba(155,77,112,.08);position:relative;z-index:50">←回總入口</a>
-<main><header class="phead"><div class="phead-title"><span class="book-tag">臺灣手語</span><h1>第 8 冊<span class="book-name">《去餐廳吃飯》</span></h1>
+<main><header class="phead"><div class="phead-title"><h1>第 8 冊<span class="book-name">《去餐廳吃飯》</span></h1>
 <p class="subtitle">教師上課入口 — 點選單元卡片開啟互動網頁，或進入綜合任務單元闖關</p></div>
 <nav class="room-pick" id="roomPick" aria-label="選擇教室"><span class="rp-label">選擇教室</span><a data-room-pick="" href="index.html" title="共用版"><span class="rp-name">共用版</span></a><a data-room-pick="1" href="index.html?room=1" title="教室 1"><span class="rp-name">教室 1</span></a><a data-room-pick="2" href="index.html?room=2" title="教室 2"><span class="rp-name">教室 2</span></a><a data-room-pick="3" href="index.html?room=3" title="教室 3"><span class="rp-name">教室 3</span></a><a data-room-pick="4" href="index.html?room=4" title="教室 4"><span class="rp-name">教室 4</span></a></nav>
 <p class="room-pick-note">每位老師各選一間教室，課文、劇本等編輯各自保存、互不影響；練習圖片與詞彙例句各教室獨立保存（第一次開啟複製共用版一次，之後共用版新增不會再流進教室）；詞彙圖片是共用圖庫。教室不夠用，點「＋增加教室」自己加；想讓教室跟共用版一樣，在教室裡點「重新複製共用版」（會覆蓋本教室編輯）。</p>
@@ -657,7 +655,7 @@ async function _initAllRoomKeys(){
 _initAllRoomKeys();
 const ROOM_QS=ROOM?"?room="+encodeURIComponent(ROOM):"";
 function preserveRoomLinks(){if(!ROOM)return;document.querySelectorAll("a[href]:not([data-room-pick])").forEach(a=>{const h=a.getAttribute("href");if(/^(index|unit[1-5]|mission)\.html$/.test(h))a.setAttribute("href",h+ROOM_QS);});}
-function showRoomBadge(){if(!ROOM||document.querySelector("[data-room-pick]"))return;const b=document.createElement("span");b.className="room-badge";b.id="roomBadge";const t=roomLabel(ROOM)+"（本教室獨立保存）";b.textContent=t;b.title=t;const host=document.querySelector(".hero-tag,.book-tag,.kicker");if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);else if(document.body)document.body.insertBefore(b,document.body.firstChild);}
+function showRoomBadge(){if(!ROOM||document.querySelector("[data-room-pick]"))return;const b=document.createElement("span");b.className="room-badge";b.id="roomBadge";const t=roomLabel(ROOM)+"（本教室獨立保存）";b.textContent=t;b.title=t;const host=document.querySelector(".hero-tag,.kicker");if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);else if(document.body)document.body.insertBefore(b,document.body.firstChild);}
 /* 教室清單＋老師代稱：每一冊各自獨立（不分教室，但分冊），存本冊雲端鍵
    book8RoomNames（{names:{房號:代稱},rooms:[房號…],ts}，不加 _roomN 後綴），
    本機 localStorage 同鍵備份。在本冊新增教室或改代稱，只影響本冊，不影響其他冊/節日教材。

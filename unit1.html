@@ -656,7 +656,7 @@ async function _initAllRoomKeys(){
 _initAllRoomKeys();
 const ROOM_QS=ROOM?"?room="+encodeURIComponent(ROOM):"";
 function preserveRoomLinks(){if(!ROOM)return;document.querySelectorAll("a[href]:not([data-room-pick])").forEach(a=>{const h=a.getAttribute("href");if(/^(index|unit[1-5]|mission)\.html$/.test(h))a.setAttribute("href",h+ROOM_QS);});}
-function showRoomBadge(){if(!ROOM||document.querySelector("[data-room-pick]"))return;const b=document.createElement("span");b.className="room-badge";b.id="roomBadge";const t=roomLabel(ROOM)+"（本教室獨立保存）";b.textContent=t;b.title=t;const host=document.querySelector(".hero-tag,.book-tag,.kicker");if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);else if(document.body)document.body.insertBefore(b,document.body.firstChild);}
+function showRoomBadge(){if(!ROOM||document.querySelector("[data-room-pick]"))return;const b=document.createElement("span");b.className="room-badge";b.id="roomBadge";const t=roomLabel(ROOM)+"（本教室獨立保存）";b.textContent=t;b.title=t;const host=document.querySelector(".hero-tag,.kicker");if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);else if(document.body)document.body.insertBefore(b,document.body.firstChild);}
 /* 教室清單＋老師代稱：每一冊各自獨立（不分教室，但分冊），存本冊雲端鍵
    book8RoomNames（{names:{房號:代稱},rooms:[房號…],ts}，不加 _roomN 後綴），
    本機 localStorage 同鍵備份。在本冊新增教室或改代稱，只影響本冊，不影響其他冊/節日教材。
