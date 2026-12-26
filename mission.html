@@ -989,7 +989,7 @@ const DEFAULT_CATS=JSON.parse(JSON.stringify(SCRIPT_CATS));
 function validMissionCats(c){return Array.isArray(c)&&c.length===DEFAULT_CATS.length&&c.every((x,i)=>x&&x.key===DEFAULT_CATS[i].key&&typeof x.title==="string"&&x.title.trim()&&Array.isArray(x.options)&&x.options.length>0&&x.options.every(o=>o&&typeof o.label==="string"&&o.label.trim()&&typeof o.g==="string"&&typeof o.t==="string"));}
 function missionCatsEdited(){return JSON.stringify(SCRIPT_CATS)!==JSON.stringify(DEFAULT_CATS);}
 function missionPayload(){return {sel:sel,lines:lines,cats:SCRIPT_CATS,ts:missionTs};}
-function setCatStatus(t){const e=document.querySelector("#catSaveStatus");if(e)e.textContent=t;const m=document.querySelector("#catMark");if(m)m.textContent=missionCatsEdited()?"（詞彙已修改）":"";}
+function setCatStatus(t){const e=document.querySelector("#catSaveStatus");if(e)e.textContent=t;const m=document.querySelector("#catMark");if(m)m.textContent=(editingCats&&missionCatsEdited())?"（詞彙已修改）":"";}
 function saveMissionCloud(){clearTimeout(cloudTimer);setCatStatus("保存到雲端中…");
  cloudTimer=setTimeout(async()=>{try{const r=await fetch("https://tsl-learning-5681f-default-rtdb.asia-southeast1.firebasedatabase.app/book8MissionScript"+ROOM_SUFFIX+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(missionPayload())});
   if(!r.ok)throw new Error(r.status);setCatStatus("已保存（雲端）✓ 其他裝置重新整理就會看到");}
@@ -1001,7 +1001,7 @@ async function loadMissionCloud(){try{const d=await roomCloudData("https://tsl-l
   try{localStorage.setItem("book8-mission-script"+ROOM_SUFFIX,JSON.stringify(missionPayload()));}catch(_){}
   if(typeof renderCats==="function")renderCats();renderScript();if(editingCats)renderCatEditM();setCatStatus("已載入雲端詞彙 ✓");}
  else if(missionTs>0)saveMissionCloud();}catch(_){}}
-function toggleCatEditM(){editingCats=!editingCats;const b=document.querySelector("#catEditBtn");if(b)b.textContent=editingCats?"完成編輯詞彙":"編輯詞彙";
+function toggleCatEditM(){editingCats=!editingCats;const _mm=document.querySelector("#catMark");if(_mm)_mm.textContent=(editingCats&&missionCatsEdited())?"（詞彙已修改）":"";const b=document.querySelector("#catEditBtn");if(b)b.textContent=editingCats?"完成編輯詞彙":"編輯詞彙";
  const e=document.querySelector("#catEdit");if(e)e.style.display=editingCats?"":"none";if(editingCats)renderCatEditM();}
 function renderCatEditM(){const e=document.querySelector("#catEdit");if(!e)return;
  e.innerHTML='<p class="sec-desc">改類別名稱或選項（按鈕文字／手語語序／中文），也可新增／刪除選項；修改自動保存到雲端，其他裝置重新整理就會看到。類別數目固定（劇本句子依類別對應）。</p>'
