@@ -1175,6 +1175,15 @@ nav{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!impor
 nav::-webkit-scrollbar{display:none}
 nav a,nav button.proj-btn{flex:0 0 auto!important;white-space:nowrap}
 nav.mnav,nav.pill{border-radius:26px!important}
+/* 2026-12-26 分頁列美化：統一小膠囊、單列滑動、右緣淡出提示 */
+nav{gap:6px!important;align-items:center!important;scroll-padding:8px}
+nav.mnav,nav.pill{padding:7px 8px!important;border-radius:999px!important;background:rgba(255,255,255,.88)!important;border:1px solid rgba(180,150,170,.28)!important;box-shadow:0 4px 16px rgba(120,90,110,.08)}
+nav a,nav button.proj-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;height:36px!important;min-height:36px!important;padding:0 13px!important;margin:0!important;box-sizing:border-box!important;border-radius:999px!important;border:1.5px solid rgba(180,150,170,.35)!important;background:rgba(255,255,255,.78)!important;color:var(--dark,#6f5585)!important;font-size:13.5px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important;text-decoration:none!important;box-shadow:none!important}
+nav a.home{background:var(--c1,#f6ecf7)!important;color:var(--dark,#6f5585)!important}
+nav a:hover,nav button.proj-btn:hover{background:#fff!important;filter:none!important}
+nav a.tab-on,nav button.proj-btn.on{background:var(--accent,#9678ad)!important;color:#fff!important;border-color:var(--accent,#9678ad)!important;font-weight:800!important}
+nav.nav-scrollable:not(.nav-end){-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+@media(max-width:640px){nav a,nav button.proj-btn{height:34px!important;min-height:34px!important;padding:0 11px!important;font-size:13px!important}}
 .journey{box-sizing:border-box;max-width:100%;overflow:hidden}
 .journey h2,.journey .hint{text-wrap:balance}
 .journey-track{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px}
@@ -1216,6 +1225,9 @@ function setTab(id,scroll){
   PANES[k].forEach(function(sid){var el=document.getElementById(sid);
    if(el)el.classList.toggle("tab-hidden",k!==id);});
  });
+ var at=tabs[id];if(at){var al=at.offsetLeft,ar=al+at.offsetWidth;
+  if(al<nav.scrollLeft+8)nav.scrollLeft=Math.max(0,al-8);
+  else if(ar>nav.scrollLeft+nav.clientWidth-8)nav.scrollLeft=ar-nav.clientWidth+8;}
  if(scroll){var y=nav.getBoundingClientRect().top+window.scrollY-4;
   window.scrollTo({top:Math.max(0,y),behavior:"smooth"});}
 }
@@ -1231,6 +1243,12 @@ function setProj(on){
 }
 projBtn.addEventListener("click",function(){setProj(!document.body.classList.contains("proj-big"));});
 nav.appendChild(projBtn);
+function navFade(){var can=nav.scrollWidth>nav.clientWidth+2;
+ nav.classList.toggle("nav-scrollable",can);
+ nav.classList.toggle("nav-end",!can||nav.scrollLeft+nav.clientWidth>=nav.scrollWidth-2);}
+nav.addEventListener("scroll",navFade,{passive:true});
+window.addEventListener("resize",navFade);
+requestAnimationFrame(navFade);setTimeout(navFade,300);
 var projSaved=false;try{projSaved=localStorage.getItem("tsl-proj-big")==="1";}catch(e){}
 setProj(projSaved);
 setTab(cur,false);
