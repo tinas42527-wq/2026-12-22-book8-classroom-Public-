@@ -1170,6 +1170,21 @@ body.proj-big #dlgPop .z{font-size:30px}
 body.proj-big #dlgPop .rolepill{font-size:23px}
 .dlgpop-hint{color:#9a7b8a;font-size:14.5px;margin:6px 0 10px}
 @media(max-width:640px){#dlgPop{padding:10px}#dlgPop .box{padding:20px 16px 14px;border-radius:20px}#dlgPop .g{font-size:30px}#dlgPop .z{font-size:20px}#dlgPop .popnav{gap:8px}#dlgPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#dlgPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
+/* 2026-12-26 手機排版修正：分頁單列滑動、五站地圖不裁切 */
+nav{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;box-sizing:border-box;max-width:100%}
+nav::-webkit-scrollbar{display:none}
+nav a,nav button.proj-btn{flex:0 0 auto!important;white-space:nowrap}
+nav.mnav,nav.pill{border-radius:26px!important}
+.journey{box-sizing:border-box;max-width:100%;overflow:hidden}
+.journey h2,.journey .hint{text-wrap:balance}
+.journey-track{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px}
+.journey-track::before{top:calc(clamp(42px,13vw,54px)/2 - 3px)}
+.station-btn{min-width:0;width:100%;padding:0!important}
+.station-dot{width:clamp(42px,13vw,54px);height:clamp(42px,13vw,54px);flex:none}
+.station-name{min-width:0;overflow-wrap:break-word;word-break:normal;text-wrap:balance;padding:0 1px}
+.station-unit,.station-progress{width:100%;text-align:center;font-size:11.5px;letter-spacing:0}
+.station-stamp{right:2px;top:-6px}
+@media(max-width:640px){.journey{padding:16px 8px 12px}.station-name{font-size:clamp(11.5px,3.4vw,13.5px)}.station-unit,.station-progress{font-size:11px}}
 </style>
 <script>
 (function(){
