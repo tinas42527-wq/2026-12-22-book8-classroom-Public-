@@ -1417,12 +1417,11 @@ function renderSlot(i,keepQ){curSlot=i;if(!keepQ){curQ=0;slotEditing=false;slotE
 function slotQ(d){slotQTo(curQ+d);}
 function slotQTo(j){const n=U.slots[curSlot][2].length;curQ=Math.max(0,Math.min(n-1,j));slotEditing=false;slotEditMsg="";renderSlot(curSlot,true);}
 function toggleSlotAns(b){const a=b.nextElementSibling,on=a.style.display==='block';a.style.display=on?'none':'block';b.textContent=on?'看答案':'隱藏答案';}
-/* 綜合活動連續彈窗：句型一標題→公式→例句→句型二標題→公式→例句→對話練習一→二→看圖說故事；
+/* 綜合活動連續彈窗：句型一公式→例句→句型二公式→例句→對話練習一→二→看圖說故事；
    上一張/下一張可跨段，段別膠囊可跳段；練習題圖上題下、答案先隱藏；編輯模式不開 */
 let slotPopEl=null,slotPopAns=false,slotPopTouchX=null,actPopIdx=0;
 function actPopSteps(){const steps=[];
  patList.forEach((p,i)=>{const sec=PAT_CN[i]||("句型"+(i+1));
-  steps.push({kind:"patTitle",pat:i,sec:"pat"+i,secLabel:sec,local:"句型標題"});
   steps.push({kind:"patFormula",pat:i,sec:"pat"+i,secLabel:sec,local:"句型公式"});
   p.examples.forEach((e,j)=>steps.push({kind:"patExample",pat:i,ex:j,sec:"pat"+i,secLabel:sec,
    local:"例句 "+(j+1)+" / "+p.examples.length}));});
@@ -1472,11 +1471,7 @@ function paintSlotPop(){const steps=actPopSteps();if(!steps.length)return;
   slotPopEl.querySelector(".a").innerHTML=qaHtml(q.ag,q.az);
  }else{const p=patList[step.pat];
   card.style.display="block";imgWrap.style.display="none";qa.style.display="none";
-  if(step.kind==="patTitle")card.innerHTML='<div class="actpop-kicker">綜合活動・句型</div>'
-   +'<div class="actpop-title">'+slotEsc(step.secLabel)+'</div>'
-   +(p.title?'<div class="actpop-sub">'+slotEsc(p.title)+'</div>':"")
-   +'<div class="actpop-hint">先看句型名稱，再看公式和例句</div>';
-  else if(step.kind==="patFormula")card.innerHTML='<div class="actpop-kicker">'+slotEsc(step.secLabel)+'・句型公式</div>'
+  if(step.kind==="patFormula")card.innerHTML='<div class="actpop-kicker">'+slotEsc(step.secLabel)+'・句型公式</div>'
    +'<div class="actpop-formula">'+slotEsc(p.formula)+'</div>'
    +(p.title?'<div class="actpop-sub">'+slotEsc(p.title)+'</div>':"")
    +'<div class="actpop-hint">接下來看例句</div>';
@@ -1494,7 +1489,7 @@ function paintSlotPop(){const steps=actPopSteps();if(!steps.length)return;
 function openActPopAt(idx){if(slotEditing||patEditing)return;
  ensureSlotPop();actPopGoIdx(idx);slotPopEl.classList.add("open");}
 function openActPopStart(e){if(e&&e.preventDefault)e.preventDefault();openActPopAt(0);}
-function openPatternPop(i){const idx=actPopSteps().findIndex(s=>s.kind==="patTitle"&&s.pat===i);
+function openPatternPop(i){const idx=actPopSteps().findIndex(s=>s.kind==="patFormula"&&s.pat===i);
  if(idx>=0)openActPopAt(idx);}
 function openSlotPop(e){if(slotEditing||patEditing)return;
  if(e&&e.target&&e.target.closest&&e.target.closest("button,label,input"))return;
