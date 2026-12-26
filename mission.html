@@ -1236,6 +1236,49 @@ nav.nav-scrollable:not(.nav-end){-webkit-mask-image:linear-gradient(90deg,#000 c
 .station-unit,.station-progress{width:100%;text-align:center;font-size:11.5px;letter-spacing:0}
 .station-stamp{right:2px;top:-6px}
 @media(max-width:640px){.journey{padding:16px 8px 12px}.station-name{font-size:clamp(11.5px,3.4vw,13.5px)}.station-unit,.station-progress{font-size:11px}}
+/* 2026-12-26 綜合活動主頁清爽整理：小說明、等寬膠囊、緊湊卡片 */
+#act{padding:18px 18px 20px}
+#act .sec-head{margin:0 0 2px}
+#act .act-intro{font-size:13px;line-height:1.55;color:var(--dim,#8a7a88);margin:2px 0 10px}
+#act .actpop-start{display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;margin:0 0 10px;padding:7px 14px;border-radius:999px;font-size:14.5px;font-weight:800;line-height:1.25;box-shadow:0 3px 10px rgba(120,90,110,.12)}
+#act .patbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#act .patbtns button{height:38px;min-height:38px;margin:0;padding:0 8px;font-size:15px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#act #patterns .task-head{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0 0 8px}
+#act .pathead{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(19px,4.6vw,24px);line-height:1.35;overflow-wrap:anywhere}
+#act #patterns .task-btns{flex:0 0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:5px;margin-left:auto}
+#act #patterns .task-btns button{height:30px;min-height:30px;margin:0;padding:0 9px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;color:var(--dim,#8a7a88);background:rgba(255,255,255,.6);border:1px solid var(--line,#eadde8);box-shadow:none}
+#act .patmsg{font-size:11.5px;line-height:1.4;color:var(--dim,#8a7a88);text-align:right;margin:-2px 0 5px}
+#act .patmsg:empty{display:none}
+#act .patex{padding:12px 14px;margin:0 0 8px;border-radius:15px}
+#act .patex .g{font-size:clamp(22px,5vw,29px);line-height:1.4}
+#act .patex .z{font-size:16.5px;line-height:1.45;margin-top:3px}
+#act #slotBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line,#eadde8)}
+#act #slotBtns button{height:38px;min-height:38px;margin:0;padding:0 6px;font-size:14.5px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#act .slothead{font-size:22px;line-height:1.35;margin:0 0 2px}
+#act .slotdesc{font-size:15.5px;line-height:1.55;color:var(--dim,#8a7a88);margin:0 0 10px}
+#act .slotwrap{gap:10px}
+#act .slotimg{border-radius:14px}
+#act .imgtools{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:8px}
+#act .imgbtn{height:32px;min-height:32px;padding:0 11px;font-size:12.5px;font-weight:600;line-height:1;color:var(--dim,#8a7a88);background:rgba(255,255,255,.6);border:1px solid var(--line,#eadde8);box-shadow:none}
+#act .qnav{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;margin-left:auto}
+#act .qnav button{height:34px;min-height:34px;margin:0;padding:0 10px;font-size:13.5px;line-height:1;white-space:nowrap}
+#act .qnav .qnum{flex:0 0 34px;width:34px;padding:0}
+#act .qhead{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0}
+#act .qcount{font-size:16px;line-height:1.35;margin:0;white-space:nowrap}
+#act .qtools{display:flex;flex-wrap:nowrap;gap:5px;margin-left:auto}
+#act .qtools button{height:30px;min-height:30px;margin:0;padding:0 9px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;color:var(--dim,#8a7a88);background:rgba(255,255,255,.6);border:1px solid var(--line,#eadde8);box-shadow:none}
+#act .qa{padding:14px 15px;border-radius:15px}
+#act .qa .q .g{font-size:clamp(23px,5.2vw,31px);line-height:1.45}
+#act .qa .q .z{font-size:16px;line-height:1.5;margin-top:3px}
+#act .qa .a{margin-top:10px}
+#act .qa .a .g{font-size:clamp(21px,4.6vw,28px);line-height:1.45}
+#act .qa .a .z{font-size:15.5px;line-height:1.5;margin-top:3px}
+#act .qa>button{height:34px;min-height:34px;margin:10px 0 0;padding:0 14px;font-size:14px;line-height:1}
+#act .ordedit{padding:12px;border-radius:14px;margin:8px 0}
+#act .ordedit label{font-size:14px;margin:7px 0 3px}
+#act .ordedit input[type=text]{padding:7px 9px;font-size:15px}
+@media(max-width:640px){#act{padding:15px 13px 17px}#act .patbtns button{font-size:14px}#act #slotBtns button{font-size:13.5px}#act .pathead{font-size:19px}#act #patterns .task-btns button{padding:0 7px}#act .qnav{margin-left:0}#act .imgtools{justify-content:space-between}}
+
 </style>
 <script>
 (function(){

@@ -489,7 +489,7 @@ section{margin:30px 0 0}
 <p class="small">圖片來自學習網站共用雲端，捲到才載入；點圖放大投影。老師可編輯詞彙（改名、新增、刪除、排序），自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室詞彙獨立保存（圖片共用）。</p>
 <div id="vocabEdit" style="display:none"></div>
 <div class="grid" id="vocabGrid"></div></section>
-<section id="act"><div class="sec-head"><h2>綜合活動</h2><span class="en">Practice</span></div><p class="small">老師可編輯句型（名稱、公式與範例，範例可新增或刪除）與綜合活動練習題（題目與答案），自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室句型與練習題獨立保存。</p><button type="button" class="primary actpop-start" onclick="openActPopStart(event)">▶ 彈窗上課：句型 → 對話練習 → 看圖說故事</button><div class="chips patbtns" id="patternBtns"></div><div id="patterns"></div>
+<section id="act"><div class="sec-head"><h2>綜合活動</h2><span class="en">Practice</span></div><p class="small act-intro">句型與練習題可編輯，自動雲端保存；各教室獨立。</p><button type="button" class="primary actpop-start" onclick="openActPopStart(event)">▶ 彈窗上課</button><div class="chips patbtns" id="patternBtns"></div><div id="patterns"></div>
 <div class="chips" id="slotBtns"></div><div id="slotBox"></div></section>
 <section id="order"><div class="task-head"><div class="sec-head"><h2>手語語序練習</h2><span class="en">Word Order</span></div>
 <div class="ordmeta"><span id="qTitle"></span><span class="score" id="score"></span></div>
@@ -1225,8 +1225,8 @@ function renderPattern(i){curPat=i;renderPatBtns();const p=patList[i];
   +' <span class="small" id="patMark">'+((patEditing&&patIsEdited(i))?"（已修改）":"")+'</span></h3>'
   +'<div class="task-btns"><button id="patEditBtn" onclick="togglePatEdit()">'
   +(patEditing?"完成編輯":"編輯句型")+'</button>'
-  +'<button onclick="resetPattern()">還原預設</button>'
-  +'<span class="small" id="patMsg">'+lEsc(patMsg)+'</span></div></div>';
+  +'<button onclick="resetPattern()">還原預設</button></div></div>'
+  +'<div class="patmsg" id="patMsg">'+lEsc(patMsg)+'</div>';
  if(patEditing){
   h+='<div class="ordedit"><b style="color:var(--dark)">編輯'+(PAT_CN[i]||"句型")+'</b>'
    +'<label>句型名稱（可留空）</label><input type="text" value="'+lEsc(p.title)
@@ -1958,6 +1958,49 @@ nav.nav-scrollable:not(.nav-end){-webkit-mask-image:linear-gradient(90deg,#000 c
 .station-unit,.station-progress{width:100%;text-align:center;font-size:11.5px;letter-spacing:0}
 .station-stamp{right:2px;top:-6px}
 @media(max-width:640px){.journey{padding:16px 8px 12px}.station-name{font-size:clamp(11.5px,3.4vw,13.5px)}.station-unit,.station-progress{font-size:11px}}
+/* 2026-12-26 綜合活動主頁清爽整理：小說明、等寬膠囊、緊湊卡片 */
+#act{padding:18px 18px 20px}
+#act .sec-head{margin:0 0 2px}
+#act .act-intro{font-size:13px;line-height:1.55;color:var(--dim,#8a7a88);margin:2px 0 10px}
+#act .actpop-start{display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;margin:0 0 10px;padding:7px 14px;border-radius:999px;font-size:14.5px;font-weight:800;line-height:1.25;box-shadow:0 3px 10px rgba(120,90,110,.12)}
+#act .patbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#act .patbtns button{height:38px;min-height:38px;margin:0;padding:0 8px;font-size:15px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#act #patterns .task-head{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0 0 8px}
+#act .pathead{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(19px,4.6vw,24px);line-height:1.35;overflow-wrap:anywhere}
+#act #patterns .task-btns{flex:0 0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:5px;margin-left:auto}
+#act #patterns .task-btns button{height:30px;min-height:30px;margin:0;padding:0 9px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;color:var(--dim,#8a7a88);background:rgba(255,255,255,.6);border:1px solid var(--line,#eadde8);box-shadow:none}
+#act .patmsg{font-size:11.5px;line-height:1.4;color:var(--dim,#8a7a88);text-align:right;margin:-2px 0 5px}
+#act .patmsg:empty{display:none}
+#act .patex{padding:12px 14px;margin:0 0 8px;border-radius:15px}
+#act .patex .g{font-size:clamp(22px,5vw,29px);line-height:1.4}
+#act .patex .z{font-size:16.5px;line-height:1.45;margin-top:3px}
+#act #slotBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line,#eadde8)}
+#act #slotBtns button{height:38px;min-height:38px;margin:0;padding:0 6px;font-size:14.5px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#act .slothead{font-size:22px;line-height:1.35;margin:0 0 2px}
+#act .slotdesc{font-size:15.5px;line-height:1.55;color:var(--dim,#8a7a88);margin:0 0 10px}
+#act .slotwrap{gap:10px}
+#act .slotimg{border-radius:14px}
+#act .imgtools{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:8px}
+#act .imgbtn{height:32px;min-height:32px;padding:0 11px;font-size:12.5px;font-weight:600;line-height:1;color:var(--dim,#8a7a88);background:rgba(255,255,255,.6);border:1px solid var(--line,#eadde8);box-shadow:none}
+#act .qnav{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;margin-left:auto}
+#act .qnav button{height:34px;min-height:34px;margin:0;padding:0 10px;font-size:13.5px;line-height:1;white-space:nowrap}
+#act .qnav .qnum{flex:0 0 34px;width:34px;padding:0}
+#act .qhead{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0}
+#act .qcount{font-size:16px;line-height:1.35;margin:0;white-space:nowrap}
+#act .qtools{display:flex;flex-wrap:nowrap;gap:5px;margin-left:auto}
+#act .qtools button{height:30px;min-height:30px;margin:0;padding:0 9px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;color:var(--dim,#8a7a88);background:rgba(255,255,255,.6);border:1px solid var(--line,#eadde8);box-shadow:none}
+#act .qa{padding:14px 15px;border-radius:15px}
+#act .qa .q .g{font-size:clamp(23px,5.2vw,31px);line-height:1.45}
+#act .qa .q .z{font-size:16px;line-height:1.5;margin-top:3px}
+#act .qa .a{margin-top:10px}
+#act .qa .a .g{font-size:clamp(21px,4.6vw,28px);line-height:1.45}
+#act .qa .a .z{font-size:15.5px;line-height:1.5;margin-top:3px}
+#act .qa>button{height:34px;min-height:34px;margin:10px 0 0;padding:0 14px;font-size:14px;line-height:1}
+#act .ordedit{padding:12px;border-radius:14px;margin:8px 0}
+#act .ordedit label{font-size:14px;margin:7px 0 3px}
+#act .ordedit input[type=text]{padding:7px 9px;font-size:15px}
+@media(max-width:640px){#act{padding:15px 13px 17px}#act .patbtns button{font-size:14px}#act #slotBtns button{font-size:13.5px}#act .pathead{font-size:19px}#act #patterns .task-btns button{padding:0 7px}#act .qnav{margin-left:0}#act .imgtools{justify-content:space-between}}
+
 </style>
 <script>
 (function(){
