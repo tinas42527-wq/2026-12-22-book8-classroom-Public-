@@ -1218,14 +1218,14 @@ function patIsEdited(i){return JSON.stringify(patList[i])!==JSON.stringify(DEFAU
 function persistPatterns(){try{localStorage.setItem(PAT_LS,JSON.stringify(patEdited));}catch(_){}}
 function renderPatBtns(){$("#patternBtns").innerHTML=patList.map((p,i)=>
  '<button'+(i===curPat?' class="sel"':"")+' onclick="switchPattern('+i+')">'
- +(PAT_CN[i]||("句型"+(i+1)))+(p.title?"・"+lEsc(p.title):"")+'</button>').join("");}
+ +(PAT_CN[i]||("句型"+(i+1)))+(p.title?"・"+lEsc(p.title):"")+'</button>').join("")
+ +'<button class="pat-tool" id="patEditBtn" onclick="togglePatEdit()">'
+ +(patEditing?"完成編輯":"編輯句型")+'</button>'
+ +'<button class="pat-tool" onclick="resetPattern()">還原預設</button>';}
 function renderPattern(i){curPat=i;renderPatBtns();const p=patList[i];
  let h='<div class="task-head"><h3 class="pathead" style="margin:0">'
   +(p.title?lEsc(p.title)+"：":"")+lEsc(p.formula)
-  +' <span class="small" id="patMark">'+((patEditing&&patIsEdited(i))?"（已修改）":"")+'</span></h3>'
-  +'<div class="task-btns"><button id="patEditBtn" onclick="togglePatEdit()">'
-  +(patEditing?"完成編輯":"編輯句型")+'</button>'
-  +'<button onclick="resetPattern()">還原預設</button></div></div>'
+  +' <span class="small" id="patMark">'+((patEditing&&patIsEdited(i))?"（已修改）":"")+'</span></h3></div>'
   +'<div class="patmsg" id="patMsg">'+lEsc(patMsg)+'</div>';
  if(patEditing){
   h+='<div class="ordedit"><b style="color:var(--dark)">編輯'+(PAT_CN[i]||"句型")+'</b>'
@@ -2000,6 +2000,24 @@ nav.nav-scrollable:not(.nav-end){-webkit-mask-image:linear-gradient(90deg,#000 c
 #act .ordedit label{font-size:14px;margin:7px 0 3px}
 #act .ordedit input[type=text]{padding:7px 9px;font-size:15px}
 @media(max-width:640px){#act{padding:15px 13px 17px}#act .patbtns button{font-size:14px}#act #slotBtns button{font-size:13.5px}#act .pathead{font-size:19px}#act #patterns .task-btns button{padding:0 7px}#act .qnav{margin-left:0}#act .imgtools{justify-content:space-between}}
+/* 2026-12-26 填滿按鈕改輕盈粉嫩漸層＋句型四鈕同一列 */
+nav a.tab-on,nav button.proj-btn.on,button.sel,.chips button.sel,#slotPop .popsecs button.sel,.station-tab.active,.opt.sel{background:linear-gradient(135deg,#fff 0%,color-mix(in srgb,var(--accent,#9678ad) 20%,#fff) 52%,color-mix(in srgb,var(--accent,#9678ad) 36%,#fff) 100%)!important;color:var(--dark,#6f5585)!important;border-color:color-mix(in srgb,var(--accent,#9678ad) 52%,#fff)!important;font-weight:800!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent,#9678ad) 30%,#fff),0 3px 10px rgba(120,90,110,.10)!important}
+.station-tab.active{background:linear-gradient(135deg,#fff 0%,var(--sc-soft,#f6ecf7) 52%,color-mix(in srgb,var(--sc,#b79ac9) 34%,#fff) 100%)!important;border-color:color-mix(in srgb,var(--sc,#b79ac9) 58%,#fff)!important}
+button.primary{background:linear-gradient(135deg,#fff 0%,color-mix(in srgb,var(--accent,#9678ad) 28%,#fff) 52%,color-mix(in srgb,var(--accent,#9678ad) 46%,#fff) 100%)!important;color:var(--dark,#6f5585)!important;border-color:color-mix(in srgb,var(--accent,#9678ad) 58%,#fff)!important;font-weight:800!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent,#9678ad) 34%,#fff),0 3px 10px rgba(120,90,110,.12)!important}
+button.primary:hover{filter:none!important;background:linear-gradient(135deg,#fff 0%,color-mix(in srgb,var(--accent,#9678ad) 34%,#fff) 52%,color-mix(in srgb,var(--accent,#9678ad) 54%,#fff) 100%)!important}
+nav a.home{background:linear-gradient(135deg,#fff,var(--c1,#f6ecf7))!important;color:var(--dark,#6f5585)!important;border-color:color-mix(in srgb,var(--accent,#9678ad) 42%,#fff)!important}
+#slotPop .actpop-kicker{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#9678ad) 30%,#fff),color-mix(in srgb,var(--accent,#9678ad) 48%,#fff))!important;color:var(--dark,#6f5585)!important;border:1px solid color-mix(in srgb,var(--accent,#9678ad) 45%,#fff)}
+#dlgPop .rolepill{background:linear-gradient(135deg,#f7dce6,#eec3d3)!important;color:#8a4a64!important;border:1px solid #e3a3ba}
+.mbtn,.mbtn.station{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--sc,#9678ad) 30%,#fff) 55%,color-mix(in srgb,var(--sc,#9678ad) 48%,#fff))!important;color:var(--dark,#6f5585)!important;border:1px solid color-mix(in srgb,var(--sc,#9678ad) 52%,#fff)!important;box-shadow:0 3px 10px rgba(120,90,110,.12)!important}
+.mbtn:hover,.mbtn.station:hover{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--sc,#9678ad) 38%,#fff) 55%,color-mix(in srgb,var(--sc,#9678ad) 58%,#fff))!important}
+.card-type,.discuss-tag,.culture-explain-chevron,.room-badge{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--sc,#9678ad) 26%,#fff) 60%,color-mix(in srgb,var(--sc,#9678ad) 42%,#fff))!important;color:var(--dark,#6f5585)!important;border:1px solid color-mix(in srgb,var(--sc,#9678ad) 45%,#fff)}
+.station-btn.active .station-dot{background:linear-gradient(135deg,#fff,var(--sc-soft,#f6ecf7) 55%,color-mix(in srgb,var(--sc,#b79ac9) 38%,#fff))!important}
+.portal-back{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--accent,#9678ad) 26%,#fff) 60%,color-mix(in srgb,var(--accent,#9678ad) 42%,#fff))!important;color:var(--dark,#6f5585)!important;border:1px solid color-mix(in srgb,var(--accent,#9678ad) 48%,#fff);box-shadow:0 3px 10px rgba(120,90,110,.10)!important}
+#act .patbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+#act .patbtns button{height:38px;min-height:38px;margin:0;padding:0 5px;font-size:13.5px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#act .patbtns button.pat-tool{font-size:12.5px;font-weight:600;color:var(--dim,#8a7a88);background:rgba(255,255,255,.62);border:1px solid var(--line,#eadde8);box-shadow:none}
+#act .patbtns button.pat-tool:hover{background:#fff;color:var(--dark,#6f5585)}
+@media(max-width:640px){#act .patbtns{gap:5px}#act .patbtns button{font-size:12.5px;padding:0 3px}#act .patbtns button.pat-tool{font-size:12px}}
 
 </style>
 <script>
