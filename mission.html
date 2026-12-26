@@ -610,10 +610,42 @@ body:has(>main.mwrap){background:linear-gradient(160deg,#ffffff,color-mix(in srg
 #pop img,#slotPop img{object-fit:contain!important;object-position:center!important;background:#fff!important;border:1px solid var(--line,#e3dee9);box-sizing:border-box}
 #lb img{width:auto;height:auto;object-fit:contain;object-position:center;background:#fff;box-sizing:border-box}
 
-body{background:#fafcfe;color:#374055}
+/* 2026-12-26 比照第10冊綜合任務標準：地圖、導覽列、站別色系 */
+body.mission{--icon:color-mix(in srgb,var(--accent) 76%,#333876);--accentline:var(--accent);--accentsoft2:color-mix(in srgb,var(--accent) 16%,#fff);--border:color-mix(in srgb,var(--accent) 34%,#fff);--line:color-mix(in srgb,var(--accent) 34%,#fff);
+--u1:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent) 10%,#fff) 55%,color-mix(in srgb,var(--accent) 18%,#fff));
+--u2:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent) 18%,#fff) 55%,color-mix(in srgb,var(--accent) 30%,#fff));
+--u3:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent) 28%,#fff) 55%,color-mix(in srgb,var(--accent) 44%,#fff));
+--ub:color-mix(in srgb,var(--accent) 45%,#fff);--ub2:color-mix(in srgb,var(--accent) 62%,#fff)}
+body.mission nav.pill{background:linear-gradient(135deg,rgba(255,255,255,.95),color-mix(in srgb,var(--accent) 10%,#fff))!important;border-top:1px solid var(--ub)!important;border-bottom:1px solid var(--ub)!important}
+body.mission nav.pill a,body.mission nav.pill button.proj-btn{background:var(--u1)!important;border:1.5px solid var(--ub)!important;color:var(--navy)!important}
+body.mission nav.pill a.home{background:var(--u2)!important;border-color:var(--ub2)!important}
+body.mission nav.pill a:hover,body.mission nav.pill button.proj-btn:hover{background:var(--u2)!important;color:var(--navy)!important}
+body.mission nav.pill a.tab-on,body.mission nav.pill button.proj-btn.on{background:var(--u3)!important;border-color:var(--ub2)!important;color:var(--navy)!important;box-shadow:inset 0 -3px 0 var(--accent),0 3px 10px rgba(85,101,124,.12)!important}
+body.mission .journey{padding:16px 12px 14px;border-radius:20px}
+body.mission .journey h2{font-size:19px;line-height:1.35;margin:0}
+body.mission .journey .hint{font-size:13px;line-height:1.55;margin:4px auto 12px;max-width:30em}
+body.mission .journey-track{gap:6px;align-items:stretch}
+body.mission .journey-track::before{display:none}
+body.mission .station-btn{height:100%;gap:5px;padding:9px 2px 10px!important;border:1px solid color-mix(in srgb,var(--sc,#a98fd8) 38%,#fff);border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.92),var(--sc-soft,#f1edf6));box-shadow:0 3px 10px rgba(93,100,117,.07)}
+body.mission .station-btn.active{border-color:color-mix(in srgb,var(--sc,#a98fd8) 62%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc,#a98fd8) 35%,#fff),0 4px 12px rgba(93,100,117,.10)}
+body.mission .station-dot{width:48px;height:48px;font-size:22px}
+body.mission .station-name{min-height:2.6em;align-items:center;font-size:13px;line-height:1.3}
+body.mission .station-unit,body.mission .station-progress{font-size:11px;line-height:1.35;white-space:nowrap}
+body.mission nav.pill{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;padding:8px 10px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding:8px;border-radius:0!important;border-left:0!important;border-right:0!important;box-shadow:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+body.mission nav.pill::-webkit-scrollbar{display:none}
+body.mission nav.pill a,body.mission nav.pill button.proj-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;height:36px!important;min-height:36px!important;padding:0 14px!important;margin:0!important;font-size:14px!important;line-height:1!important;white-space:nowrap!important;overflow:visible!important;text-align:center;box-sizing:border-box;border-radius:999px!important}
+@media(max-width:640px){
+ body.mission .journey{padding:15px 9px 12px}
+ body.mission .journey-track{gap:5px}
+ body.mission .station-btn{padding:8px 1px 9px!important;border-radius:14px}
+ body.mission .station-dot{width:44px;height:44px;font-size:20px}
+ body.mission .station-name{font-size:12.5px}
+ body.mission nav.pill{gap:6px!important;padding:8px 10px!important}
+ body.mission nav.pill a,body.mission nav.pill button.proj-btn{height:36px!important;min-height:36px!important;padding:0 13px!important;font-size:14px!important}
+}
 main.mwrap{max-width:1080px;padding:0 16px 64px}
 @media (max-width:640px){main.mwrap{padding:0 16px 64px}}
-</style></head><body><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid color-mix(in srgb,var(--accent,#7c5cbf) 55%,#fff);border-radius:999px;background:rgba(255,255,255,.92);color:#333876;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:inset 3px 0 0 var(--accent,#7c5cbf),0 3px 10px rgba(85,101,124,.10);position:relative;z-index:50">←回總入口</a>
+</style></head><body class="mission"><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid color-mix(in srgb,var(--accent,#7c5cbf) 55%,#fff);border-radius:999px;background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent) 14%,#fff));color:#333876;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:inset 3px 0 0 var(--accent,#7c5cbf),0 3px 10px rgba(85,101,124,.10);position:relative;z-index:50">←回總入口</a>
 <main class="mwrap">
 <header class="mhero">
 <span class="kicker">臺灣手語第八冊《去餐廳吃飯》・綜合單元</span>
@@ -627,23 +659,10 @@ main.mwrap{max-width:1080px;padding:0 16px 64px}
 <div class="journey-track" id="journeyTrack"></div>
 <div id="allStamps"></div>
 </div>
-<nav class="mnav" aria-label="頁面導覽">
-<a class="home" href="index.html">← 回入口網站</a><a href="#cards">五關任務卡</a><a href="#script">大挑戰劇本</a><a href="#culture">聾人文化</a><a href="#howto">玩法說明</a>
-</nav>
+<nav class="pill" aria-label="頁面導覽"><a class="home" href="index.html">← 回入口網站</a><a href="#cards">五關任務卡</a><a href="#script">大挑戰劇本</a><a href="#culture">聾人文化</a><a href="#howto">玩法說明</a></nav>
 <section class="block" id="cards">
-<div class="sec-head"><h2>五關任務卡</h2><span class="en">TASK CARDS</span></div>
+<div class="sec-head"><h2>五關任務卡</h2></div>
 <p class="sec-desc">每站 6 張卡：情境任務（角色扮演）、手語表達（打出課文句子）、聾人文化（回答課本「問題與討論」，一題一張卡）。抽一張，讓學生輪流或分組上台用手語完成，完成後按「完成任務」蓋章。</p>
-<div class="culture-explain">
-<button type="button" class="culture-explain-toggle" id="cultureToggle" aria-expanded="false" onclick="toggleExplain()">
-<span>🌈 文化任務卡和課本「問題與討論」是什麼關係？</span>
-<span class="culture-explain-chevron" id="cultureChevron">展開說明 ▼</span></button>
-<div id="cultureExplainBody" style="display:none">
-<p>一句話：<b>文化任務卡就是課本「問題與討論」的答題卡。</b>課本每個單元的聾人文化頁最後都有 2 題「問題與討論」，本頁把每一題做成一張任務卡——5 站 × 2 題 ＝ 10 張文化卡，一題對一張，不多也不少。</p>
-<p>所以抽到文化卡，意思就是「這一題換你回答」：卡面上會先標出要回答的是哪一題、附上課本那段文化重點，然後給一個任務——討論、演出或示範，最後用手語把答案說出來。不是另外出新題目，而是把課本的討論題變成可以上台完成的任務。</p>
-<ul id="cultureMap"></ul>
-<p class="culture-explain-note">想直接看某一題的卡？到下方「聾人文化總覽」，每一題下面都有按鈕，點了就打開對應的那張卡。三種卡這樣分：🎭 情境任務是演故事、🤲 手語表達是打出課文句子、🌈 文化任務是回答課本討論題。</p>
-</div></div>
-<div class="station-tabs" role="tablist" aria-label="選擇站別" id="stationTabs"></div>
 <div class="deck-zone" id="deck"></div>
 <div class="deck-actions" id="deckTools"></div>
 <div id="deckEditor"></div>
@@ -1002,25 +1021,11 @@ function renderJourney(){
   +'<span class="station-unit">'+esc(s.unit)+"</span>"
   +'<span class="station-progress">'+doneCount(s.key)+" / "+(deck[s.key]||[]).length+" 張</span></button>").join("");
  $("#allStamps").innerHTML=allComplete()?'<div class="all-stamps">🎉 五站全部集滿章！晚餐豐盛又好吃，這張照片是很好的回憶！</div>':"";
- $("#stationTabs").innerHTML=STATIONS.map(s=>
-  '<button type="button" role="tab" aria-selected="'+(s.key===stationKey)+'" class="station-tab'+(s.key===stationKey?" active":"")+'" style="'+stStyle(s)+'" onclick="selectStation(\''+s.key+'\')">'
-  +s.emoji+" "+esc(s.name)+(stationComplete(s.key)?" 🏅":"")+"</button>").join("");
- const _st=$("#stationTabs"),_sa=_st&&_st.querySelector(".station-tab.active");if(_st&&_sa){_st.scrollTo({left:Math.max(0,_sa.offsetLeft-(_st.clientWidth-_sa.offsetWidth)/2),behavior:"smooth"});}
 }
 function selectStation(key){stationKey=key;currentCardId=null;renderAll();}
 function goStation(key){selectStation(key);document.getElementById("cards").scrollIntoView({behavior:"smooth"});}
 function openCard(key,cardId){stationKey=key;currentCardId=cardId;flipKey++;renderAll();
  setTimeout(()=>document.getElementById("deck").scrollIntoView({behavior:"smooth",block:"start"}),50);}
-function toggleExplain(){const b=$("#cultureExplainBody"),open=b.style.display==="none";
- b.style.display=open?"block":"none";
- $("#cultureToggle").setAttribute("aria-expanded",open);
- $("#cultureChevron").textContent=open?"收合 ▲":"展開說明 ▼";}
-function renderCultureMap(){
- $("#cultureMap").innerHTML=STATIONS.map(s=>{
-  const cc=(deck[s.key]||[]).filter(c=>c.type==="聾人文化");
-  return "<li><b>"+esc(s.unit)+"〈"+esc(s.cultureTopic)+"〉</b>："
-   +s.cultureQs.map((q,i)=>"討論題 "+(i+1)+"「"+esc(q)+"」"+(cc[i]?"→ 任務卡《"+esc(cc[i].title)+"》":"")).join("；")+"</li>";}).join("");
-}
 function renderDeck(){
  const s=station(),cards=stationCards(),cur=cards.find(c=>c.id===currentCardId)||null;
  let cardHtml;
@@ -1262,7 +1267,7 @@ function renderCulture(){
      +"</li>").join("")
    +"</ol></div></article>";}).join("");
 }
-function renderAll(){const _st=station();document.documentElement.style.setProperty('--accent',_st.color);document.documentElement.style.setProperty('--c1',_st.soft);renderJourney();renderCultureMap();renderDeck();renderCulture();}
+function renderAll(){const _st=station();document.body.style.setProperty('--accent',_st.color);document.body.style.setProperty('--c1',_st.soft);renderJourney();renderDeck();renderCulture();}
 renderAll();renderCats();renderScript();setCatStatus(missionCatsEdited()?"已保存（雲端）":"");loadMissionCloud();loadDeckCloud();
 </script><style>
 nav a.tab-on{background:var(--accent,#7c5cbf)!important;color:#fff!important;border-color:var(--accent,#7c5cbf)!important;font-weight:800}
