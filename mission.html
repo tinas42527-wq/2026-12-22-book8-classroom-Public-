@@ -597,6 +597,15 @@ body:has(>main.mwrap){background:linear-gradient(160deg,#ffffff,color-mix(in srg
 .phead h1{color:var(--navy)!important}.phead h1 .book-name{color:var(--icon)!important}
 .phead .subtitle{color:var(--slate)!important}
 @media(max-width:640px){.pcard{min-height:132px}.hero-meta span{min-height:36px}}
+/* 2026-12-26 圖片填滿統一（第7-10冊）：裝飾 hero 用 cover 填滿統一 1100/523 框、無左右留白；
+   老師上傳手語圖用 contain 不裁主體，框統一比例且底色配圖的白底，留白與圖融為一體不露邊 */
+.hero img,.hero-img,.mhero .hero-img,.phead .hero-img{display:block;width:100%!important;height:auto!important;aspect-ratio:1100/523!important;object-fit:cover!important;object-position:center!important;box-sizing:border-box}
+.card img{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;background:#fff!important;box-sizing:border-box}
+.card .noimg{aspect-ratio:1/1!important;box-sizing:border-box}
+.slotimg{display:block;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;background:#fff!important;border:1px solid var(--line,#e3dee9)!important;box-sizing:border-box}
+.slotimgcol .empty{aspect-ratio:1/1;display:grid;place-items:center;box-sizing:border-box}
+#pop img,#slotPop img{object-fit:contain!important;object-position:center!important;background:#fff!important;border:1px solid var(--line,#e3dee9);box-sizing:border-box}
+#lb img{width:auto;height:auto;object-fit:contain;object-position:center;background:#fff;box-sizing:border-box}
 
 body{background:#fafcfe;color:#374055}
 main.mwrap{max-width:1080px;padding:0 16px 64px}
@@ -1603,6 +1612,15 @@ body:has(>main.mwrap){background:linear-gradient(160deg,#ffffff,color-mix(in srg
 .phead h1{color:var(--navy)!important}.phead h1 .book-name{color:var(--icon)!important}
 .phead .subtitle{color:var(--slate)!important}
 @media(max-width:640px){.pcard{min-height:132px}.hero-meta span{min-height:36px}}
+/* 2026-12-26 圖片填滿統一（第7-10冊）：裝飾 hero 用 cover 填滿統一 1100/523 框、無左右留白；
+   老師上傳手語圖用 contain 不裁主體，框統一比例且底色配圖的白底，留白與圖融為一體不露邊 */
+.hero img,.hero-img,.mhero .hero-img,.phead .hero-img{display:block;width:100%!important;height:auto!important;aspect-ratio:1100/523!important;object-fit:cover!important;object-position:center!important;box-sizing:border-box}
+.card img{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;background:#fff!important;box-sizing:border-box}
+.card .noimg{aspect-ratio:1/1!important;box-sizing:border-box}
+.slotimg{display:block;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;background:#fff!important;border:1px solid var(--line,#e3dee9)!important;box-sizing:border-box}
+.slotimgcol .empty{aspect-ratio:1/1;display:grid;place-items:center;box-sizing:border-box}
+#pop img,#slotPop img{object-fit:contain!important;object-position:center!important;background:#fff!important;border:1px solid var(--line,#e3dee9);box-sizing:border-box}
+#lb img{width:auto;height:auto;object-fit:contain;object-position:center;background:#fff;box-sizing:border-box}
 </style>
 <script>
 (function(){
