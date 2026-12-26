@@ -514,6 +514,19 @@ main{max-width:1080px;padding:10px clamp(16px,4vw,40px) 56px}
 .room-name-box input{width:100%;margin-top:4px;padding:8px 10px;font-size:15px;font-family:inherit;color:#6d5570;background:#fff;border:1.5px solid #e8c9d8;border-radius:12px;outline:none}
 .room-name-box input:focus{border-color:#d69ab2;box-shadow:0 0 0 3px rgba(214,154,178,.25)}
 .room-save-note{margin:6px 0 0;font-size:13px;color:#a98293;min-height:18px}
+
+/* 2026-12-26 入口整理：卡片等高、教室膠囊與本冊色票一致、間距統一 */
+.pgrid{gap:16px}
+.pcard{min-height:150px;border-radius:24px;box-shadow:0 8px 24px rgba(120,90,110,.12)}
+.pcard:hover{box-shadow:0 12px 30px rgba(120,90,110,.17)}
+.pcard>div:last-child{padding:18px 20px;gap:7px}
+.room-pick a{border-color:var(--line);color:var(--dark)}
+.room-pick a.on{background:linear-gradient(120deg,#fff,color-mix(in srgb,var(--accent) 20%,#fff) 55%,color-mix(in srgb,var(--accent) 36%,#fff));border-color:color-mix(in srgb,var(--accent) 50%,#fff);color:var(--dark)}
+.room-name-btn{display:inline-flex;align-items:center;justify-content:center;height:34px;min-height:34px;padding:0 12px;border-color:var(--line);color:var(--dim)}
+.room-name-box{border-color:var(--line);border-radius:18px}
+.room-name-box input{border-color:var(--line)}
+a:focus-visible,button:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 55%,#fff);outline-offset:2px}
+@media (max-width:640px){.pgrid{gap:13px}.pcard{min-height:132px;border-radius:20px}.pcard>div:last-child{padding:15px 16px}}
 </style></head><body><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid #e8b7cc;border-radius:999px;background:rgba(255,255,255,.92);color:#9b4d70;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:0 3px 10px rgba(155,77,112,.08);position:relative;z-index:50">←回總入口</a>
 <main><header class="phead"><div class="phead-title"><h1>第 8 冊<span class="book-name">《去餐廳吃飯》</span></h1>
 <p class="subtitle">教師上課入口 — 點選單元卡片開啟互動網頁，或進入綜合任務單元闖關</p></div>
