@@ -607,65 +607,6 @@ body:has(>main.mwrap){background:linear-gradient(160deg,#ffffff,color-mix(in srg
 #pop img,#slotPop img{object-fit:contain!important;object-position:center!important;background:#fff!important;border:1px solid var(--line,#e3dee9);box-sizing:border-box}
 #lb img{width:auto;height:auto;object-fit:contain;object-position:center;background:#fff;box-sizing:border-box}
 
-/* 2026-12-26 兩欄圖片卡放大（比照節日站卡）：手機固定兩欄、每張約半個螢幕，
-   圖片滿卡寬不留內邊距；桌機詞彙/任務類別卡至少 220px（節日站卡尺寸）。
-   練習詳情圖文並排、圖不裁切（contain），點圖/題目開彈窗看大圖；
-   入口單元卡加主圖縮圖滿卡寬、兩欄，數字改圖上小膠囊。 */
-.grid{grid-template-columns:repeat(auto-fill,minmax(min(220px,calc(50% - 6px)),1fr))!important;gap:12px!important}
-.card{padding:0 0 12px!important;overflow:hidden!important;text-align:center}
-.card img{border:0!important;border-radius:0!important}
-.card .noimg{border:0!important;border-radius:0!important}
-.card .w{padding:9px 10px 0;font-size:clamp(20px,4.6vw,24px)!important;line-height:1.35}
-body.proj-big .card .w{font-size:30px!important}
-#act .slotwrap{display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;gap:16px!important;align-items:start!important}
-#act .slotimgcol,#act .slotqcol{min-width:0}
-#act .slotimg{aspect-ratio:4/3!important;cursor:zoom-in}
-#act .slotimgcol .empty{aspect-ratio:4/3!important}
-#act .qnav{flex-wrap:wrap!important}
-#slotPop img{width:min(100%,calc(min(40dvh,calc(94dvh - 360px))*4/3))!important;margin-left:auto!important;margin-right:auto!important}
-#cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
-#cats .cat{margin:0!important;height:100%;box-sizing:border-box}
-.cat-grid{grid-template-columns:repeat(auto-fill,minmax(min(220px,calc(50% - 6px)),1fr))!important}
-.culture-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
-.pcard{position:relative!important;flex-direction:column!important;min-height:0!important;height:100%;box-sizing:border-box}
-.pcard .pimg{display:block;width:100%;aspect-ratio:1100/523;overflow:hidden;line-height:0;flex:none}
-.pcard .pimg img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.pcard .num{position:absolute!important;top:10px;left:10px;z-index:2;width:auto!important;flex-direction:row!important;align-items:center;gap:6px;padding:5px 13px;border:1px solid rgba(255,255,255,.9);border-radius:999px;background:rgba(255,255,255,.88)!important;box-shadow:0 3px 10px rgba(85,101,124,.16)}
-.pcard .num small{font-size:12px;letter-spacing:.18em;text-indent:0}
-.pcard .num .digit,.pcard.u6 .digit{font-size:20px!important;line-height:1.15}
-.pcard>div:last-child{padding:14px 16px 16px!important}
-@media(max-width:640px){
-.grid,.cat-grid{gap:10px!important}
-#act .slotwrap{grid-template-columns:minmax(0,44%) minmax(0,56%)!important;gap:10px!important}
-#act .qa{padding:11px 12px!important}
-#act .qa .q .g{font-size:19px!important;line-height:1.45}
-#act .qa .q .z{font-size:14.5px!important}
-#act .qa .a .g{font-size:18px!important;line-height:1.45}
-#act .qa .a .z{font-size:14px!important}
-body.proj-big #act .qa .q .g{font-size:23px!important}
-body.proj-big #act .qa .a .g{font-size:22px!important}
-#act .qhead{flex-wrap:wrap!important;gap:5px!important}
-#act .qcount{font-size:14px!important}
-#act .qtools button,#act .qnav button{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}
-#act .qnav .qnum{flex-basis:30px;width:30px}
-#act .imgbtn{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}
-#act .slotimgcol .empty{font-size:13px;padding:12px 8px}
-#slotPop img{width:min(100%,calc(min(36dvh,calc(94dvh - 380px))*4/3))!important}
-.culture-grid{grid-template-columns:1fr!important}
-.pgrid{gap:11px!important}
-.pcard{border-radius:20px!important}
-.pcard .num{top:7px;left:7px;padding:3px 9px;gap:4px}
-.pcard .num small{font-size:10.5px}
-.pcard .num .digit,.pcard.u6 .digit{font-size:15px!important}
-.pcard>div:last-child{padding:11px 12px 13px!important;gap:5px!important}
-.pcard h2{font-size:19px!important;line-height:1.35}
-.pcard p{font-size:12.5px!important;line-height:1.55}
-.pcard b{font-size:13.5px!important}
-.cat-box{padding:11px!important}
-.cat-box h3{font-size:13.5px!important;flex-wrap:wrap;gap:4px}
-}
-
 body{background:#fafcfe;color:#374055}
 main.mwrap{max-width:1080px;padding:0 16px 64px}
 @media (max-width:640px){main.mwrap{padding:0 16px 64px}}
@@ -1680,65 +1621,6 @@ body:has(>main.mwrap){background:linear-gradient(160deg,#ffffff,color-mix(in srg
 .slotimgcol .empty{aspect-ratio:1/1;display:grid;place-items:center;box-sizing:border-box}
 #pop img,#slotPop img{object-fit:contain!important;object-position:center!important;background:#fff!important;border:1px solid var(--line,#e3dee9);box-sizing:border-box}
 #lb img{width:auto;height:auto;object-fit:contain;object-position:center;background:#fff;box-sizing:border-box}
-
-/* 2026-12-26 兩欄圖片卡放大（比照節日站卡）：手機固定兩欄、每張約半個螢幕，
-   圖片滿卡寬不留內邊距；桌機詞彙/任務類別卡至少 220px（節日站卡尺寸）。
-   練習詳情圖文並排、圖不裁切（contain），點圖/題目開彈窗看大圖；
-   入口單元卡加主圖縮圖滿卡寬、兩欄，數字改圖上小膠囊。 */
-.grid{grid-template-columns:repeat(auto-fill,minmax(min(220px,calc(50% - 6px)),1fr))!important;gap:12px!important}
-.card{padding:0 0 12px!important;overflow:hidden!important;text-align:center}
-.card img{border:0!important;border-radius:0!important}
-.card .noimg{border:0!important;border-radius:0!important}
-.card .w{padding:9px 10px 0;font-size:clamp(20px,4.6vw,24px)!important;line-height:1.35}
-body.proj-big .card .w{font-size:30px!important}
-#act .slotwrap{display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;gap:16px!important;align-items:start!important}
-#act .slotimgcol,#act .slotqcol{min-width:0}
-#act .slotimg{aspect-ratio:4/3!important;cursor:zoom-in}
-#act .slotimgcol .empty{aspect-ratio:4/3!important}
-#act .qnav{flex-wrap:wrap!important}
-#slotPop img{width:min(100%,calc(min(40dvh,calc(94dvh - 360px))*4/3))!important;margin-left:auto!important;margin-right:auto!important}
-#cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
-#cats .cat{margin:0!important;height:100%;box-sizing:border-box}
-.cat-grid{grid-template-columns:repeat(auto-fill,minmax(min(220px,calc(50% - 6px)),1fr))!important}
-.culture-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
-.pcard{position:relative!important;flex-direction:column!important;min-height:0!important;height:100%;box-sizing:border-box}
-.pcard .pimg{display:block;width:100%;aspect-ratio:1100/523;overflow:hidden;line-height:0;flex:none}
-.pcard .pimg img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.pcard .num{position:absolute!important;top:10px;left:10px;z-index:2;width:auto!important;flex-direction:row!important;align-items:center;gap:6px;padding:5px 13px;border:1px solid rgba(255,255,255,.9);border-radius:999px;background:rgba(255,255,255,.88)!important;box-shadow:0 3px 10px rgba(85,101,124,.16)}
-.pcard .num small{font-size:12px;letter-spacing:.18em;text-indent:0}
-.pcard .num .digit,.pcard.u6 .digit{font-size:20px!important;line-height:1.15}
-.pcard>div:last-child{padding:14px 16px 16px!important}
-@media(max-width:640px){
-.grid,.cat-grid{gap:10px!important}
-#act .slotwrap{grid-template-columns:minmax(0,44%) minmax(0,56%)!important;gap:10px!important}
-#act .qa{padding:11px 12px!important}
-#act .qa .q .g{font-size:19px!important;line-height:1.45}
-#act .qa .q .z{font-size:14.5px!important}
-#act .qa .a .g{font-size:18px!important;line-height:1.45}
-#act .qa .a .z{font-size:14px!important}
-body.proj-big #act .qa .q .g{font-size:23px!important}
-body.proj-big #act .qa .a .g{font-size:22px!important}
-#act .qhead{flex-wrap:wrap!important;gap:5px!important}
-#act .qcount{font-size:14px!important}
-#act .qtools button,#act .qnav button{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}
-#act .qnav .qnum{flex-basis:30px;width:30px}
-#act .imgbtn{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}
-#act .slotimgcol .empty{font-size:13px;padding:12px 8px}
-#slotPop img{width:min(100%,calc(min(36dvh,calc(94dvh - 380px))*4/3))!important}
-.culture-grid{grid-template-columns:1fr!important}
-.pgrid{gap:11px!important}
-.pcard{border-radius:20px!important}
-.pcard .num{top:7px;left:7px;padding:3px 9px;gap:4px}
-.pcard .num small{font-size:10.5px}
-.pcard .num .digit,.pcard.u6 .digit{font-size:15px!important}
-.pcard>div:last-child{padding:11px 12px 13px!important;gap:5px!important}
-.pcard h2{font-size:19px!important;line-height:1.35}
-.pcard p{font-size:12.5px!important;line-height:1.55}
-.pcard b{font-size:13.5px!important}
-.cat-box{padding:11px!important}
-.cat-box h3{font-size:13.5px!important;flex-wrap:wrap;gap:4px}
-}
 </style>
 <script>
 (function(){
