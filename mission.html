@@ -1193,6 +1193,23 @@ body.proj-big #dlgPop .rolepill{font-size:23px}
 #slotPop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
 body.proj-big #slotPop img{height:min(34dvh,calc(94dvh - 430px));max-height:min(34dvh,calc(94dvh - 430px))}
 @media(max-width:640px){#slotPop{padding:10px}#slotPop .box{padding:16px 14px 12px;border-radius:20px}#slotPop img{height:min(36dvh,calc(94dvh - 380px));max-height:min(36dvh,calc(94dvh - 380px))}#slotPop .popnav{gap:8px}#slotPop .popnav button{min-height:44px;padding:7px 10px;font-size:16px}#slotPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
+#slotPop .popsecs{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;justify-content:flex-start}
+#slotPop .badge2{max-width:calc(100% - 58px);box-sizing:border-box}
+.actpop-start{margin:2px 0 12px;min-height:44px;padding:9px 20px;border-radius:999px;font-size:16px;cursor:pointer}
+#slotPop .actpop-card{display:none;margin-top:14px;padding:38px 20px 34px;border-radius:20px;background:linear-gradient(150deg,var(--c1,#f6ecf7),#fff 72%);border:1px solid var(--c2,#e9dcf3);box-sizing:border-box}
+#slotPop .actpop-kicker{display:inline-block;background:var(--accent,#9678ad);color:#fff;border-radius:999px;padding:6px 20px;font-size:17px;font-weight:900}
+#slotPop .actpop-title{font-size:clamp(46px,9vw,68px);font-weight:900;color:var(--dark,#6f5585);line-height:1.25;margin-top:24px;overflow-wrap:anywhere}
+#slotPop .actpop-formula{font-size:clamp(34px,6.4vw,52px);font-weight:900;color:var(--dark,#6f5585);line-height:1.5;margin-top:26px;overflow-wrap:anywhere;white-space:pre-wrap}
+#slotPop .actpop-sub{font-size:clamp(21px,3.6vw,28px);font-weight:800;color:var(--sub,#7a6a72);line-height:1.55;margin-top:14px;overflow-wrap:anywhere}
+#slotPop .actpop-hint{font-size:16px;color:var(--muted,#9a7b8a);margin-top:22px}
+#slotPop .actpop-ex{text-align:center;margin-top:26px}
+#slotPop .actpop-ex .g{font-size:clamp(30px,5.4vw,44px);font-weight:900;color:var(--dark,#6f5585);line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+#slotPop .actpop-ex .z{font-size:clamp(20px,3.2vw,26px);color:#7a6a72;line-height:1.6;margin-top:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+body.proj-big #slotPop .actpop-title{font-size:clamp(56px,10vw,82px)}
+body.proj-big #slotPop .actpop-formula{font-size:clamp(42px,7.4vw,64px)}
+body.proj-big #slotPop .actpop-ex .g{font-size:clamp(38px,6.4vw,56px)}
+body.proj-big #slotPop .actpop-ex .z{font-size:30px}
+@media(max-width:640px){#slotPop .actpop-card{padding:28px 14px 26px}#slotPop .actpop-title{font-size:48px}#slotPop .actpop-formula{font-size:34px}.actpop-start{width:100%;font-size:15px;padding:9px 10px}}
 @media(max-width:640px){#dlgPop{padding:10px}#dlgPop .box{padding:20px 16px 14px;border-radius:20px}#dlgPop .g{font-size:30px}#dlgPop .z{font-size:20px}#dlgPop .popnav{gap:8px}#dlgPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#dlgPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
 /* 2026-12-26 手機排版修正：分頁單列滑動、五站地圖不裁切 */
 nav{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;box-sizing:border-box;max-width:100%}
@@ -1296,7 +1313,7 @@ if(scriptBox){var hint=document.createElement("p");hint.className="dlgpop-hint";
  hint.textContent="點一句放大看，彈窗裡可直接切換上一句／下一句。";
  scriptBox.parentNode.insertBefore(hint,scriptBox);}
 function dlgCollect(row){
- var sel=row&&row.classList.contains("patex")?"#patterns .patex":"#scriptBox .line,#scriptBox .script-line";
+ var sel="#scriptBox .line,#scriptBox .script-line";
  return Array.prototype.slice.call(document.querySelectorAll(sel))
   .filter(function(r){return !r.querySelector("input,select,textarea");});}
 function dlgRender(){
@@ -1328,7 +1345,7 @@ dlgPop.querySelector(".next").addEventListener("click",function(){dlgStep(1);});
 dlgPop.addEventListener("click",function(e){if(e.target===dlgPop)dlgClose();});
 document.addEventListener("click",function(e){
  if(dlgPop.classList.contains("open"))return;
- var row=e.target.closest?e.target.closest("#scriptBox .line,#scriptBox .script-line,#patterns .patex"):null;
+ var row=e.target.closest?e.target.closest("#scriptBox .line,#scriptBox .script-line"):null;
  if(!row)return;
  if(e.target.closest("button,input,select,textarea,a,label"))return;
  if(row.querySelector("input,select,textarea"))return;

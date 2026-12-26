@@ -489,7 +489,7 @@ section{margin:30px 0 0}
 <p class="small">圖片來自學習網站共用雲端，捲到才載入；點圖放大投影。老師可編輯詞彙（改名、新增、刪除、排序），自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室詞彙獨立保存（圖片共用）。</p>
 <div id="vocabEdit" style="display:none"></div>
 <div class="grid" id="vocabGrid"></div></section>
-<section id="act"><div class="sec-head"><h2>綜合活動</h2><span class="en">Practice</span></div><p class="small">老師可編輯句型（名稱、公式與範例，範例可新增或刪除）與綜合活動練習題（題目與答案），自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室句型與練習題獨立保存。</p><div class="chips patbtns" id="patternBtns"></div><div id="patterns"></div>
+<section id="act"><div class="sec-head"><h2>綜合活動</h2><span class="en">Practice</span></div><p class="small">老師可編輯句型（名稱、公式與範例，範例可新增或刪除）與綜合活動練習題（題目與答案），自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室句型與練習題獨立保存。</p><button type="button" class="primary actpop-start" onclick="openActPopStart(event)">▶ 彈窗上課：句型 → 對話練習 → 看圖說故事</button><div class="chips patbtns" id="patternBtns"></div><div id="patterns"></div>
 <div class="chips" id="slotBtns"></div><div id="slotBox"></div></section>
 <section id="order"><div class="task-head"><div class="sec-head"><h2>手語語序練習</h2><span class="en">Word Order</span></div>
 <div class="ordmeta"><span id="qTitle"></span><span class="score" id="score"></span></div>
@@ -1417,14 +1417,27 @@ function renderSlot(i,keepQ){curSlot=i;if(!keepQ){curQ=0;slotEditing=false;slotE
 function slotQ(d){slotQTo(curQ+d);}
 function slotQTo(j){const n=U.slots[curSlot][2].length;curQ=Math.max(0,Math.min(n-1,j));slotEditing=false;slotEditMsg="";renderSlot(curSlot,true);}
 function toggleSlotAns(b){const a=b.nextElementSibling,on=a.style.display==='block';a.style.display=on?'none':'block';b.textContent=on?'看答案':'隱藏答案';}
-/* 綜合活動練習彈窗：點圖片/題目開啟，圖上題下，答案先隱藏；上一題/下一題跨對話練習一→二→看圖說故事連續進行，不用回主畫面；編輯模式不開 */
-let slotPopEl=null,slotPopAns=false,slotPopTouchX=null;
+/* 綜合活動連續彈窗：句型一標題→公式→例句→句型二標題→公式→例句→對話練習一→二→看圖說故事；
+   上一張/下一張可跨段，段別膠囊可跳段；練習題圖上題下、答案先隱藏；編輯模式不開 */
+let slotPopEl=null,slotPopAns=false,slotPopTouchX=null,actPopIdx=0;
+function actPopSteps(){const steps=[];
+ patList.forEach((p,i)=>{const sec=PAT_CN[i]||("句型"+(i+1));
+  steps.push({kind:"patTitle",pat:i,sec:"pat"+i,secLabel:sec,local:"句型標題"});
+  steps.push({kind:"patFormula",pat:i,sec:"pat"+i,secLabel:sec,local:"句型公式"});
+  p.examples.forEach((e,j)=>steps.push({kind:"patExample",pat:i,ex:j,sec:"pat"+i,secLabel:sec,
+   local:"例句 "+(j+1)+" / "+p.examples.length}));});
+ U.slots.forEach((s,i)=>s[2].forEach((q,j)=>steps.push({kind:"slot",slot:i,q:j,sec:"slot"+i,
+  secLabel:s[0],local:"第 "+(j+1)+" / "+s[2].length+" 題"})));
+ return steps;}
 function ensureSlotPop(){if(slotPopEl)return slotPopEl;
  slotPopEl=document.createElement("div");slotPopEl.id="slotPop";
- slotPopEl.innerHTML='<div class="box" role="dialog" aria-label="綜合活動練習"><button class="x" type="button" aria-label="關閉">✕</button><span class="badge2"></span><div class="popsecs"></div><div class="slotpop-img"></div><div class="qa"><div class="q"></div><button type="button" class="slotpop-ansbtn">顯示答案</button><div class="a"></div></div><div class="popnav"><button type="button" class="prev">‹ 上一題</button><span class="popcount"></span><button type="button" class="next">下一題 ›</button></div></div>';
+ slotPopEl.innerHTML='<div class="box" role="dialog" aria-label="綜合活動彈窗上課"><button class="x" type="button" aria-label="關閉">✕</button><span class="badge2"></span><div class="popsecs"></div><div class="actpop-card"></div><div class="slotpop-img"></div><div class="qa"><div class="q"></div><button type="button" class="slotpop-ansbtn">顯示答案</button><div class="a"></div></div><div class="popnav"><button type="button" class="prev">‹ 上一張</button><span class="popcount"></span><button type="button" class="next">下一張 ›</button></div></div>';
  document.body.appendChild(slotPopEl);
- slotPopEl.querySelector(".popsecs").innerHTML=U.slots.map((s,i)=>'<button type="button" data-i="'+i+'">'+s[0]+'</button>').join("");
- slotPopEl.querySelectorAll(".popsecs button").forEach(b=>b.onclick=()=>slotPopGo(+b.dataset.i,0));
+ const secs=patList.map((p,i)=>{return {sec:"pat"+i,label:PAT_CN[i]||("句型"+(i+1))};})
+  .concat(U.slots.map((s,i)=>{return {sec:"slot"+i,label:s[0]};}));
+ slotPopEl.querySelector(".popsecs").innerHTML=secs.map(s=>'<button type="button" data-sec="'+s.sec+'">'+slotEsc(s.label)+'</button>').join("");
+ slotPopEl.querySelectorAll(".popsecs button").forEach(b=>b.onclick=()=>{
+  const idx=actPopSteps().findIndex(s=>s.sec===b.dataset.sec);if(idx>=0)actPopGoIdx(idx);});
  slotPopEl.querySelector(".x").onclick=closeSlotPop;
  slotPopEl.querySelector(".prev").onclick=()=>slotPopMove(-1);
  slotPopEl.querySelector(".next").onclick=()=>slotPopMove(1);
@@ -1435,30 +1448,65 @@ function ensureSlotPop(){if(slotPopEl)return slotPopEl;
  document.addEventListener("keydown",e=>{if(!slotPopEl.classList.contains("open"))return;
   if(e.key==="Escape")closeSlotPop();else if(e.key==="ArrowLeft")slotPopMove(-1);else if(e.key==="ArrowRight")slotPopMove(1);});
  return slotPopEl;}
-function paintSlotPopAns(){const a=slotPopEl.querySelector(".a"),b=slotPopEl.querySelector(".slotpop-ansbtn");
+function paintSlotPopAns(){if(!slotPopEl)return;const a=slotPopEl.querySelector(".a"),b=slotPopEl.querySelector(".slotpop-ansbtn");
  a.style.display=slotPopAns?'block':'none';b.textContent=slotPopAns?'隱藏答案':'顯示答案';}
-function slotPopPos(){let before=0,total=0;U.slots.forEach((s,i)=>{total+=s[2].length;if(i<curSlot)before+=s[2].length;});return {idx:before+curQ,total:total};}
-function slotPopGo(i,j){curSlot=i;curQ=j;slotEditing=false;slotEditMsg="";renderSlot(curSlot,true);paintSlotPop();}
-function paintSlotPop(){const s=U.slots[curSlot],img=slotImgs[slotKeys[curSlot]],q=slotQA(curSlot,curQ),pos=slotPopPos();
- slotPopEl.querySelector(".badge2").textContent=s[0]+'・第 '+(curQ+1)+' / '+s[2].length+' 題・全部 '+(pos.idx+1)+' / '+pos.total;
- slotPopEl.querySelectorAll(".popsecs button").forEach((b,i)=>b.classList.toggle("sel",i===curSlot));
- slotPopEl.querySelector(".slotpop-img").innerHTML=img?'<img src="'+img+'" alt="'+s[0]+'">':'<div class="noimg">尚未上傳'+s[0]+'圖片</div>';
- slotPopEl.querySelector(".q").innerHTML=qaHtml(q.qg,q.qz);
- slotPopEl.querySelector(".a").innerHTML=qaHtml(q.ag,q.az);
+function actPopGoIdx(idx){const steps=actPopSteps();if(!steps.length)return;
+ actPopIdx=Math.max(0,Math.min(steps.length-1,idx));const step=steps[actPopIdx];
+ if(step.kind==="slot"){curSlot=step.slot;curQ=step.q;slotEditing=false;slotEditMsg="";renderSlot(curSlot,true);}
+ else if(curPat!==step.pat&&!patEditing)renderPattern(step.pat);
+ paintSlotPop();}
+function slotPopGo(i,j){const idx=actPopSteps().findIndex(s=>s.kind==="slot"&&s.slot===i&&s.q===j);
+ if(idx>=0)actPopGoIdx(idx);}
+function paintSlotPop(){const steps=actPopSteps();if(!steps.length)return;
+ actPopIdx=Math.max(0,Math.min(steps.length-1,actPopIdx));const step=steps[actPopIdx];
+ slotPopEl.querySelector(".badge2").textContent=step.secLabel+'・'+step.local+'・全部 '+(actPopIdx+1)+' / '+steps.length;
+ slotPopEl.querySelectorAll(".popsecs button").forEach(b=>{
+  const on=b.dataset.sec===step.sec;b.classList.toggle("sel",on);
+  if(on)b.scrollIntoView({block:"nearest",inline:"nearest"});});
+ const card=slotPopEl.querySelector(".actpop-card"),imgWrap=slotPopEl.querySelector(".slotpop-img"),
+  qa=slotPopEl.querySelector(".qa");
+ if(step.kind==="slot"){const s=U.slots[step.slot],img=slotImgs[slotKeys[step.slot]],q=slotQA(step.slot,step.q);
+  card.style.display="none";imgWrap.style.display="";qa.style.display="";
+  imgWrap.innerHTML=img?'<img src="'+img+'" alt="'+s[0]+'">':'<div class="noimg">尚未上傳'+s[0]+'圖片</div>';
+  slotPopEl.querySelector(".q").innerHTML=qaHtml(q.qg,q.qz);
+  slotPopEl.querySelector(".a").innerHTML=qaHtml(q.ag,q.az);
+ }else{const p=patList[step.pat];
+  card.style.display="block";imgWrap.style.display="none";qa.style.display="none";
+  if(step.kind==="patTitle")card.innerHTML='<div class="actpop-kicker">綜合活動・句型</div>'
+   +'<div class="actpop-title">'+slotEsc(step.secLabel)+'</div>'
+   +(p.title?'<div class="actpop-sub">'+slotEsc(p.title)+'</div>':"")
+   +'<div class="actpop-hint">先看句型名稱，再看公式和例句</div>';
+  else if(step.kind==="patFormula")card.innerHTML='<div class="actpop-kicker">'+slotEsc(step.secLabel)+'・句型公式</div>'
+   +'<div class="actpop-formula">'+slotEsc(p.formula)+'</div>'
+   +(p.title?'<div class="actpop-sub">'+slotEsc(p.title)+'</div>':"")
+   +'<div class="actpop-hint">接下來看例句</div>';
+  else{const e=p.examples[step.ex]||["",""];
+   card.innerHTML='<div class="actpop-kicker">'+slotEsc(step.secLabel)+'・例句 '+(step.ex+1)+' / '+p.examples.length+'</div>'
+    +'<div class="actpop-ex">'+qaHtml(e[0],e[1])+'</div>';}
+ }
  slotPopAns=false;paintSlotPopAns();
- const pv=slotPopEl.querySelector(".prev"),nx=slotPopEl.querySelector(".next");
- pv.disabled=pos.idx===0;pv.textContent=(curQ===0&&curSlot>0)?'‹ '+U.slots[curSlot-1][0]:'‹ 上一題';
- nx.disabled=pos.idx===pos.total-1;nx.textContent=(curQ===s[2].length-1&&curSlot<U.slots.length-1)?U.slots[curSlot+1][0]+' ›':'下一題 ›';
- slotPopEl.querySelector(".popcount").textContent=(pos.idx+1)+' / '+pos.total;
+ const pv=slotPopEl.querySelector(".prev"),nx=slotPopEl.querySelector(".next"),
+  prevStep=steps[actPopIdx-1],nextStep=steps[actPopIdx+1];
+ pv.disabled=!prevStep;pv.textContent=(prevStep&&prevStep.sec!==step.sec)?'‹ '+prevStep.secLabel:'‹ 上一張';
+ nx.disabled=!nextStep;nx.textContent=(nextStep&&nextStep.sec!==step.sec)?nextStep.secLabel+' ›':'下一張 ›';
+ slotPopEl.querySelector(".popcount").textContent=(actPopIdx+1)+' / '+steps.length;
  slotPopEl.querySelector(".box").scrollTop=0;}
-function openSlotPop(e){if(slotEditing)return;
+function openActPopAt(idx){if(slotEditing||patEditing)return;
+ ensureSlotPop();actPopGoIdx(idx);slotPopEl.classList.add("open");}
+function openActPopStart(e){if(e&&e.preventDefault)e.preventDefault();openActPopAt(0);}
+function openPatternPop(i){const idx=actPopSteps().findIndex(s=>s.kind==="patTitle"&&s.pat===i);
+ if(idx>=0)openActPopAt(idx);}
+function openSlotPop(e){if(slotEditing||patEditing)return;
  if(e&&e.target&&e.target.closest&&e.target.closest("button,label,input"))return;
- ensureSlotPop();paintSlotPop();slotPopEl.classList.add("open");}
+ const idx=actPopSteps().findIndex(s=>s.kind==="slot"&&s.slot===curSlot&&s.q===curQ);
+ if(idx>=0)openActPopAt(idx);}
+document.addEventListener("click",e=>{if(patEditing||slotEditing)return;
+ if(slotPopEl&&slotPopEl.classList.contains("open"))return;
+ const row=e.target.closest?e.target.closest("#patterns .patex,#patterns .pathead"):null;
+ if(!row||e.target.closest("button,input,select,textarea,a,label"))return;
+ openPatternPop(curPat);});
 function closeSlotPop(){if(slotPopEl)slotPopEl.classList.remove("open");}
-function slotPopMove(d){let i=curSlot,j=curQ+d;
- if(j<0){if(i===0)return;i--;j=U.slots[i][2].length-1;}
- else if(j>=U.slots[i][2].length){if(i>=U.slots.length-1)return;i++;j=0;}
- slotPopGo(i,j);}
+function slotPopMove(d){actPopGoIdx(actPopIdx+d);}
 function compressImg(f,maxPx){return new Promise((res,rej)=>{const url=URL.createObjectURL(f);const im=new Image();
  im.onload=()=>{URL.revokeObjectURL(url);const sc=Math.min(1,maxPx/Math.max(im.width,im.height));
   const c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
@@ -1874,6 +1922,23 @@ body.proj-big #dlgPop .rolepill{font-size:23px}
 #slotPop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
 body.proj-big #slotPop img{height:min(34dvh,calc(94dvh - 430px));max-height:min(34dvh,calc(94dvh - 430px))}
 @media(max-width:640px){#slotPop{padding:10px}#slotPop .box{padding:16px 14px 12px;border-radius:20px}#slotPop img{height:min(36dvh,calc(94dvh - 380px));max-height:min(36dvh,calc(94dvh - 380px))}#slotPop .popnav{gap:8px}#slotPop .popnav button{min-height:44px;padding:7px 10px;font-size:16px}#slotPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
+#slotPop .popsecs{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;justify-content:flex-start}
+#slotPop .badge2{max-width:calc(100% - 58px);box-sizing:border-box}
+.actpop-start{margin:2px 0 12px;min-height:44px;padding:9px 20px;border-radius:999px;font-size:16px;cursor:pointer}
+#slotPop .actpop-card{display:none;margin-top:14px;padding:38px 20px 34px;border-radius:20px;background:linear-gradient(150deg,var(--c1,#f6ecf7),#fff 72%);border:1px solid var(--c2,#e9dcf3);box-sizing:border-box}
+#slotPop .actpop-kicker{display:inline-block;background:var(--accent,#9678ad);color:#fff;border-radius:999px;padding:6px 20px;font-size:17px;font-weight:900}
+#slotPop .actpop-title{font-size:clamp(46px,9vw,68px);font-weight:900;color:var(--dark,#6f5585);line-height:1.25;margin-top:24px;overflow-wrap:anywhere}
+#slotPop .actpop-formula{font-size:clamp(34px,6.4vw,52px);font-weight:900;color:var(--dark,#6f5585);line-height:1.5;margin-top:26px;overflow-wrap:anywhere;white-space:pre-wrap}
+#slotPop .actpop-sub{font-size:clamp(21px,3.6vw,28px);font-weight:800;color:var(--sub,#7a6a72);line-height:1.55;margin-top:14px;overflow-wrap:anywhere}
+#slotPop .actpop-hint{font-size:16px;color:var(--muted,#9a7b8a);margin-top:22px}
+#slotPop .actpop-ex{text-align:center;margin-top:26px}
+#slotPop .actpop-ex .g{font-size:clamp(30px,5.4vw,44px);font-weight:900;color:var(--dark,#6f5585);line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+#slotPop .actpop-ex .z{font-size:clamp(20px,3.2vw,26px);color:#7a6a72;line-height:1.6;margin-top:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+body.proj-big #slotPop .actpop-title{font-size:clamp(56px,10vw,82px)}
+body.proj-big #slotPop .actpop-formula{font-size:clamp(42px,7.4vw,64px)}
+body.proj-big #slotPop .actpop-ex .g{font-size:clamp(38px,6.4vw,56px)}
+body.proj-big #slotPop .actpop-ex .z{font-size:30px}
+@media(max-width:640px){#slotPop .actpop-card{padding:28px 14px 26px}#slotPop .actpop-title{font-size:48px}#slotPop .actpop-formula{font-size:34px}.actpop-start{width:100%;font-size:15px;padding:9px 10px}}
 @media(max-width:640px){#dlgPop{padding:10px}#dlgPop .box{padding:20px 16px 14px;border-radius:20px}#dlgPop .g{font-size:30px}#dlgPop .z{font-size:20px}#dlgPop .popnav{gap:8px}#dlgPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#dlgPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
 /* 2026-12-26 手機排版修正：分頁單列滑動、五站地圖不裁切 */
 nav{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;box-sizing:border-box;max-width:100%}
@@ -1977,7 +2042,7 @@ if(scriptBox){var hint=document.createElement("p");hint.className="dlgpop-hint";
  hint.textContent="點一句放大看，彈窗裡可直接切換上一句／下一句。";
  scriptBox.parentNode.insertBefore(hint,scriptBox);}
 function dlgCollect(row){
- var sel=row&&row.classList.contains("patex")?"#patterns .patex":"#scriptBox .line,#scriptBox .script-line";
+ var sel="#scriptBox .line,#scriptBox .script-line";
  return Array.prototype.slice.call(document.querySelectorAll(sel))
   .filter(function(r){return !r.querySelector("input,select,textarea");});}
 function dlgRender(){
@@ -2009,7 +2074,7 @@ dlgPop.querySelector(".next").addEventListener("click",function(){dlgStep(1);});
 dlgPop.addEventListener("click",function(e){if(e.target===dlgPop)dlgClose();});
 document.addEventListener("click",function(e){
  if(dlgPop.classList.contains("open"))return;
- var row=e.target.closest?e.target.closest("#scriptBox .line,#scriptBox .script-line,#patterns .patex"):null;
+ var row=e.target.closest?e.target.closest("#scriptBox .line,#scriptBox .script-line"):null;
  if(!row)return;
  if(e.target.closest("button,input,select,textarea,a,label"))return;
  if(row.querySelector("input,select,textarea"))return;
