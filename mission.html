@@ -630,6 +630,65 @@ nav a:hover,nav button.proj-btn:hover,body.mission nav.pill a:hover,.station-tab
 #catEdit input,.sent input,.ordedit input[type=text],#pop .exedit input[type=text],.room-name-box input,.script-line select,.line input,.script-line input{background:linear-gradient(180deg,#ffffff,#f7fafc)!important;color:var(--gink)!important}
 .ansbox.dragover{background:linear-gradient(135deg,#fdf8e7,#dff2dc)!important}
 @media(max-width:640px){.pcard{min-height:132px}.hero-meta span{min-height:36px}}
+/* ===== 2026-12-26 一課一色：整課只用該單元主色（--accent，依單元輪替黃/綠/藍/紫/藍綠）
+   的深淺漸層，不再逐詞/逐卡彩虹輪色；粉紅只留關閉/完成/焦點小點綴。
+   綜合任務每站用該站單元色（--sc），站內同色。說話者以同色深淺區分。 */
+:root{
+--u1:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 10%,#fff) 55%,color-mix(in srgb,var(--accent,#7a9cc4) 18%,#fff));
+--u2:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 18%,#fff) 55%,color-mix(in srgb,var(--accent,#7a9cc4) 30%,#fff));
+--u3:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 28%,#fff) 55%,color-mix(in srgb,var(--accent,#7a9cc4) 44%,#fff));
+--ub:color-mix(in srgb,var(--accent,#7a9cc4) 45%,#fff);
+--ub2:color-mix(in srgb,var(--accent,#7a9cc4) 62%,#fff)}
+.hero-card{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 8%,#fff) 55%,color-mix(in srgb,var(--accent,#7a9cc4) 16%,#fff))!important;border-color:var(--ub)!important}
+.hero-tag,.mhero .kicker,.badge,.room-badge,.sec-head .en,#pop .badge2,#sentPop .badge2,#vidPop .badge2,#slotPop .badge2,#slotPop .actpop-kicker,.ordmeta .score,#qTitle,.score,.deck-meta .count,.cat-box .from,.cat-box h3 .from{background:var(--u2)!important;border:1px solid var(--ub)!important;color:var(--dark,#374055)!important}
+.hero-meta span,.hero-meta span:nth-child(n){background:var(--u2)!important;border-color:var(--ub)!important;color:var(--gink)!important}
+nav,nav.mnav,nav.pill,body.mission nav.pill{background:linear-gradient(135deg,rgba(255,255,255,.95),color-mix(in srgb,var(--accent,#7a9cc4) 8%,#fff))!important}
+nav a,nav a:nth-child(n),nav button.proj-btn,body.mission nav.pill a,.room-pick a,.room-pick a:nth-child(n){background:var(--u1)!important;border-color:var(--ub)!important;color:var(--gink)!important}
+nav a.home,nav.mnav a.home,body.mission nav.pill a.home,.portal-back,body.mission .portal-back,.mwrap .portal-back{background:var(--u2)!important;border-color:var(--ub2)!important;color:var(--dark,#374055)!important}
+nav a:hover,nav button.proj-btn:hover,body.mission nav.pill a:hover,.station-tab:hover,button:hover,.btn:hover,.mbtn:hover,.qs-card-btn:hover,.card-chip:hover,.opt:hover{background:var(--u2)!important;color:var(--gink)!important}
+button,.btn,.mbtn,.imgbtn,.qs-card-btn,.card-chip,.opt,.icon-btn,.room-name-btn,.chips button,#slotPop .popsecs button{background:var(--u1)!important;border:1px solid var(--ub)!important;color:var(--gink)!important}
+button.primary,button.sel,.chips button.sel,.opt.sel,.card-chip.current,#slotPop .popsecs button.sel,.actpop-start,.slotpop-ansbtn,.culture-explain-chevron{background:var(--u3)!important;border:1px solid var(--ub2)!important;color:var(--dark,#374055)!important}
+.imgbtn,#act .imgbtn{background:var(--u2)!important;border-color:var(--ub)!important;color:var(--dark,#374055)!important}
+span.tok,span.tok:nth-child(n),button.tok,button.tok:nth-child(n){background:var(--u2)!important;border:1px solid var(--ub)!important;color:var(--gink)!important}
+#ansBox button.tok{background:var(--u3)!important;border-color:var(--ub2)!important}
+.ordtok,.ordtok:nth-child(n),.vocrow,.vocrow:nth-child(n){background:var(--u1)!important;border:1px solid var(--ub)!important}
+.sent,.sent:nth-child(n){background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 9%,#fff))!important;border:1px solid var(--ub)!important}
+.card,.grid>.card:nth-child(n){background:linear-gradient(160deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 12%,#fff))!important;border:1px solid var(--ub)!important}
+.card img,.card .noimg,#pop .noimg,#slotPop .noimg,.vph{background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 14%,#fff))!important;color:var(--dark,#374055)!important}
+.qa,.patex,.cat,.details,details,.ordedit,.ansbox,.empty,.meditor,.editor,.edit-card,.script-box,.room-name-box,#pop .ex{background:linear-gradient(140deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 10%,#fff))!important;border:1px solid var(--ub)!important;color:var(--gink)!important}
+.ansbox.dragover{background:var(--u2)!important}
+#pop .box,#sentPop .box,#vidPop .box,#dlgPop .box,#slotPop .box{background:linear-gradient(160deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 9%,#fff))!important}
+#pop .popnav,#sentPop .popnav,#vidPop .popnav,#dlgPop .popnav,#slotPop .popnav{background:linear-gradient(180deg,rgba(255,255,255,.55),color-mix(in srgb,var(--accent,#7a9cc4) 10%,#fff))!important}
+#slotPop .actpop-card{background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 12%,#fff))!important;border-color:var(--ub)!important}
+#dlgPop .rolepill{background:var(--u3)!important;border:1px solid var(--ub2)!important;color:var(--dark,#374055)!important}
+/* 對話說話者：同色深淺五階，越後面越深，仍分得出來 */
+.line .g,.script-line .g{color:var(--dark,#374055)!important}
+.line .z,.line .t,.script-line .t{color:var(--sub,#5d677d)!important}
+.line.r0{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 10%,#fff))!important;border-left:4px solid color-mix(in srgb,var(--accent,#7a9cc4) 55%,#fff)!important}
+.line.r0 .role{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--accent,#7a9cc4) 24%,#fff))!important;border:1px solid var(--ub);color:var(--dark,#374055)!important}
+.line.r1{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 19%,#fff))!important;border-left:4px solid color-mix(in srgb,var(--accent,#7a9cc4) 72%,#fff)!important}
+.line.r1 .role{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--accent,#7a9cc4) 38%,#fff))!important;border:1px solid var(--ub2);color:var(--dark,#374055)!important}
+.line.r2{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 28%,#fff))!important;border-left:4px solid var(--accent,#7a9cc4)!important}
+.line.r2 .role{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7a9cc4) 45%,#fff),color-mix(in srgb,var(--accent,#7a9cc4) 62%,#fff))!important;border:1px solid var(--ub2);color:#fff!important}
+.line.r3{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 14%,#fff))!important;border-left:4px dashed color-mix(in srgb,var(--accent,#7a9cc4) 65%,#fff)!important}
+.line.r3 .role{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--accent,#7a9cc4) 30%,#fff))!important;border:1px dashed var(--ub2);color:var(--dark,#374055)!important}
+.line.r4{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 23%,#fff))!important;border-left:4px dashed var(--accent,#7a9cc4)!important}
+.line.r4 .role{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7a9cc4) 38%,#fff),color-mix(in srgb,var(--accent,#7a9cc4) 55%,#fff))!important;border:1px dashed var(--ub2);color:#fff!important}
+.script-line,.script-line:nth-child(n){background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 12%,#fff))!important;border-left:4px solid color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 60%,#fff)!important}
+.script-line .role-tag,.script-line:nth-child(n) .role-tag{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 30%,#fff))!important;border:1px solid color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 50%,#fff)!important;color:var(--dark,#374055)!important}
+/* 綜合任務：站內只用該站單元色深淺 */
+.journey,.discuss-box,.culture-explain,.howto{background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 10%,#fff))!important;border:1px solid color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 40%,#fff)!important}
+.all-stamps{background:linear-gradient(90deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 22%,#fff))!important;border:1px solid var(--ub)!important}
+.cat-box,.cat-grid>.cat-box:nth-child(n){background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 12%,#fff))!important;border:1px solid color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 45%,#fff)!important}
+.task-card::before,.journey-track::before{background:linear-gradient(90deg,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 35%,#fff),color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 55%,#fff))!important}
+.card-type.culture{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 34%,#fff))!important;border-color:color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 52%,#fff)!important;color:var(--dark,#374055)!important}
+.mhero h1{background:linear-gradient(92deg,var(--dark,#374055),var(--accent,#7a9cc4))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+body:has(>main.mwrap){background:linear-gradient(160deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 10%,#fff))!important;background-attachment:fixed}
+
+body{background:linear-gradient(160deg,color-mix(in srgb,var(--accent,#7a9cc4) 11%,#fff),#ffffff 55%,color-mix(in srgb,var(--accent,#7a9cc4) 17%,#fff))!important}
+.vwrap,.vph{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 14%,#fff))!important}
+.pcard.u6{background:linear-gradient(120deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 16%,#fff) 55%,color-mix(in srgb,var(--accent,#7a9cc4) 28%,#fff))!important}
+
 
 body{background:#fafcfe;color:#374055}
 main.mwrap{max-width:1080px;padding:0 16px 64px}
@@ -1668,6 +1727,65 @@ nav a:hover,nav button.proj-btn:hover,body.mission nav.pill a:hover,.station-tab
 #catEdit input,.sent input,.ordedit input[type=text],#pop .exedit input[type=text],.room-name-box input,.script-line select,.line input,.script-line input{background:linear-gradient(180deg,#ffffff,#f7fafc)!important;color:var(--gink)!important}
 .ansbox.dragover{background:linear-gradient(135deg,#fdf8e7,#dff2dc)!important}
 @media(max-width:640px){.pcard{min-height:132px}.hero-meta span{min-height:36px}}
+/* ===== 2026-12-26 一課一色：整課只用該單元主色（--accent，依單元輪替黃/綠/藍/紫/藍綠）
+   的深淺漸層，不再逐詞/逐卡彩虹輪色；粉紅只留關閉/完成/焦點小點綴。
+   綜合任務每站用該站單元色（--sc），站內同色。說話者以同色深淺區分。 */
+:root{
+--u1:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 10%,#fff) 55%,color-mix(in srgb,var(--accent,#7a9cc4) 18%,#fff));
+--u2:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 18%,#fff) 55%,color-mix(in srgb,var(--accent,#7a9cc4) 30%,#fff));
+--u3:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 28%,#fff) 55%,color-mix(in srgb,var(--accent,#7a9cc4) 44%,#fff));
+--ub:color-mix(in srgb,var(--accent,#7a9cc4) 45%,#fff);
+--ub2:color-mix(in srgb,var(--accent,#7a9cc4) 62%,#fff)}
+.hero-card{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 8%,#fff) 55%,color-mix(in srgb,var(--accent,#7a9cc4) 16%,#fff))!important;border-color:var(--ub)!important}
+.hero-tag,.mhero .kicker,.badge,.room-badge,.sec-head .en,#pop .badge2,#sentPop .badge2,#vidPop .badge2,#slotPop .badge2,#slotPop .actpop-kicker,.ordmeta .score,#qTitle,.score,.deck-meta .count,.cat-box .from,.cat-box h3 .from{background:var(--u2)!important;border:1px solid var(--ub)!important;color:var(--dark,#374055)!important}
+.hero-meta span,.hero-meta span:nth-child(n){background:var(--u2)!important;border-color:var(--ub)!important;color:var(--gink)!important}
+nav,nav.mnav,nav.pill,body.mission nav.pill{background:linear-gradient(135deg,rgba(255,255,255,.95),color-mix(in srgb,var(--accent,#7a9cc4) 8%,#fff))!important}
+nav a,nav a:nth-child(n),nav button.proj-btn,body.mission nav.pill a,.room-pick a,.room-pick a:nth-child(n){background:var(--u1)!important;border-color:var(--ub)!important;color:var(--gink)!important}
+nav a.home,nav.mnav a.home,body.mission nav.pill a.home,.portal-back,body.mission .portal-back,.mwrap .portal-back{background:var(--u2)!important;border-color:var(--ub2)!important;color:var(--dark,#374055)!important}
+nav a:hover,nav button.proj-btn:hover,body.mission nav.pill a:hover,.station-tab:hover,button:hover,.btn:hover,.mbtn:hover,.qs-card-btn:hover,.card-chip:hover,.opt:hover{background:var(--u2)!important;color:var(--gink)!important}
+button,.btn,.mbtn,.imgbtn,.qs-card-btn,.card-chip,.opt,.icon-btn,.room-name-btn,.chips button,#slotPop .popsecs button{background:var(--u1)!important;border:1px solid var(--ub)!important;color:var(--gink)!important}
+button.primary,button.sel,.chips button.sel,.opt.sel,.card-chip.current,#slotPop .popsecs button.sel,.actpop-start,.slotpop-ansbtn,.culture-explain-chevron{background:var(--u3)!important;border:1px solid var(--ub2)!important;color:var(--dark,#374055)!important}
+.imgbtn,#act .imgbtn{background:var(--u2)!important;border-color:var(--ub)!important;color:var(--dark,#374055)!important}
+span.tok,span.tok:nth-child(n),button.tok,button.tok:nth-child(n){background:var(--u2)!important;border:1px solid var(--ub)!important;color:var(--gink)!important}
+#ansBox button.tok{background:var(--u3)!important;border-color:var(--ub2)!important}
+.ordtok,.ordtok:nth-child(n),.vocrow,.vocrow:nth-child(n){background:var(--u1)!important;border:1px solid var(--ub)!important}
+.sent,.sent:nth-child(n){background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 9%,#fff))!important;border:1px solid var(--ub)!important}
+.card,.grid>.card:nth-child(n){background:linear-gradient(160deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 12%,#fff))!important;border:1px solid var(--ub)!important}
+.card img,.card .noimg,#pop .noimg,#slotPop .noimg,.vph{background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 14%,#fff))!important;color:var(--dark,#374055)!important}
+.qa,.patex,.cat,.details,details,.ordedit,.ansbox,.empty,.meditor,.editor,.edit-card,.script-box,.room-name-box,#pop .ex{background:linear-gradient(140deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 10%,#fff))!important;border:1px solid var(--ub)!important;color:var(--gink)!important}
+.ansbox.dragover{background:var(--u2)!important}
+#pop .box,#sentPop .box,#vidPop .box,#dlgPop .box,#slotPop .box{background:linear-gradient(160deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 9%,#fff))!important}
+#pop .popnav,#sentPop .popnav,#vidPop .popnav,#dlgPop .popnav,#slotPop .popnav{background:linear-gradient(180deg,rgba(255,255,255,.55),color-mix(in srgb,var(--accent,#7a9cc4) 10%,#fff))!important}
+#slotPop .actpop-card{background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 12%,#fff))!important;border-color:var(--ub)!important}
+#dlgPop .rolepill{background:var(--u3)!important;border:1px solid var(--ub2)!important;color:var(--dark,#374055)!important}
+/* 對話說話者：同色深淺五階，越後面越深，仍分得出來 */
+.line .g,.script-line .g{color:var(--dark,#374055)!important}
+.line .z,.line .t,.script-line .t{color:var(--sub,#5d677d)!important}
+.line.r0{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 10%,#fff))!important;border-left:4px solid color-mix(in srgb,var(--accent,#7a9cc4) 55%,#fff)!important}
+.line.r0 .role{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--accent,#7a9cc4) 24%,#fff))!important;border:1px solid var(--ub);color:var(--dark,#374055)!important}
+.line.r1{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 19%,#fff))!important;border-left:4px solid color-mix(in srgb,var(--accent,#7a9cc4) 72%,#fff)!important}
+.line.r1 .role{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--accent,#7a9cc4) 38%,#fff))!important;border:1px solid var(--ub2);color:var(--dark,#374055)!important}
+.line.r2{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 28%,#fff))!important;border-left:4px solid var(--accent,#7a9cc4)!important}
+.line.r2 .role{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7a9cc4) 45%,#fff),color-mix(in srgb,var(--accent,#7a9cc4) 62%,#fff))!important;border:1px solid var(--ub2);color:#fff!important}
+.line.r3{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 14%,#fff))!important;border-left:4px dashed color-mix(in srgb,var(--accent,#7a9cc4) 65%,#fff)!important}
+.line.r3 .role{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--accent,#7a9cc4) 30%,#fff))!important;border:1px dashed var(--ub2);color:var(--dark,#374055)!important}
+.line.r4{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 23%,#fff))!important;border-left:4px dashed var(--accent,#7a9cc4)!important}
+.line.r4 .role{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7a9cc4) 38%,#fff),color-mix(in srgb,var(--accent,#7a9cc4) 55%,#fff))!important;border:1px dashed var(--ub2);color:#fff!important}
+.script-line,.script-line:nth-child(n){background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 12%,#fff))!important;border-left:4px solid color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 60%,#fff)!important}
+.script-line .role-tag,.script-line:nth-child(n) .role-tag{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 30%,#fff))!important;border:1px solid color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 50%,#fff)!important;color:var(--dark,#374055)!important}
+/* 綜合任務：站內只用該站單元色深淺 */
+.journey,.discuss-box,.culture-explain,.howto{background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 10%,#fff))!important;border:1px solid color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 40%,#fff)!important}
+.all-stamps{background:linear-gradient(90deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 22%,#fff))!important;border:1px solid var(--ub)!important}
+.cat-box,.cat-grid>.cat-box:nth-child(n){background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 12%,#fff))!important;border:1px solid color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 45%,#fff)!important}
+.task-card::before,.journey-track::before{background:linear-gradient(90deg,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 35%,#fff),color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 55%,#fff))!important}
+.card-type.culture{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 34%,#fff))!important;border-color:color-mix(in srgb,var(--sc,var(--accent,#7a9cc4)) 52%,#fff)!important;color:var(--dark,#374055)!important}
+.mhero h1{background:linear-gradient(92deg,var(--dark,#374055),var(--accent,#7a9cc4))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+body:has(>main.mwrap){background:linear-gradient(160deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 10%,#fff))!important;background-attachment:fixed}
+
+body{background:linear-gradient(160deg,color-mix(in srgb,var(--accent,#7a9cc4) 11%,#fff),#ffffff 55%,color-mix(in srgb,var(--accent,#7a9cc4) 17%,#fff))!important}
+.vwrap,.vph{background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 14%,#fff))!important}
+.pcard.u6{background:linear-gradient(120deg,#ffffff,color-mix(in srgb,var(--accent,#7a9cc4) 16%,#fff) 55%,color-mix(in srgb,var(--accent,#7a9cc4) 28%,#fff))!important}
+
 </style>
 <script>
 (function(){
