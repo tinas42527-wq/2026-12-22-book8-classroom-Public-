@@ -1403,8 +1403,8 @@ function renderSlot(i,keepQ){curSlot=i;if(!keepQ){curQ=0;slotEditing=false;slotE
  if(curQ>=s[2].length)curQ=0;const q=slotQA(i,curQ);
  $("#slotBox").innerHTML='<h3 class="slothead">'+s[0]+'</h3><p class="slotdesc">'+s[1]+'</p>'
   +'<div class="slotwrap"><div class="slotimgcol">'
-  +(img?'<img class="slotimg" src="'+img+'" alt="'+s[0]+'" onclick="lightbox(this.src,\''+s[0]+'\')">'
-      :'<div class="empty">尚未上傳'+s[0]+'圖片<br>點下方「更換圖片」選圖，會自動存到雲端</div>')
+  +(img?'<img class="slotimg" src="'+img+'" alt="'+s[0]+'" title="點一下放大練習" onclick="openSlotPop(event)">'
+      :'<div class="empty" onclick="openSlotPop(event)" style="cursor:pointer">尚未上傳'+s[0]+'圖片<br>點下方「更換圖片」選圖，會自動存到雲端</div>')
   +'<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadSlotImg(this)"></label><span class="small" id="slotImgMsg"></span>'
   +'<div class="qnav"><button onclick="slotQ(-1)"'+(curQ===0?' disabled':'')+'>← 上一題</button>'
   +s[2].map((_,j)=>'<button class="qnum'+(j===curQ?' sel':'')+'" onclick="slotQTo('+j+')">'+(j+1)+'</button>').join("")
@@ -1412,11 +1412,45 @@ function renderSlot(i,keepQ){curSlot=i;if(!keepQ){curQ=0;slotEditing=false;slotE
   +'</div><div class="slotqcol"><div class="qhead"><div class="qcount">第 '+(curQ+1)+' / '+s[2].length+' 題'+((slotEditing&&q.edited)?'（已修改）':'')+'</div><div class="qtools"><button onclick="toggleSlotEdit()">'+(slotEditing?'完成編輯':'編輯本題')+'</button>'
   +'<button onclick="resetSlotQ()">還原預設</button></div></div>'
   +(slotEditing?slotEditHtml():'')
-  +'<div class="qa"><div class="q">'+qaHtml(q.qg,q.qz)+'</div><button onclick="toggleSlotAns(this)">看答案</button><div class="a">'+qaHtml(q.ag,q.az)+'</div></div>'
+  +'<div class="qa'+(slotEditing?'':' slotclick')+'" onclick="openSlotPop(event)"><div class="q">'+qaHtml(q.qg,q.qz)+'</div><button onclick="toggleSlotAns(this)">看答案</button><div class="a">'+qaHtml(q.ag,q.az)+'</div></div>'
   +'</div></div>';}
 function slotQ(d){slotQTo(curQ+d);}
 function slotQTo(j){const n=U.slots[curSlot][2].length;curQ=Math.max(0,Math.min(n-1,j));slotEditing=false;slotEditMsg="";renderSlot(curSlot,true);}
 function toggleSlotAns(b){const a=b.nextElementSibling,on=a.style.display==='block';a.style.display=on?'none':'block';b.textContent=on?'看答案':'隱藏答案';}
+/* 綜合活動練習彈窗：點圖片/題目開啟，圖上題下，答案先隱藏、按顯示答案才出現；編輯模式不開 */
+let slotPopEl=null,slotPopAns=false,slotPopTouchX=null;
+function ensureSlotPop(){if(slotPopEl)return slotPopEl;
+ slotPopEl=document.createElement("div");slotPopEl.id="slotPop";
+ slotPopEl.innerHTML='<div class="box" role="dialog" aria-label="綜合活動練習"><button class="x" type="button" aria-label="關閉">✕</button><span class="badge2"></span><div class="slotpop-img"></div><div class="qa"><div class="q"></div><button type="button" class="slotpop-ansbtn">顯示答案</button><div class="a"></div></div><div class="popnav"><button type="button" class="prev">‹ 上一題</button><span class="popcount"></span><button type="button" class="next">下一題 ›</button></div></div>';
+ document.body.appendChild(slotPopEl);
+ slotPopEl.querySelector(".x").onclick=closeSlotPop;
+ slotPopEl.querySelector(".prev").onclick=()=>slotPopMove(-1);
+ slotPopEl.querySelector(".next").onclick=()=>slotPopMove(1);
+ slotPopEl.querySelector(".slotpop-ansbtn").onclick=()=>{slotPopAns=!slotPopAns;paintSlotPopAns();};
+ slotPopEl.addEventListener("click",e=>{if(e.target===slotPopEl)closeSlotPop();});
+ slotPopEl.addEventListener("touchstart",e=>{slotPopTouchX=e.changedTouches[0].clientX;},{passive:true});
+ slotPopEl.addEventListener("touchend",e=>{if(slotPopTouchX===null)return;const dx=e.changedTouches[0].clientX-slotPopTouchX;slotPopTouchX=null;if(Math.abs(dx)>60)slotPopMove(dx<0?1:-1);},{passive:true});
+ document.addEventListener("keydown",e=>{if(!slotPopEl.classList.contains("open"))return;
+  if(e.key==="Escape")closeSlotPop();else if(e.key==="ArrowLeft")slotPopMove(-1);else if(e.key==="ArrowRight")slotPopMove(1);});
+ return slotPopEl;}
+function paintSlotPopAns(){const a=slotPopEl.querySelector(".a"),b=slotPopEl.querySelector(".slotpop-ansbtn");
+ a.style.display=slotPopAns?'block':'none';b.textContent=slotPopAns?'隱藏答案':'顯示答案';}
+function paintSlotPop(){const s=U.slots[curSlot],img=slotImgs[slotKeys[curSlot]],q=slotQA(curSlot,curQ);
+ slotPopEl.querySelector(".badge2").textContent=s[0]+'・第 '+(curQ+1)+' / '+s[2].length+' 題';
+ slotPopEl.querySelector(".slotpop-img").innerHTML=img?'<img src="'+img+'" alt="'+s[0]+'">':'<div class="noimg">尚未上傳'+s[0]+'圖片</div>';
+ slotPopEl.querySelector(".q").innerHTML=qaHtml(q.qg,q.qz);
+ slotPopEl.querySelector(".a").innerHTML=qaHtml(q.ag,q.az);
+ slotPopAns=false;paintSlotPopAns();
+ slotPopEl.querySelector(".prev").disabled=curQ===0;
+ slotPopEl.querySelector(".next").disabled=curQ===s[2].length-1;
+ slotPopEl.querySelector(".popcount").textContent=(curQ+1)+' / '+s[2].length;
+ slotPopEl.querySelector(".box").scrollTop=0;}
+function openSlotPop(e){if(slotEditing)return;
+ if(e&&e.target&&e.target.closest&&e.target.closest("button,label,input"))return;
+ ensureSlotPop();paintSlotPop();slotPopEl.classList.add("open");}
+function closeSlotPop(){if(slotPopEl)slotPopEl.classList.remove("open");}
+function slotPopMove(d){const n=U.slots[curSlot][2].length,j=curQ+d;if(j<0||j>=n)return;
+ curQ=j;slotEditing=false;slotEditMsg="";renderSlot(curSlot,true);paintSlotPop();}
 function compressImg(f,maxPx){return new Promise((res,rej)=>{const url=URL.createObjectURL(f);const im=new Image();
  im.onload=()=>{URL.revokeObjectURL(url);const sc=Math.min(1,maxPx/Math.max(im.width,im.height));
   const c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
@@ -1811,6 +1845,23 @@ body.proj-big #dlgPop .g{font-size:clamp(38px,6vw,56px)}
 body.proj-big #dlgPop .z{font-size:30px}
 body.proj-big #dlgPop .rolepill{font-size:23px}
 .dlgpop-hint{color:#9a7b8a;font-size:14.5px;margin:6px 0 10px}
+/* 綜合活動練習彈窗（2026-12-26）：圖上、題下、答案先隱藏 */
+.qa.slotclick{cursor:pointer}
+#slotPop{position:fixed;inset:0;background:rgba(43,26,40,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;z-index:96;padding:14px;box-sizing:border-box}
+#slotPop.open{display:grid}
+#slotPop .box{background:#fff;border-radius:24px;padding:18px 22px 14px;max-width:760px;width:100%;max-height:94dvh;overflow-y:auto;scrollbar-width:none;box-sizing:border-box;text-align:center;position:relative;box-shadow:0 24px 70px rgba(43,26,40,.45)}
+#slotPop .box::-webkit-scrollbar{display:none;width:0;height:0}
+#slotPop .badge2{display:inline-block;background:var(--c1,#f6ecf7);color:var(--dark,#6f5585);border-radius:999px;padding:5px 16px;font-size:15px;font-weight:800}
+#slotPop img{display:block;margin:12px auto 0;width:100%;height:min(40dvh,calc(94dvh - 360px));max-height:min(40dvh,calc(94dvh - 360px));object-fit:contain;border-radius:16px;background:transparent}
+#slotPop .noimg{margin-top:12px;padding:36px 0;color:var(--muted,#9a7b8a);font-size:19px;background:var(--c1,#f6ecf7);border-radius:16px}
+#slotPop .qa{margin-top:14px;text-align:left}
+#slotPop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 2px 2px;background:#fff}
+#slotPop .popnav button{min-height:46px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:220px;cursor:pointer}
+#slotPop .popnav button:disabled{opacity:.35;cursor:default}
+#slotPop .popcount{color:var(--muted,#9a7b8a);font-size:15px;font-weight:800;white-space:nowrap}
+#slotPop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+body.proj-big #slotPop img{height:min(34dvh,calc(94dvh - 430px));max-height:min(34dvh,calc(94dvh - 430px))}
+@media(max-width:640px){#slotPop{padding:10px}#slotPop .box{padding:16px 14px 12px;border-radius:20px}#slotPop img{height:min(36dvh,calc(94dvh - 380px));max-height:min(36dvh,calc(94dvh - 380px))}#slotPop .popnav{gap:8px}#slotPop .popnav button{min-height:44px;padding:7px 10px;font-size:16px}#slotPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
 @media(max-width:640px){#dlgPop{padding:10px}#dlgPop .box{padding:20px 16px 14px;border-radius:20px}#dlgPop .g{font-size:30px}#dlgPop .z{font-size:20px}#dlgPop .popnav{gap:8px}#dlgPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#dlgPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
 /* 2026-12-26 手機排版修正：分頁單列滑動、五站地圖不裁切 */
 nav{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;box-sizing:border-box;max-width:100%}

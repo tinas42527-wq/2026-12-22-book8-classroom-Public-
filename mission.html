@@ -1172,6 +1172,23 @@ body.proj-big #dlgPop .g{font-size:clamp(38px,6vw,56px)}
 body.proj-big #dlgPop .z{font-size:30px}
 body.proj-big #dlgPop .rolepill{font-size:23px}
 .dlgpop-hint{color:#9a7b8a;font-size:14.5px;margin:6px 0 10px}
+/* 綜合活動練習彈窗（2026-12-26）：圖上、題下、答案先隱藏 */
+.qa.slotclick{cursor:pointer}
+#slotPop{position:fixed;inset:0;background:rgba(43,26,40,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;z-index:96;padding:14px;box-sizing:border-box}
+#slotPop.open{display:grid}
+#slotPop .box{background:#fff;border-radius:24px;padding:18px 22px 14px;max-width:760px;width:100%;max-height:94dvh;overflow-y:auto;scrollbar-width:none;box-sizing:border-box;text-align:center;position:relative;box-shadow:0 24px 70px rgba(43,26,40,.45)}
+#slotPop .box::-webkit-scrollbar{display:none;width:0;height:0}
+#slotPop .badge2{display:inline-block;background:var(--c1,#f6ecf7);color:var(--dark,#6f5585);border-radius:999px;padding:5px 16px;font-size:15px;font-weight:800}
+#slotPop img{display:block;margin:12px auto 0;width:100%;height:min(40dvh,calc(94dvh - 360px));max-height:min(40dvh,calc(94dvh - 360px));object-fit:contain;border-radius:16px;background:transparent}
+#slotPop .noimg{margin-top:12px;padding:36px 0;color:var(--muted,#9a7b8a);font-size:19px;background:var(--c1,#f6ecf7);border-radius:16px}
+#slotPop .qa{margin-top:14px;text-align:left}
+#slotPop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 2px 2px;background:#fff}
+#slotPop .popnav button{min-height:46px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:220px;cursor:pointer}
+#slotPop .popnav button:disabled{opacity:.35;cursor:default}
+#slotPop .popcount{color:var(--muted,#9a7b8a);font-size:15px;font-weight:800;white-space:nowrap}
+#slotPop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+body.proj-big #slotPop img{height:min(34dvh,calc(94dvh - 430px));max-height:min(34dvh,calc(94dvh - 430px))}
+@media(max-width:640px){#slotPop{padding:10px}#slotPop .box{padding:16px 14px 12px;border-radius:20px}#slotPop img{height:min(36dvh,calc(94dvh - 380px));max-height:min(36dvh,calc(94dvh - 380px))}#slotPop .popnav{gap:8px}#slotPop .popnav button{min-height:44px;padding:7px 10px;font-size:16px}#slotPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
 @media(max-width:640px){#dlgPop{padding:10px}#dlgPop .box{padding:20px 16px 14px;border-radius:20px}#dlgPop .g{font-size:30px}#dlgPop .z{font-size:20px}#dlgPop .popnav{gap:8px}#dlgPop .popnav button{min-height:46px;padding:7px 10px;font-size:16px}#dlgPop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}}
 /* 2026-12-26 手機排版修正：分頁單列滑動、五站地圖不裁切 */
 nav{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;box-sizing:border-box;max-width:100%}
