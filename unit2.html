@@ -1085,6 +1085,49 @@ html body.proj-big button.tok.dragghost{padding:6px 10px!important}
 /* 單元1說明段刪除後：編輯訊息為空時不佔位，有保存/錯誤訊息時照常顯示 */
 html body #vocabEditMsg:empty,html body #slotEditMsg:empty{display:none!important}
 
+#libPop{position:fixed;inset:0;z-index:130;background:rgba(34,28,41,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;padding:10px;box-sizing:border-box}
+#libPop.open{display:grid}
+#libPop .libbox{position:relative;display:flex;flex-direction:column;width:min(860px,calc(100vw - 20px));height:min(720px,calc(100dvh - 20px));max-height:calc(100dvh - 20px);padding:14px;box-sizing:border-box;border-radius:20px;background:linear-gradient(160deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 9%,#fff));border:1px solid var(--ub,#ddd);box-shadow:0 18px 44px rgba(62,67,119,.28);overflow:hidden}
+#libPop .libhead{display:flex;align-items:center;gap:8px;margin-right:46px;flex-wrap:wrap}
+#libPop .libtitle{font-size:18px;font-weight:900;color:var(--navy,#333876)}
+#libPop .libword{display:inline-flex;align-items:center;min-height:26px;padding:2px 12px;border-radius:999px;background:var(--u2,#eee);border:1px solid var(--ub,#ddd);color:var(--navy,#333876);font-size:13px;font-weight:700}
+#libPop .libx{position:absolute;top:10px;right:10px;z-index:2}
+#libPop .libsearchrow{display:flex;gap:8px;margin-top:10px;align-items:center}
+#libPop .libsearch{flex:1 1 auto;min-width:0;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ub,#ddd);box-sizing:border-box;color:var(--navy,#333876);background:#fff}
+#libPop .libhint{font-size:12.5px;color:var(--slate,#55657c);margin-top:6px;line-height:1.4}
+#libPop .libmain{flex:1 1 auto;min-height:0;display:flex;gap:12px;margin-top:8px}
+#libPop .libgrid{flex:1 1 auto;min-width:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;align-content:start;grid-auto-rows:minmax(152px,auto);padding:2px;box-sizing:border-box}
+html body #libPop .libcard{display:flex;flex-direction:column;align-items:stretch;height:auto!important;min-height:0!important;padding:6px!important;border-radius:14px!important;white-space:normal!important;font-size:13px!important;text-align:center;box-sizing:border-box}
+html body #libPop .libcard.sel{box-shadow:inset 0 0 0 2px var(--accentline,#7c5cbf),0 4px 14px rgba(62,67,119,.16)!important}
+#libPop .libthumb{width:100%;height:96px;flex:0 0 auto;object-fit:contain;background:#fff;border-radius:10px;display:block}
+#libPop .libph{width:100%;height:96px;flex:0 0 auto;display:grid;place-items:center;background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 14%,#fff));border-radius:10px;color:var(--slate,#55657c);font-size:12px;box-sizing:border-box;padding:6px}
+#libPop .libname{display:block;margin-top:5px;font-weight:700;color:var(--navy,#333876);overflow-wrap:anywhere;line-height:1.3}
+#libPop .libmeta{display:block;font-size:11.5px;color:var(--slate,#55657c);line-height:1.35}
+#libPop .libprev{flex:0 0 250px;display:flex;flex-direction:column;min-height:0;min-width:0}
+#libPop .libprevimg{width:100%;flex:1 1 auto;min-height:0;object-fit:contain;background:#fff;border:1px solid var(--line,#e3dee9);border-radius:14px;box-sizing:border-box}
+#libPop .libprevph{flex:1 1 auto;min-height:0;aspect-ratio:auto}
+#libPop .libpname{margin-top:8px;font-size:17px;font-weight:900;color:var(--navy,#333876);overflow-wrap:anywhere;line-height:1.3}
+#libPop .libpmeta{font-size:13px;color:var(--slate,#55657c)}
+#libPop .libbtns{display:flex;gap:8px;margin-top:10px}
+#libPop .libbtns button{flex:1 1 0;min-width:0}
+#libPop .libmsg{margin:6px 0 0;min-height:1.2em}
+@media(max-width:640px){
+#libPop{padding:6px}
+#libPop .libbox{width:calc(100vw - 12px);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);padding:10px}
+#libPop .libmain{flex-direction:column}
+#libPop .libgrid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;grid-auto-rows:minmax(146px,auto)}
+#libPop .libthumb,#libPop .libph{height:76px}
+#libPop .libprev{flex:0 0 auto}
+#libPop .libprevimg{height:24dvh;flex:none}
+#libPop .libprevph{height:24dvh;flex:none}
+html body #pop .box .imgtools,html body.proj-big #pop .box .imgtools{gap:4px!important}
+html body #pop .box .imgtools .imgbtn,html body #pop .box .imgtools button,html body.proj-big #pop .box .imgtools .imgbtn,html body.proj-big #pop .box .imgtools button{padding:0 8px!important}
+}
+@media(max-width:380px){
+html body #pop .box .imgtools,html body.proj-big #pop .box .imgtools{gap:3px!important}
+html body #pop .box .imgtools .imgbtn,html body #pop .box .imgtools button,html body.proj-big #pop .box .imgtools .imgbtn,html body.proj-big #pop .box .imgtools button{padding:0 6px!important}
+}
+
 html body{background:transparent!important}
 html{background:#ffffff}
 html body::before{content:"";position:fixed;inset:-14%;z-index:-1;pointer-events:none;
@@ -1438,6 +1481,146 @@ function lightbox(src,cap){const lb=$("#lb");lb.querySelector("img").src=src;
 document.addEventListener("click",e=>{if(e.target.id==="lb")e.target.style.display="none";});
 /* 對話角色配色：由單元主色衍生五階深淺（底色/徽章/左邊框粗細），整頁同一色系、說話者仍分得清 */
 function roleClass(role,seen){if(!(role in seen)){const pref={"服務生":0,"媽媽":0,"爸爸":0,"客人":1,"家人":1,"妹妹":1,"我":2,"大家":3};const used=Object.values(seen);let i=pref[role];if(i===undefined||used.includes(i)){i=used.length>=5?Object.keys(seen).length%5:0;while(used.length<5&&used.includes(i))i=(i+1)%5;}seen[role]=i;}return "r"+seen[role];}
+
+/* 雲端圖庫選圖（第7-10冊共用）：重用既有 Firebase 鍵 images/{id}={data:dataURL}、
+   imagesIndex/{id}={id,names,src,legacy,book,unit,source,size,hash,updatedAt,library}。
+   詞彙套用＝把目前詞彙加入該圖 names（引用，不複製大檔），並從其他圖 names 移除該詞
+   避免 word->id 歧義；所有教室共用同一圖庫（既有共用邏輯）。
+   練習圖片套用＝把 dataURL 複製一份寫入該教室 bookNunitNImages 分教室 slot 鍵。
+   取消/關閉零寫入。縮圖 lazy：捲到才抓 images/{id}（decoding async、同時最多 4 張）。 */
+const LIB_BOOK=8;
+let libEl=null,libState=null,libIO=null;const libCache={},libPending={};let libQueue=[],libActive=0;
+function libEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+async function libPut(path,val){const r=await fetch(FB+path,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(val)});if(!r.ok)throw new Error("雲端儲存失敗（"+r.status+"）");return r.json();}
+async function libFetchIndex(){const r=await fetch(FB+"/imagesIndex.json");if(!r.ok)throw new Error("讀不到圖庫（"+r.status+"）");const d=(await r.json())||{};_idx={};Object.keys(d).forEach(id=>{const v=d[id]||{};v.id=v.id||id;(v.names||[]).forEach(n=>{_idx[n]=v.id;});});return d;}
+function libMeta(e){const p=[];if(e.book)p.push("第"+e.book+"冊");if(e.unit)p.push("第"+e.unit+"單元");return p.join("・");}
+function libLabel(e){return (e.names&&e.names.length)?e.names.join("、"):(e.src||e.id);}
+function libImgData(id){if(libCache[id])return Promise.resolve(libCache[id]);
+ return new Promise((res,rej)=>{(libPending[id]=libPending[id]||[]).push({res:res,rej:rej});
+  if(!libQueue.includes(id))libQueue.push(id);libPump();});}
+function libPump(){while(libActive<4&&libQueue.length){const id=libQueue.shift();
+ if(libCache[id]){(libPending[id]||[]).forEach(j=>j.res(libCache[id]));delete libPending[id];continue;}
+ libActive++;fetch(FB+"/images/"+id+".json").then(r=>r.json()).then(d=>{const src=d&&(d.data||d.url||null);
+  if(src)libCache[id]=src;(libPending[id]||[]).forEach(j=>j.res(src));delete libPending[id];})
+ .catch(e=>{(libPending[id]||[]).forEach(j=>j.rej(e));delete libPending[id];})
+ .finally(()=>{libActive--;libPump();});}}
+function ensureLibPop(){if(libEl)return libEl;
+ libEl=document.createElement("div");libEl.id="libPop";libEl.setAttribute("role","dialog");libEl.setAttribute("aria-label","從雲端圖庫選圖");
+ libEl.innerHTML='<div class="libbox"><button type="button" class="x libx" aria-label="關閉">✕</button>'
+ +'<div class="libhead"><span class="libtitle">從雲端圖庫選</span><span class="libword"></span></div>'
+ +'<div class="libsearchrow"><input type="text" class="libsearch" placeholder="搜尋詞彙名稱" aria-label="搜尋圖庫">'
+ +'<button type="button" class="libclear">看全部</button></div>'
+ +'<div class="libhint"></div><div class="libmain"><div class="libgrid"></div>'
+ +'<div class="libprev"><div class="libph libprevph">點一張圖預覽</div><img class="libprevimg" alt="" decoding="async" style="display:none">'
+ +'<div class="libpname"></div><div class="libpmeta"></div>'
+ +'<div class="libbtns"><button type="button" class="libcancel">取消</button>'
+ +'<button type="button" class="primary libapply" disabled>確認套用</button></div>'
+ +'<p class="small libmsg" role="status"></p></div></div></div>';
+ document.body.appendChild(libEl);
+ libEl.querySelector(".libx").onclick=closeLibPicker;
+ libEl.querySelector(".libcancel").onclick=closeLibPicker;
+ libEl.addEventListener("click",e=>{if(e.target===libEl)closeLibPicker();});
+ libEl.querySelector(".libsearch").addEventListener("input",e=>renderLibGrid(e.target.value));
+ libEl.querySelector(".libclear").onclick=()=>{const s=libEl.querySelector(".libsearch");s.value="";renderLibGrid("");s.focus();};
+ libEl.querySelector(".libapply").onclick=applyLibPick;
+ document.addEventListener("keydown",e=>{if(!libEl.classList.contains("open"))return;
+  if(e.key==="Escape"){e.stopImmediatePropagation();closeLibPicker();}
+  else if(e.key==="ArrowLeft"||e.key==="ArrowRight")e.stopImmediatePropagation();});
+ return libEl;}
+async function openLibPicker(word,mode){ensureLibPop();
+ libState={word:word,mode:mode,entries:[],sel:null,busy:false};
+ libEl.querySelector(".libword").textContent=mode==="slot"?("練習圖片："+word):("詞彙："+word);
+ const s=libEl.querySelector(".libsearch");s.value=word||"";
+ libEl.querySelector(".libmsg").textContent="讀取圖庫中…";
+ libEl.querySelector(".libhint").textContent="";
+ libEl.querySelector(".libgrid").innerHTML="";
+ libEl.querySelector(".libcancel").disabled=false;
+ paintLibPrev(null);
+ libEl.classList.add("open");
+ try{const raw=await libFetchIndex();
+  if(!libState||libState.word!==word||libState.mode!==mode)return;
+  libState.entries=Object.keys(raw).map(id=>{const e=Object.assign({},raw[id]);e.id=e.id||id;e.names=Array.isArray(e.names)?e.names:[];return e;});
+  libEl.querySelector(".libmsg").textContent="";
+  renderLibGrid(s.value);
+ }catch(e){libEl.querySelector(".libmsg").textContent="失敗："+e.message+"，請檢查網路後再試一次";}}
+function openLibPickerVocab(){if(popWord)openLibPicker(popWord,"vocab");}
+function openLibPickerSlot(){openLibPicker(U.slots[curSlot][0],"slot");}
+function libScore(e,q,word){const names=e.names||[];
+ if(word&&names.includes(word))return 0;
+ if(q&&names.includes(q))return 1;
+ if(q&&names.some(n=>n.includes(q)))return 2;
+ if(q&&(e.src||"").includes(q))return 3;
+ return 4;}
+function renderLibGrid(q){if(!libState)return;q=(q||"").trim();
+ let list=libState.entries.filter(e=>!q||(e.names||[]).some(n=>n.includes(q))||(e.src||"").includes(q));
+ list.sort((a,b)=>libScore(a,q,libState.word)-libScore(b,q,libState.word)||libLabel(a).localeCompare(libLabel(b),"zh-Hant"));
+ const total=list.length;list=list.slice(0,150);
+ libEl.querySelector(".libhint").textContent=total?("共 "+total+" 張"+(total>150?"，只顯示前 150 張，請縮小搜尋":"")+"・同名圖片排最前面，清除搜尋可看全部"):"找不到符合的圖片，清除搜尋可看全部圖庫";
+ const grid=libEl.querySelector(".libgrid");
+ if(libIO)libIO.disconnect();
+ grid.innerHTML=list.map(e=>'<button type="button" class="libcard'+(libState.sel&&libState.sel.id===e.id?" sel":"")+'" data-id="'+libEsc(e.id)+'">'
+  +'<span class="libph" data-ph="'+libEsc(e.id)+'">載入中…</span>'
+  +'<span class="libname">'+libEsc(libLabel(e))+'</span>'
+  +(libMeta(e)?'<span class="libmeta">'+libEsc(libMeta(e))+'</span>':"")+'</button>').join("");
+ grid.querySelectorAll(".libcard").forEach(c=>{c.onclick=()=>selectLibPick(c.dataset.id);});
+ libIO=new IntersectionObserver(es=>{es.forEach(en=>{if(!en.isIntersecting)return;libIO.unobserve(en.target);loadLibThumb(en.target);});},{root:grid,rootMargin:"160px"});
+ grid.querySelectorAll(".libph").forEach(ph=>libIO.observe(ph));
+ grid.scrollTop=0;}
+async function loadLibThumb(ph){const id=ph.dataset.ph;
+ try{const src=await libImgData(id);if(!ph.isConnected)return;
+  if(src){const img=document.createElement("img");img.className="libthumb";img.alt="";img.decoding="async";img.loading="lazy";img.src=src;ph.replaceWith(img);}
+  else ph.textContent="尚無圖片";
+ }catch(_){if(ph.isConnected)ph.textContent="載入失敗";}}
+function paintLibPrev(e){const img=libEl.querySelector(".libprevimg"),ph=libEl.querySelector(".libprevph");
+ img.removeAttribute("src");img.style.display="none";ph.style.display="";ph.textContent=e?"載入預覽中…":"點一張圖預覽";
+ libEl.querySelector(".libpname").textContent=e?libLabel(e):"";
+ libEl.querySelector(".libpmeta").textContent=e?libMeta(e):"";
+ libEl.querySelector(".libapply").disabled=true;}
+async function selectLibPick(id){if(!libState||libState.busy)return;
+ const e=libState.entries.find(x=>x.id===id);if(!e)return;libState.sel=e;
+ libEl.querySelectorAll(".libcard").forEach(c=>c.classList.toggle("sel",c.dataset.id===id));
+ paintLibPrev(e);
+ const img=libEl.querySelector(".libprevimg"),ph=libEl.querySelector(".libprevph");
+ try{const src=await libImgData(id);if(!libState||!libState.sel||libState.sel.id!==id)return;
+  if(src){img.src=src;img.style.display="";ph.style.display="none";libEl.querySelector(".libapply").disabled=false;}
+  else{ph.textContent="這張圖讀不到圖片資料";ph.style.display="";img.style.display="none";}
+ }catch(_){if(libState&&libState.sel&&libState.sel.id===id){ph.textContent="圖片載入失敗，請再點一次";ph.style.display="";img.style.display="none";}}}
+async function applyLibPick(){if(!libState||!libState.sel||libState.busy)return;
+ const st=libState,e=st.sel;st.busy=true;
+ const btn=libEl.querySelector(".libapply"),msg=libEl.querySelector(".libmsg");
+ btn.disabled=true;libEl.querySelector(".libcancel").disabled=true;msg.textContent="套用中…";
+ try{
+  if(st.mode==="slot"){
+   const data=await libImgData(e.id);if(!data)throw new Error("讀不到這張圖片");
+   const key=slotKeys[curSlot];
+   await libPut("/book"+LIB_BOOK+"unit"+U.n+"Images"+ROOM_SUFFIX+"/"+key+".json",data);
+   slotImgs[key]=data;renderSlot(curSlot,true);
+   const m=$("#slotImgMsg");if(m)m.textContent="已從圖庫套用 ✓（已複製到本教室練習圖片）";
+  }else{
+   const w=st.word,raw=await libFetchIndex();
+   const target=Object.assign({},raw[e.id]||e);target.id=e.id;
+   target.names=Array.isArray(target.names)?[...target.names]:[];
+   if(!target.names.includes(w))target.names.push(w);
+   target.updatedAt=Date.now();
+   await libPut("/imagesIndex/"+e.id+".json",target);
+   for(const oid of Object.keys(raw)){if(oid===e.id)continue;const oe=raw[oid]||{};
+    if(Array.isArray(oe.names)&&oe.names.includes(w)){
+     const ne=Object.assign({},oe);ne.id=oe.id||oid;ne.names=oe.names.filter(n=>n!==w);ne.updatedAt=Date.now();
+     await libPut("/imagesIndex/"+oid+".json",ne);}}
+   if(_idx)_idx[w]=e.id;
+   const data=await libImgData(e.id);
+   if(popWord===w){$("#popbody").innerHTML=(data?'<img src="'+data+'" alt="'+libEsc(w)+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);
+    const m=$("#popImgMsg");if(m)m.textContent="已從圖庫套用 ✓";}
+   renderVocab();
+  }
+  st.busy=false;closeLibPicker();
+ }catch(err){st.busy=false;btn.disabled=false;libEl.querySelector(".libcancel").disabled=false;
+  msg.textContent="失敗："+err.message+"，請再試一次";}}
+function closeLibPicker(){if(libState&&libState.busy)return;
+ if(libIO)libIO.disconnect();
+ libQueue.forEach(id=>{(libPending[id]||[]).forEach(j=>j.res(null));delete libPending[id];});
+ libQueue=[];
+ if(libEl)libEl.classList.remove("open");libState=null;}
 
 /* 編輯開關式：開=編輯中、關=未編輯（setEditSwitch 同步滑鈕/文字/aria-checked） */
 function editSwitchHtml(label,on){
@@ -1878,15 +2061,26 @@ async function resetExample(){if(!popWord)return false;if(!confirmRestore("例�
  await syncExamples("已還原預設例句（雲端）✓");}
 loadExamplesCloud();
 let popWord="",popIdx=-1,popSeq=0;
-function popTools(w){popWord=w;return '<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadVocabImg(this)"></label>'+'<button id="popExEditBtn" class="edit-switch" role="switch" aria-checked="'+(exEditing?"true":"false")+'" aria-label="編輯例句開關，目前'+(exEditing?"編輯中":"未編輯")+'" onclick="toggleExampleEdit()"><span class="es-lab">編輯</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">'+(exEditing?"開":"關")+'</span></button><button onclick="resetExample()">還原預設</button>'+'<span class="small" id="popImgMsg"></span></div>';}
+function popTools(w){popWord=w;return '<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadVocabImg(this)"></label><button type="button" onclick="openLibPickerVocab()">從雲端圖庫選</button>'+'<button id="popExEditBtn" class="edit-switch" role="switch" aria-checked="'+(exEditing?"true":"false")+'" aria-label="編輯例句開關，目前'+(exEditing?"編輯中":"未編輯")+'" onclick="toggleExampleEdit()"><span class="es-lab">編輯</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">'+(exEditing?"開":"關")+'</span></button><button onclick="resetExample()">還原預設</button>'+'<span class="small" id="popImgMsg"></span></div>';}
 async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!popWord)return;
  const w=popWord,msg=$("#popImgMsg");if(msg)msg.textContent="上傳中…";
- try{const data=await compressImg(f,1000);const idx=await imgIndex();
-  let id=idx[w]||idx[ALIAS[w]||""];
-  if(!id){id="im"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-   await fbPut("/imagesIndex/"+id+".json",{id:id,names:[w],src:w+".jpg",legacy:false});
-   if(_idx)_idx[w]=id;}
-  await fbPut("/images/"+id+".json",{data:data});
+ try{const data=await compressImg(f,1000);const raw=await libFetchIndex();
+  const curId=_idx[w]||_idx[ALIAS[w]||""];
+  const cur=curId?raw[curId]:null;
+  const others=cur?(cur.names||[]).filter(n=>n!==w):[];
+  if(!curId){const id="im"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+   await libPut("/images/"+id+".json",{data:data});
+   await libPut("/imagesIndex/"+id+".json",{id:id,names:[w],src:w+".jpg",legacy:false,book:LIB_BOOK,unit:U.n,source:"vocab-upload",size:data.length,updatedAt:Date.now(),library:true});
+   if(_idx)_idx[w]=id;libCache[id]=data;}
+  else if(others.length){/* copy-on-write：目前圖被其他詞彙共用，不可覆寫大檔影響其他詞；
+   另建新 id 存新圖（names 只含本詞），舊圖 names 移除本詞，其他詞維持原圖 */
+   const id="im"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+   await libPut("/images/"+id+".json",{data:data});
+   await libPut("/imagesIndex/"+id+".json",{id:id,names:[w],src:w+".jpg",legacy:false,book:LIB_BOOK,unit:U.n,source:"vocab-upload",size:data.length,updatedAt:Date.now(),library:true});
+   if((cur.names||[]).includes(w)){const ne=Object.assign({},cur);ne.id=curId;ne.names=cur.names.filter(n=>n!==w);ne.updatedAt=Date.now();
+    await libPut("/imagesIndex/"+curId+".json",ne);}
+   if(_idx)_idx[w]=id;libCache[id]=data;}
+  else{await libPut("/images/"+curId+".json",{data:data});libCache[curId]=data;}
   $("#popbody").innerHTML='<img src="'+data+'" alt="'+w+'">'+popTools(w);
   const m2=$("#popImgMsg");if(m2)m2.textContent="已存到雲端 ✓";
   renderVocab();
@@ -2130,7 +2324,7 @@ function renderSlot(i,keepQ){curSlot=i;if(!keepQ){curQ=0;slotEditing=false;slotE
   +'<div class="slotwrap"><div class="slotimgcol">'
   +(img?'<img class="slotimg" src="'+img+'" alt="'+s[0]+'" title="點一下放大練習" onclick="openSlotPop(event)">'
       :'<div class="empty" onclick="openSlotPop(event)" style="cursor:pointer">尚未上傳'+s[0]+'圖片</div>')
-  +'<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadSlotImg(this)"></label><span class="small" id="slotImgMsg"></span>'
+  +'<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadSlotImg(this)"></label><button type="button" onclick="openLibPickerSlot()">從雲端圖庫選</button><span class="small" id="slotImgMsg"></span>'
   +'<div class="qnav"><button onclick="slotQ(-1)"'+(curQ===0?' disabled':'')+'>← 上一題</button>'
   +s[2].map((_,j)=>'<button class="qnum'+(j===curQ?' sel':'')+'" onclick="slotQTo('+j+')">'+(j+1)+'</button>').join("")
   +'<button onclick="slotQ(1)"'+(curQ===s[2].length-1?' disabled':'')+'>下一題 →</button></div></div>'
