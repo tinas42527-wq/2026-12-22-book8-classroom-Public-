@@ -908,6 +908,23 @@ html body #pop .box .imgtools,html body.proj-big #pop .box .imgtools{gap:3px!imp
 html body #pop .box .imgtools .imgbtn,html body #pop .box .imgtools button,html body.proj-big #pop .box .imgtools .imgbtn,html body.proj-big #pop .box .imgtools button{padding:0 6px!important}
 }
 
+html body .slotimg{aspect-ratio:auto!important;height:auto!important;max-height:52dvh!important;width:auto!important;max-width:100%!important;margin:0 auto!important;background:transparent!important;border:0!important}
+html body .slotimgcol .empty{aspect-ratio:4/3!important}
+#slotPop{padding:10px!important}
+html body #slotPop .box{width:fit-content!important;max-width:min(880px,96vw)!important;padding:14px 16px 12px!important}
+html body #slotPop img{display:block!important;width:auto!important;max-width:100%!important;height:auto!important;max-height:min(54dvh,calc(94dvh - 315px))!important;margin:10px auto 0!important;background:transparent!important;border:0!important;object-fit:contain!important}
+#slotPop .qa{margin-top:10px!important}
+#slotPop .popnav{margin-top:10px!important}
+#slotPop .actpop-card img.patex-img{max-height:min(40dvh,calc(94dvh - 545px))!important}
+.patex-img{width:auto!important;max-width:100%!important;height:auto!important}
+@media(max-width:640px){
+#slotPop{padding:8px!important}
+html body #slotPop .box{padding:12px 10px 10px!important}
+html body #slotPop img{max-height:min(48dvh,calc(94dvh - 345px))!important;margin-top:8px!important}
+#slotPop .actpop-card img.patex-img{max-height:min(32dvh,calc(94dvh - 500px))!important}
+html body .slotimg{max-height:44dvh!important}
+}
+
 html body{background:transparent!important}
 html{background:#ffffff}
 html body::before{content:"";position:fixed;inset:-14%;z-index:-1;pointer-events:none;
