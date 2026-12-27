@@ -1437,6 +1437,8 @@ function setEditSwitch(btn,label,on,aria){if(!btn)return;
  btn.setAttribute("aria-checked",on?"true":"false");
  btn.setAttribute("aria-label",(aria||label)+"開關，目前"+(on?"編輯中":"未編輯"));
  btn.innerHTML=editSwitchHtml(label,on);}
+/* 還原預設確認保護：按下先確認，取消＝完全不動（不改畫面、不存雲端、編輯開關不跳）；確定才執行原還原邏輯 */
+function confirmRestore(label){return confirm("確定要還原預設"+(label||"")+"嗎？\n\n這會清除老師自己改的內容，回到預設，無法復原。\n按「取消」不會有任何改變。");}
 
 /* 單元1：無 hero-tag，教室徽章放進標題卡最上方 */
 showRoomBadge=function(){if(!ROOM||document.querySelector("[data-room-pick]"))return;
@@ -1469,7 +1471,7 @@ const _u1ToggleZh=toggleZh;
 toggleZh=function(){_u1ToggleZh();unit1LessonState();};
 let _u1ResetTimer=null;
 const _u1ResetLesson=resetLesson;
-resetLesson=function(){_u1ResetLesson();
+resetLesson=function(){if(_u1ResetLesson()===false)return;/* 取消還原：不顯示✓已還原 */
  const rb=document.querySelector("#lessonResetBtn");if(!rb)return;
  rb.classList.add("is-done");rb.textContent="✓ 已還原";
  clearTimeout(_u1ResetTimer);
@@ -1660,7 +1662,7 @@ function delLesson(i){if(lessonList.length<=1){const msg=$("#lessonMsg");if(msg)
 function addLesson(){const g=$("#newLessonG").value.trim(),z=$("#newLessonZ").value.trim();
  if(!g){const msg=$("#lessonMsg");if(msg)msg.textContent="請先輸入新增句子的手語語序";return;}
  lessonList.push({g:g,z:z});renderLesson();saveLesson("已新增一句");}
-function resetLesson(){lessonList=DEFAULT_LESSON.map(s=>({...s}));renderLesson();saveLesson("已還原預設課文");}
+function resetLesson(){if(!confirmRestore("課文"))return false;lessonList=DEFAULT_LESSON.map(s=>({...s}));renderLesson();saveLesson("已還原預設課文");return true;}
 
 /* 課文句子彈窗：點句子卡放大（點詞彙/影片鈕不觸發），上一句/下一句/滑動/方向鍵切換；
    詞彙彈窗 z-index 較高疊在上面，關閉後回到句子彈窗；編輯模式不開彈窗 */
@@ -1796,7 +1798,7 @@ function saveVocab(fromFinish){syncEditVocab();
  vocabList=cl;editVocab=[...cl];vocabDeleted=!vocabIsEdited();
  renderVocab();if(!fromFinish)renderVocabEdit("已儲存詞彙・保存到雲端中…");
  saveVocabCloud("已儲存詞彙");return true;}
-function resetVocab(){vocabList=[...U.vocab];editVocab=[...U.vocab];vocabDeleted=true;
+function resetVocab(){if(!confirmRestore("詞彙"))return false;vocabList=[...U.vocab];editVocab=[...U.vocab];vocabDeleted=true;
  renderVocab();if(vocabEditing)renderVocabEdit("已還原預設詞彙・保存到雲端中…");
  saveVocabCloud("已還原預設詞彙");}
 renderVocab();loadVocabCloud();
@@ -1860,7 +1862,7 @@ async function saveExample(closeAfter){if(!popWord)return;const w=popWord;
  exEdited[w]=(g===d[0]&&z===d[1])?{deleted:true,ts:ts}:{g:g,z:z,ts:ts};
  persistExamples();exMsg="保存到雲端中…";renderExample(w);
  await syncExamples("已保存（雲端）✓ 其他裝置重新整理就會看到");}
-async function resetExample(){if(!popWord)return;const w=popWord;
+async function resetExample(){if(!popWord)return false;if(!confirmRestore("例句（「"+popWord+"」）"))return false;const w=popWord;
  exEditing=false;exEdited[w]={deleted:true,ts:Math.max(Date.now(),((exEdited[w]||{}).ts||0)+1)};persistExamples();
  exMsg="保存到雲端中…";renderExample(w);
  await syncExamples("已還原預設例句（雲端）✓");}
@@ -2020,7 +2022,7 @@ function delPatExample(j){if(patList[curPat].examples.length<=1){
 function addPatExample(){const g=$("#newPatG").value.trim(),z=$("#newPatZ").value.trim();
  if(!g){patMsg="請先輸入新增範例的手語語序";renderPattern(curPat);return;}
  patList[curPat].examples.push([g,z]);patDraftG="";patDraftZ="";savePattern("已新增範例");renderPattern(curPat);}
-function resetPattern(){const d=DEFAULT_PATTERNS[curPat];
+function resetPattern(){if(!confirmRestore("句型"))return false;const d=DEFAULT_PATTERNS[curPat];
  patList[curPat]={title:d.title,formula:d.formula,examples:d.examples.map(e=>[...e])};
  savePattern("已還原預設句型");renderPattern(curPat);}
 renderPattern(0);loadPatternsCloud();
@@ -2106,7 +2108,7 @@ function saveSlotQ(closeAfter){const v={qg:$("#sqg").value.trim(),qz:$("#sqz").v
   ?{deleted:true,ts:ts}:{qg:v.qg,qz:v.qz,ag:v.ag,az:v.az,ts:ts};
  slotDirty[k]=true;saveSlotEdited();
  slotEditMsg="已儲存本題・保存到雲端中…";renderSlot(curSlot,true);saveSlotsCloud("已儲存本題");return true;}
-function resetSlotQ(){const k=curSlot+"-"+curQ;
+function resetSlotQ(){if(!confirmRestore("本題（第 "+(curQ+1)+" 題）"))return false;const k=curSlot+"-"+curQ;
  slotEdited[k]={deleted:true,ts:Math.max(Date.now(),((slotEdited[k]||{}).ts||0)+1,slotCloudTs+1)};
  slotDirty[k]=true;saveSlotEdited();
  slotEditMsg="已還原預設題目・保存到雲端中…";renderSlot(curSlot,true);saveSlotsCloud("已還原預設題目");}
@@ -2383,7 +2385,7 @@ function saveOrderQ(fromFinish){syncEditToks();
  saveOrderCloud("已儲存本題答案");
  const om=$("#orderMsg");if(om&&om.scrollIntoView)om.scrollIntoView({block:"nearest"});
  return true;}
-function resetOrderQ(){orderEdited[qi]={deleted:true,ts:Math.max(Date.now(),((orderEdited[qi]||{}).ts||0)+1,orderCloudTs+1)};
+function resetOrderQ(){if(!confirmRestore("答案（語序練習第 "+(qi+1)+" 題）"))return false;orderEdited[qi]={deleted:true,ts:Math.max(Date.now(),((orderEdited[qi]||{}).ts||0)+1,orderCloudTs+1)};
  orderDirty[qi]=true;
  QUESTIONS[qi]={zh:DEFAULT_QUESTIONS[qi].zh,toks:[...DEFAULT_QUESTIONS[qi].toks]};
  saveOrderEdited();delete done[qi];editToks=[...QUESTIONS[qi].toks];
@@ -2510,7 +2512,7 @@ function renderScript(){const lines=scriptLines(),seen={};$("#lineCount").textCo
  $("#roleLegend").innerHTML=Object.keys(seen).map(r=>'<span class="line r'+seen[r]+'"><span class="role">'+r+'</span></span>').join("");}
 function pick(i,j){cleanEdited();sel[i]=j;const adj=fixSel(i,false);renderCats();renderScript();save(adj?"已自動調整成合邏輯的組合":"");}
 function randomCats(){cleanEdited();sel=U.cats.map(c=>Math.floor(Math.random()*c[1].length));fixSel(-1,true);renderCats();renderScript();save();}
-function resetScript(){edited={};renderScript();save();}
+function resetScript(){if(!confirmRestore("劇本"))return false;edited={};renderScript();save();}
 function toggleEdit(){
  if(editing){document.querySelectorAll("[data-line]").forEach(inp=>{const[i,k]=inp.dataset.line.split(":");editLine(+i,k,inp.value);});
   editing=false;setEditSwitch($("#editBtn"),"編輯劇本",false);renderScript();save();return;}
@@ -2541,7 +2543,7 @@ function delOpt(i,j){if(U.cats[i][1].length<=1)return catFail("每個類別至�
  U.rules=(U.rules||[]).filter(r=>{["iv","jv"].forEach(k=>{if(Array.isArray(r[k])&&((k==="iv"&&r.i===i)||(k==="jv"&&r.j===i)))r[k]=r[k].filter(x=>x!==old);});
   return !(r.t==="allow"&&((r.i===i&&!r.iv.length)||(r.j===i&&!r.jv.length)));});
  sel[i]=Math.max(0,U.cats[i][1].indexOf(cur));afterCatChange("已刪除選項");}
-function resetCats(){const cur=U.cats.map((c,i)=>c[1][sel[i]]);
+function resetCats(){if(!confirmRestore("任務卡詞彙"))return false;const cur=U.cats.map((c,i)=>c[1][sel[i]]);
  U.cats=JSON.parse(JSON.stringify(DEFAULT_CATS));U.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));
  sel=U.cats.map((c,i)=>Math.max(0,c[1].indexOf(cur[i])));afterCatChange("已還原預設詞彙");}
 function unfill(t,i){const refs=[...new Set([...(U.script[i][1]+U.script[i][2]).matchAll(/\{(\d+)\}/g)].map(m=>+m[1]))];
