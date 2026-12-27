@@ -1128,6 +1128,27 @@ html body #pop .box .imgtools,html body.proj-big #pop .box .imgtools{gap:3px!imp
 html body #pop .box .imgtools .imgbtn,html body #pop .box .imgtools button,html body.proj-big #pop .box .imgtools .imgbtn,html body.proj-big #pop .box .imgtools button{padding:0 6px!important}
 }
 
+.patex-img{display:block;width:auto;max-width:100%;max-height:36dvh;object-fit:contain;object-position:center;margin:0 auto 10px;border-radius:14px;background:#fff;box-sizing:border-box}
+.patex-img[hidden]{display:none!important}
+.patimg-edit{max-height:20dvh;margin:8px auto 6px}
+.patimgtools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px}
+.patimgtools .imgbtn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.patimgtools button:disabled{opacity:.45;cursor:default}
+#libPop .libbadge{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:999px;background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--accent,#7c5cbf) 34%,#fff));border:1px solid var(--ub,#ddd);color:var(--navy,#333876);font-size:11.5px;font-weight:800;line-height:1.5}
+#slotPop .actpop-card.has-patimg{padding:16px 18px 14px}
+#slotPop .actpop-card.has-patimg .actpop-formula{margin-top:10px;padding-bottom:10px;font-size:clamp(21px,3.4vw,28px)}
+#slotPop .actpop-card.has-patimg .actpop-ex{margin-top:10px}
+#slotPop .actpop-card.has-patimg .actpop-ex .g{font-size:clamp(25px,4.2vw,34px)}
+#slotPop .actpop-card.has-patimg .actpop-ex .z{font-size:clamp(17px,2.4vw,20px);margin-top:6px}
+#slotPop .actpop-card img.patex-img{width:auto;max-width:100%;height:auto;max-height:min(36dvh,calc(94dvh - 575px));margin:10px auto 0}
+body.proj-big #slotPop .actpop-card img.patex-img{max-height:min(32dvh,calc(94dvh - 590px))}
+@media(max-width:640px){
+.patex-img{max-height:28dvh}
+.patimg-edit{max-height:18dvh}
+#slotPop .actpop-card.has-patimg{padding:16px 12px 14px}
+#slotPop .actpop-card img.patex-img{max-height:min(28dvh,calc(94dvh - 515px))}
+}
+
 html body{background:transparent!important}
 html{background:#ffffff}
 html body::before{content:"";position:fixed;inset:-14%;z-index:-1;pointer-events:none;
@@ -1529,10 +1550,13 @@ function ensureLibPop(){if(libEl)return libEl;
   if(e.key==="Escape"){e.stopImmediatePropagation();closeLibPicker();}
   else if(e.key==="ArrowLeft"||e.key==="ArrowRight")e.stopImmediatePropagation();});
  return libEl;}
-async function openLibPicker(word,mode){ensureLibPop();
- libState={word:word,mode:mode,entries:[],sel:null,busy:false};
- libEl.querySelector(".libword").textContent=mode==="slot"?("練習圖片："+word):("詞彙："+word);
- const s=libEl.querySelector(".libsearch");s.value=word||"";
+async function openLibPicker(word,mode,opts){ensureLibPop();
+ libState={word:word,mode:mode,entries:[],sel:null,busy:false,
+  practice:(opts&&opts.practice)||null,applyCb:(opts&&opts.apply)||null};
+ libEl.querySelector(".libword").textContent=mode==="slot"?("練習圖片："+word)
+  :mode==="pattern"?("句型例句圖片："+word):("詞彙："+word);
+ const s=libEl.querySelector(".libsearch");
+ s.value=(libState.practice&&libState.practice.search)||word||"";
  libEl.querySelector(".libmsg").textContent="讀取圖庫中…";
  libEl.querySelector(".libhint").textContent="";
  libEl.querySelector(".libgrid").innerHTML="";
@@ -1546,23 +1570,38 @@ async function openLibPicker(word,mode){ensureLibPop();
   renderLibGrid(s.value);
  }catch(e){libEl.querySelector(".libmsg").textContent="失敗："+e.message+"，請檢查網路後再試一次";}}
 function openLibPickerVocab(){if(popWord)openLibPicker(popWord,"vocab");}
-function openLibPickerSlot(){openLibPicker(U.slots[curSlot][0],"slot");}
+/* 練習選圖本題優先：metadata category=practice 且 book/unit/section/index
+   完全對應目前段落第 K 題者排最前並標「本題圖片」；index 為人讀序號（第1題=1）。
+   section：dialogue1/dialogue2/story/pattern1/pattern2。 */
+function libPracticeMeta(section,index,label){return {book:LIB_BOOK,unit:U.n,
+ section:section,index:index,search:"第"+LIB_BOOK+"冊單元"+U.n+label}; }
+function libIsPracticeExact(e){const p=libState&&libState.practice;return !!(p&&e
+ &&e.category==="practice"&&Number(e.book)===p.book&&Number(e.unit)===p.unit
+ &&e.section===p.section&&Number(e.index)===p.index);}
+function openLibPickerSlot(){const sec=["dialogue1","dialogue2","story"][curSlot]||"story";
+ const meta=libPracticeMeta(sec,curQ+1,U.slots[curSlot][0]+"第"+(curQ+1)+"題");
+ meta.slot=curSlot;openLibPicker(meta.search,"slot",{practice:meta});}
 function libScore(e,q,word){const names=e.names||[];
- if(word&&names.includes(word))return 0;
- if(q&&names.includes(q))return 1;
- if(q&&names.some(n=>n.includes(q)))return 2;
- if(q&&(e.src||"").includes(q))return 3;
- return 4;}
+ if(libIsPracticeExact(e))return 0;
+ if(word&&names.includes(word))return 1;
+ if(q&&names.includes(q))return 2;
+ if(q&&names.some(n=>n.includes(q)))return 3;
+ if(q&&(e.src||"").includes(q))return 4;
+ return 5;}
 function renderLibGrid(q){if(!libState)return;q=(q||"").trim();
- let list=libState.entries.filter(e=>!q||(e.names||[]).some(n=>n.includes(q))||(e.src||"").includes(q));
+ let list=libState.entries.filter(e=>!q||libIsPracticeExact(e)
+  ||(e.names||[]).some(n=>n.includes(q))||(e.src||"").includes(q));
  list.sort((a,b)=>libScore(a,q,libState.word)-libScore(b,q,libState.word)||libLabel(a).localeCompare(libLabel(b),"zh-Hant"));
  const total=list.length;list=list.slice(0,150);
- libEl.querySelector(".libhint").textContent=total?("共 "+total+" 張"+(total>150?"，只顯示前 150 張，請縮小搜尋":"")+"・同名圖片排最前面，清除搜尋可看全部"):"找不到符合的圖片，清除搜尋可看全部圖庫";
+ libEl.querySelector(".libhint").textContent=total?("共 "+total+" 張"+(total>150?"，只顯示前 150 張，請縮小搜尋":"")
+  +(libState.practice?"・「本題圖片」排最前面，清除搜尋可看全部":"・同名圖片排最前面，清除搜尋可看全部"))
+  :"找不到符合的圖片，清除搜尋可看全部圖庫";
  const grid=libEl.querySelector(".libgrid");
  if(libIO)libIO.disconnect();
  grid.innerHTML=list.map(e=>'<button type="button" class="libcard'+(libState.sel&&libState.sel.id===e.id?" sel":"")+'" data-id="'+libEsc(e.id)+'">'
   +'<span class="libph" data-ph="'+libEsc(e.id)+'">載入中…</span>'
   +'<span class="libname">'+libEsc(libLabel(e))+'</span>'
+  +(libIsPracticeExact(e)?'<span class="libbadge">本題圖片</span>':"")
   +(libMeta(e)?'<span class="libmeta">'+libEsc(libMeta(e))+'</span>':"")+'</button>').join("");
  grid.querySelectorAll(".libcard").forEach(c=>{c.onclick=()=>selectLibPick(c.dataset.id);});
  libIO=new IntersectionObserver(es=>{es.forEach(en=>{if(!en.isIntersecting)return;libIO.unobserve(en.target);loadLibThumb(en.target);});},{root:grid,rootMargin:"160px"});
@@ -1576,7 +1615,8 @@ async function loadLibThumb(ph){const id=ph.dataset.ph;
 function paintLibPrev(e){const img=libEl.querySelector(".libprevimg"),ph=libEl.querySelector(".libprevph");
  img.removeAttribute("src");img.style.display="none";ph.style.display="";ph.textContent=e?"載入預覽中…":"點一張圖預覽";
  libEl.querySelector(".libpname").textContent=e?libLabel(e):"";
- libEl.querySelector(".libpmeta").textContent=e?libMeta(e):"";
+ libEl.querySelector(".libpmeta").textContent=e?(libMeta(e)
+  +(libIsPracticeExact(e)?(libMeta(e)?"・":"")+"本題圖片":"")):"";
  libEl.querySelector(".libapply").disabled=true;}
 async function selectLibPick(id){if(!libState||libState.busy)return;
  const e=libState.entries.find(x=>x.id===id);if(!e)return;libState.sel=e;
@@ -1592,11 +1632,18 @@ async function applyLibPick(){if(!libState||!libState.sel||libState.busy)return;
  const btn=libEl.querySelector(".libapply"),msg=libEl.querySelector(".libmsg");
  btn.disabled=true;libEl.querySelector(".libcancel").disabled=true;msg.textContent="套用中…";
  try{
-  if(st.mode==="slot"){
+  if(st.mode==="pattern"){
    const data=await libImgData(e.id);if(!data)throw new Error("讀不到這張圖片");
-   const key=slotKeys[curSlot];
+   if(!st.applyCb)throw new Error("例句圖片套用方式遺失");
+   await st.applyCb(e.id,data);
+  }else if(st.mode==="slot"){
+   const data=await libImgData(e.id);if(!data)throw new Error("讀不到這張圖片");
+   const slotIdx=(st.practice&&typeof st.practice.slot==="number")?st.practice.slot:curSlot;
+   const key=slotKeys[slotIdx];
    await libPut("/book"+LIB_BOOK+"unit"+U.n+"Images"+ROOM_SUFFIX+"/"+key+".json",data);
    slotImgs[key]=data;renderSlot(curSlot,true);
+   if(typeof paintSlotPop==="function"&&typeof slotPopEl!=="undefined"&&slotPopEl
+     &&slotPopEl.classList.contains("open"))paintSlotPop();
    const m=$("#slotImgMsg");if(m)m.textContent="已從圖庫套用 ✓（已複製到本教室練習圖片）";
   }else{
    const w=st.word,raw=await libFetchIndex();
@@ -2117,9 +2164,16 @@ const PAT_LS="book8u"+U.n+"-patterns"+ROOM_SUFFIX;
 const PAT_CN=["句型一","句型二","句型三","句型四"];
 function normPattern(v){if(!v||typeof v!=="object"||v.deleted)return null;
  const formula=String(v.formula||"").trim();if(!formula)return null;
- const examples=(Array.isArray(v.examples)?v.examples:[]).map(e=>Array.isArray(e)
-   ?[String(e[0]||"").trim(),String(e[1]||"").trim()]
-   :(e&&typeof e==="object"?[String(e.g||"").trim(),String(e.z||"").trim()]:null))
+ /* 例句圖片：雲端存 {g,z,imgId}（imgId=雲端圖庫引用，不複製大檔）；
+    舊資料 [g,z] 或 [g,z,imgId] 皆相容，內部統一 [g,z] / [g,z,imgId] */
+ const examples=(Array.isArray(v.examples)?v.examples:[]).map(e=>{
+   let g="",z="",imgId="";
+   if(Array.isArray(e)){g=e[0];z=e[1];imgId=e[2]||"";}
+   else if(e&&typeof e==="object"){g=e.g;z=e.z;imgId=e.imgId||"";}
+   else return null;
+   g=String(g||"").trim();z=String(z||"").trim();imgId=String(imgId||"").trim();
+   if(!/^[A-Za-z0-9_-]{1,80}$/.test(imgId))imgId="";
+   return imgId?[g,z,imgId]:[g,z];})
   .filter(e=>e&&e[0]);
  if(!examples.length)return null;
  return {title:String(v.title||"").trim(),formula:formula,examples:examples};}
@@ -2136,6 +2190,78 @@ function applyPatEdited(){patList=DEFAULT_PATTERNS.map(p=>({title:p.title,formul
 applyPatEdited();
 function patIsEdited(i){return JSON.stringify(patList[i])!==JSON.stringify(DEFAULT_PATTERNS[i]);}
 function persistPatterns(){try{localStorage.setItem(PAT_LS,JSON.stringify(patEdited));}catch(_){}}
+/* 句型例句圖片：主頁/彈窗例句上方顯示，contain 不裁、無圖不佔版面；
+   lazy 載入（主頁捲到才抓、彈窗立即抓），直接 images/{id} 並用 libCache 快取，
+   讀不到就移除元素（不顯示破圖、不留空位）。 */
+function patImgHtml(e,cls){return (e&&e[2])
+ ?'<img class="patex-img'+(cls?" "+cls:"")+'" data-pat-img="'+lEsc(e[2])
+  +'" alt="" loading="lazy" decoding="async" hidden>':"";}
+async function patImgData(id){if(libCache[id])return libCache[id];
+ const r=await fetch(FB+"/images/"+id+".json");if(!r.ok)return null;
+ const d=await r.json();const src=d&&(d.data||d.url||null);
+ if(src)libCache[id]=src;return src;}
+function hydratePatImgs(root,now){if(!root)return;
+ root.querySelectorAll("img[data-pat-img]").forEach(img=>{
+  const load=async()=>{try{const src=await patImgData(img.dataset.patImg);
+    if(!img.isConnected)return;
+    if(src){img.src=src;img.hidden=false;}else img.remove();
+   }catch(_){if(img.isConnected)img.remove();}};
+  if(now||typeof IntersectionObserver==="undefined"){load();return;}
+  /* img 本身 hidden（display:none）不會被 IO 偵測，改觀察父容器；
+     父容器已在畫面附近就直接載入，其餘捲到才載入（lazy） */
+  const host=img.closest(".patex,.ordedit,.actpop-card")||img;
+  const r=host.getBoundingClientRect();
+  if(r.height&&r.bottom>-240&&r.top<window.innerHeight+240){load();return;}
+  const io=new IntersectionObserver(es=>{es.forEach(en=>{
+   if(en.isIntersecting){io.disconnect();load();}});},{rootMargin:"240px"});
+  io.observe(host);});}
+function patPracticeMeta(j){return libPracticeMeta("pattern"+(curPat+1),j+1,
+ (PAT_CN[curPat]||("句型"+(curPat+1)))+"第"+(j+1)+"句");}
+function openLibPickerPattern(j){const p=curPat,meta=patPracticeMeta(j);
+ openLibPicker(meta.search,"pattern",{practice:meta,apply:async(id,data)=>{
+  const ex=patList[p]&&patList[p].examples[j];
+  if(!ex)throw new Error("找不到這一句例句");
+  ex[2]=id;if(data)libCache[id]=data;curPat=p;
+  savePattern("已套用例句圖片");renderPattern(p);
+  if(typeof paintSlotPop==="function"&&typeof slotPopEl!=="undefined"&&slotPopEl
+    &&slotPopEl.classList.contains("open"))paintSlotPop();}});}
+/* 上傳壓縮比照圖庫規則：長邊 ≤900px、檔案 ≤120KB（逐步降品質/尺寸） */
+function compressPracticeImg(f){return new Promise((res,rej)=>{
+ const url=URL.createObjectURL(f);const im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(url);
+  let sc=Math.min(1,900/Math.max(im.width,im.height));
+  for(let round=0;round<8;round++){
+   const c=document.createElement("canvas");
+   c.width=Math.max(1,Math.round(im.width*sc));
+   c.height=Math.max(1,Math.round(im.height*sc));
+   c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+   for(const q of [0.82,0.72,0.62,0.52,0.42]){
+    const data=c.toDataURL("image/jpeg",q);
+    const bytes=Math.floor((data.length-data.indexOf(",")-1)*3/4);
+    if(bytes<=120*1024){res(data);return;}}
+   sc*=0.82;}
+  rej(new Error("圖片太大，壓縮後仍超過 120KB"));};
+ im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("讀不到這張圖片"));};
+ im.src=url;});}
+async function uploadPatImg(inp,j){const f=inp.files[0];inp.value="";
+ if(!f)return;const p=curPat,meta=patPracticeMeta(j);
+ patMsg="例句圖片上傳中…";const m0=$("#patMsg");if(m0)m0.textContent=patMsg;
+ try{const data=await compressPracticeImg(f);
+  const id="im"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  await libPut("/images/"+id+".json",{data:data});
+  await libPut("/imagesIndex/"+id+".json",{id:id,names:[meta.search],
+   src:meta.search+".jpg",legacy:false,book:LIB_BOOK,unit:U.n,
+   category:"practice",section:meta.section,index:meta.index,
+   source:"practice-upload",size:data.length,updatedAt:Date.now(),library:true});
+  const ex=patList[p]&&patList[p].examples[j];
+  if(!ex)throw new Error("找不到這一句例句");
+  ex[2]=id;libCache[id]=data;curPat=p;
+  savePattern("已上傳例句圖片");renderPattern(p);
+ }catch(e){patMsg="例句圖片上傳失敗："+e.message+"，請再試一次";
+  const m=$("#patMsg");if(m)m.textContent=patMsg;}}
+function removePatImg(j){const ex=patList[curPat].examples[j];
+ if(!ex||!ex[2])return;ex.length=2;
+ savePattern("已移除例句圖片");renderPattern(curPat);}
 function renderPatBtns(){$("#patternBtns").innerHTML=patList.map((p,i)=>
  '<button'+(i===curPat?' class="sel"':"")+' onclick="switchPattern('+i+')">'
  +(PAT_CN[i]||("句型"+(i+1)))+(p.title?"・"+lEsc(p.title):"")+'</button>').join("")
@@ -2158,16 +2284,20 @@ function renderPattern(i){curPat=i;renderPatBtns();const p=patList[i];
      +'<input type="text" value="'+lEsc(e[0])+'" oninput="patExample('+j+',\'g\',this.value,true)" onchange="patExample('+j+',\'g\',this.value)">'
      +'<label>範例 '+(j+1)+' 中文翻譯（可留空）</label>'
      +'<input type="text" value="'+lEsc(e[1])+'" oninput="patExample('+j+',\'z\',this.value,true)" onchange="patExample('+j+',\'z\',this.value)">'
-     +'<div style="margin-top:6px"><button onclick="delPatExample('+j+')" title="刪除這個範例">✕ 刪除範例 '+(j+1)+'</button></div>').join("")
+     +patImgHtml(e,"patimg-edit")
+     +'<div class="patimgtools"><button type="button" onclick="openLibPickerPattern('+j+')">從雲端圖庫選</button>'
+     +'<label class="imgbtn">上傳圖片<input type="file" accept="image/*" hidden onchange="uploadPatImg(this,'+j+')"></label>'
+     +'<button type="button" onclick="removePatImg('+j+')"'+(e[2]?"":" disabled")+'>移除圖片</button>'
+     +'<button onclick="delPatExample('+j+')" title="刪除這個範例">✕ 刪除範例 '+(j+1)+'</button></div>').join("")
    +'<label>新增範例手語語序</label><input type="text" id="newPatG" value="'+lEsc(patDraftG)+'" oninput="patDraftG=this.value" placeholder="例：媽媽 想 吃 水餃。">'
    +'<label>新增範例中文翻譯（可留空）</label><input type="text" id="newPatZ" value="'+lEsc(patDraftZ)+'" oninput="patDraftZ=this.value" placeholder="例：媽媽想吃水餃。">'
    +'<div style="margin-top:10px"><button class="primary" onclick="addPatExample()">＋新增範例</button></div>'
    +'</div>';
  }else{
-  h+=p.examples.map(e=>'<div class="patex"><div class="g">'+lEsc(glossSep(e[0]))+'</div>'
+  h+=p.examples.map(e=>'<div class="patex">'+patImgHtml(e)+'<div class="g">'+lEsc(glossSep(e[0]))+'</div>'
    +(e[1]?'<div class="z">'+lEsc(e[1])+'</div>':"")+'</div>').join("");
  }
- $("#patterns").innerHTML=h;}
+ $("#patterns").innerHTML=h;hydratePatImgs($("#patterns"));}
 function switchPattern(i){patEditing=false;patMsg="";patDraftG="";patDraftZ="";renderPattern(i);}
 function togglePatEdit(){
  if(patEditing){const p=patList[curPat];p.title=p.title.trim();p.formula=p.formula.trim();
@@ -2177,7 +2307,8 @@ function togglePatEdit(){
 function savePattern(note){const i=curPat;patDirty[i]=true;
  const ts=Math.max(Date.now(),((patEdited[i]||{}).ts||0)+1,patCloudTs+1);
  patEdited[i]=patIsEdited(i)
-  ?{title:patList[i].title,formula:patList[i].formula,examples:patList[i].examples.map(e=>[...e]),ts:ts}
+  ?{title:patList[i].title,formula:patList[i].formula,
+    examples:patList[i].examples.map(e=>e[2]?{g:e[0],z:e[1],imgId:e[2]}:{g:e[0],z:e[1]}),ts:ts}
   :{deleted:true,ts:ts};
  persistPatterns();patMsg=(note?note+"・":"")+"保存到雲端中…";
  const _el=$("#patMsg");if(_el)_el.textContent=patMsg;
@@ -2386,17 +2517,21 @@ function paintSlotPop(){const steps=actPopSteps();if(!steps.length)return;
  const card=slotPopEl.querySelector(".actpop-card"),imgWrap=slotPopEl.querySelector(".slotpop-img"),
   qa=slotPopEl.querySelector(".qa");
  if(step.kind==="slot"){const s=U.slots[step.slot],img=slotImgs[slotKeys[step.slot]],q=slotQA(step.slot,step.q);
-  card.style.display="none";imgWrap.style.display="";qa.style.display="";
+  card.style.display="none";card.classList.remove("has-patimg");
+  imgWrap.style.display="";qa.style.display="";
   imgWrap.innerHTML=img?'<img src="'+img+'" alt="'+s[0]+'">':'<div class="noimg">尚未上傳'+s[0]+'圖片</div>';
   slotPopEl.querySelector(".q").innerHTML=qaHtml(q.qg,q.qz);
   slotPopEl.querySelector(".a").innerHTML=qaHtml(q.ag,q.az);
  }else{const p=patList[step.pat];
   card.style.display="block";imgWrap.style.display="none";qa.style.display="none";
   const e=p.examples[step.ex]||["尚未新增例句",""];
+   card.classList.toggle("has-patimg",!!e[2]);
    card.innerHTML='<div class="actpop-kicker">'+slotEsc(step.secLabel)+'・例句 '+(step.ex+1)+' / '+p.examples.length+'</div>'
     +'<div class="actpop-formula">'+slotEsc(p.formula)+'</div>'
     +(p.title?'<div class="actpop-sub">'+slotEsc(p.title)+'</div>':"")
+    +patImgHtml(e)
     +'<div class="actpop-ex">'+qaHtml(e[0],e[1])+'</div>';
+   hydratePatImgs(card,true);
  }
  slotPopAns=false;paintSlotPopAns();
  const pv=slotPopEl.querySelector(".prev"),nx=slotPopEl.querySelector(".next"),
