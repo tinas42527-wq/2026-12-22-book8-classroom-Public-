@@ -1166,6 +1166,14 @@ html body #slotPop img{max-height:min(48dvh,calc(94dvh - 345px))!important;margi
 html body .slotimg{max-height:44dvh!important}
 }
 
+/* 綜合活動彈框：圖片下方顯示情境文字（檔案中的字），看圖也看得出答案依據；圖片讓出高度一屏不捲 */
+#slotPop .slotpop-desc{max-width:min(760px,92vw);margin:10px auto 0;padding:10px 14px;border-radius:14px;background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 10%,#fff));border:1px solid var(--ub,#e3dee9);color:var(--ink,#2f3350);font-size:18px;font-weight:700;line-height:1.55;text-align:left;white-space:pre-wrap;box-sizing:border-box}
+html body #slotPop .slotpop-img img{max-height:min(34dvh,calc(94dvh - 485px))!important}
+@media(max-width:640px){
+#slotPop .slotpop-desc{font-size:16.5px;line-height:1.5;padding:9px 12px;margin-top:8px}
+html body #slotPop .slotpop-img img{max-height:min(25dvh,calc(94dvh - 530px))!important}
+}
+
 html body{background:transparent!important}
 html{background:#ffffff}
 html body::before{content:"";position:fixed;inset:-14%;z-index:-1;pointer-events:none;
@@ -2497,7 +2505,7 @@ function actPopSteps(){const steps=[];
  return steps;}
 function ensureSlotPop(){if(slotPopEl)return slotPopEl;
  slotPopEl=document.createElement("div");slotPopEl.id="slotPop";
- slotPopEl.innerHTML='<div class="box" role="dialog" aria-label="綜合活動彈窗上課"><button class="x" type="button" aria-label="關閉">✕</button><span class="badge2"></span><div class="popsecs"></div><div class="actpop-card"></div><div class="slotpop-img"></div><div class="qa"><div class="q"></div><button type="button" class="slotpop-ansbtn">顯示答案</button><div class="a"></div></div><div class="popnav"><button type="button" class="prev">‹ 上一張</button><span class="popcount"></span><button type="button" class="next">下一張 ›</button></div></div>';
+ slotPopEl.innerHTML='<div class="box" role="dialog" aria-label="綜合活動彈窗上課"><button class="x" type="button" aria-label="關閉">✕</button><span class="badge2"></span><div class="popsecs"></div><div class="actpop-card"></div><div class="slotpop-img"></div><div class="slotpop-desc"></div><div class="qa"><div class="q"></div><button type="button" class="slotpop-ansbtn">顯示答案</button><div class="a"></div></div><div class="popnav"><button type="button" class="prev">‹ 上一張</button><span class="popcount"></span><button type="button" class="next">下一張 ›</button></div></div>';
  document.body.appendChild(slotPopEl);
  const secs=patList.map((p,i)=>{return {sec:"pat"+i,label:PAT_CN[i]||("句型"+(i+1))};})
   .concat(U.slots.map((s,i)=>{return {sec:"slot"+i,label:s[0]};}));
@@ -2530,15 +2538,16 @@ function paintSlotPop(){const steps=actPopSteps();if(!steps.length)return;
   const on=b.dataset.sec===step.sec;b.classList.toggle("sel",on);
   if(on)b.scrollIntoView({block:"nearest",inline:"nearest"});});
  const card=slotPopEl.querySelector(".actpop-card"),imgWrap=slotPopEl.querySelector(".slotpop-img"),
-  qa=slotPopEl.querySelector(".qa");
+  desc=slotPopEl.querySelector(".slotpop-desc"),qa=slotPopEl.querySelector(".qa");
  if(step.kind==="slot"){const s=U.slots[step.slot],img=slotImgs[slotKeys[step.slot]],q=slotQA(step.slot,step.q);
   card.style.display="none";card.classList.remove("has-patimg");
   imgWrap.style.display="";qa.style.display="";
+  desc.style.display=s[1]?"":"none";desc.textContent=s[1]||"";
   imgWrap.innerHTML=img?'<img src="'+img+'" alt="'+s[0]+'">':'<div class="noimg">尚未上傳'+s[0]+'圖片</div>';
   slotPopEl.querySelector(".q").innerHTML=qaHtml(q.qg,q.qz);
   slotPopEl.querySelector(".a").innerHTML=qaHtml(q.ag,q.az);
  }else{const p=patList[step.pat];
-  card.style.display="block";imgWrap.style.display="none";qa.style.display="none";
+  card.style.display="block";imgWrap.style.display="none";desc.style.display="none";qa.style.display="none";
   const e=p.examples[step.ex]||["尚未新增例句",""];
    card.classList.toggle("has-patimg",!!e[2]);
    card.innerHTML='<div class="actpop-kicker">'+slotEsc(step.secLabel)+'・例句 '+(step.ex+1)+' / '+p.examples.length+'</div>'
@@ -3274,6 +3283,22 @@ body:has(>main.mwrap){background:linear-gradient(160deg,#ffffff,color-mix(in srg
 .slotimgcol .empty{aspect-ratio:1/1;display:grid;place-items:center;box-sizing:border-box}
 #pop img,#slotPop img{object-fit:contain!important;object-position:center!important;background:#fff!important;border:1px solid var(--line,#e3dee9);box-sizing:border-box}
 #lb img{width:auto;height:auto;object-fit:contain;object-position:center;background:#fff;box-sizing:border-box}
+/* 綜合活動彈框：導覽預留高度不遮答案，內容一屏、字級隨高度自動縮小 */
+html body #slotPop .box{display:flex!important;flex-direction:column!important;max-height:94dvh!important;overflow:hidden!important}
+html body #slotPop .badge2,html body #slotPop .popsecs{flex:0 0 auto!important}
+html body #slotPop .actpop-card,html body #slotPop .qa{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:none}
+html body #slotPop .slotpop-img,html body #slotPop .slotpop-desc{flex:0 1 auto!important;min-height:0!important}
+html body #slotPop .popnav{position:static!important;flex:0 0 auto!important;margin-top:10px!important;padding:0!important}
+html body #slotPop .qa .q .g,html body #slotPop .qa .a .g,html body #slotPop .actpop-ex .g{font-size:clamp(22px,min(4.8vw,4dvh),40px)!important;line-height:1.45!important}
+html body.proj-big #slotPop .qa .q .g,html body.proj-big #slotPop .qa .a .g,html body.proj-big #slotPop .actpop-ex .g{font-size:clamp(28px,min(6vw,5.4dvh),56px)!important}
+@media(max-width:640px){html body #slotPop .qa .q .g,html body #slotPop .qa .a .g,html body #slotPop .actpop-ex .g,html body.proj-big #slotPop .qa .q .g,html body.proj-big #slotPop .qa .a .g{font-size:clamp(20px,min(6.6vw,3.8dvh),28px)!important}}
+/* 對話彈框：導覽預留高度不遮字，內容一屏、字級隨高度自動縮小（比照第9冊第4單元綜合活動彈框） */
+html body #dlgPop .box{display:flex!important;flex-direction:column!important;max-height:94dvh!important;overflow:hidden!important}
+html body #dlgPop .rolepill{flex:0 0 auto!important;align-self:center!important}
+html body #dlgPop .g,html body #dlgPop .z{flex:0 1 auto!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:none}
+html body #dlgPop .popnav{position:static!important;flex:0 0 auto!important;margin-top:10px!important;padding:0!important}
+html body #dlgPop .g{font-size:clamp(23px,min(5.2vw,4.6dvh),44px)!important;line-height:1.45!important}
+@media(max-width:640px){html body #dlgPop .g{font-size:clamp(21px,min(7.6vw,4.2dvh),30px)!important}}
 </style>
 <script>
 (function(){
