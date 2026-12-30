@@ -1666,11 +1666,12 @@ async function applyLibPick(){if(!libState||!libState.sel||libState.busy)return;
    const data=await libImgData(e.id);if(!data)throw new Error("讀不到這張圖片");
    const slotIdx=(st.practice&&typeof st.practice.slot==="number")?st.practice.slot:curSlot;
    const key=slotKeys[slotIdx];
-   await libPut("/book"+LIB_BOOK+"unit"+U.n+"Images"+ROOM_SUFFIX+"/"+key+".json",data);
-   slotImgs[key]=data;renderSlot(curSlot,true);
+   const list=slotImgList(key);if(!list.includes(data))list.push(data);
+   await libPut("/book"+LIB_BOOK+"unit"+U.n+"Images"+ROOM_SUFFIX+"/"+key+".json",list);
+   slotImgs[key]=list;renderSlot(curSlot,true);
    if(typeof paintSlotPop==="function"&&typeof slotPopEl!=="undefined"&&slotPopEl
      &&slotPopEl.classList.contains("open"))paintSlotPop();
-   const m=$("#slotImgMsg");if(m)m.textContent="已從圖庫套用 ✓（已複製到本教室練習圖片）";
+   const m=$("#slotImgMsg");if(m)m.textContent="已從圖庫加入 ✓（本段多張一起顯示）";
   }else{
    const w=st.word,raw=await libFetchIndex();
    const target=Object.assign({},raw[e.id]||e);target.id=e.id;
@@ -2395,6 +2396,24 @@ async function loadSlotImgs(){try{slotImgs=(await roomCloudData(FB+"/book8unit"+
  if(slotImgs["dialogue-practice"]&&!slotImgs["dialogue-1"])slotImgs["dialogue-1"]=slotImgs["dialogue-practice"];
  renderSlot(curSlot,true);}catch(_ ){}}
 let curSlot=0,curQ=0;const slotKeys=["dialogue-1","dialogue-2","story"];
+/* 每段可多張圖：雲端存陣列，相容舊版單張字串/物件 */
+function slotImgList(key){const v=slotImgs[key];if(Array.isArray(v))return v.filter(x=>typeof x==="string"&&x);
+ if(v&&typeof v==="object")return Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]).filter(x=>typeof x==="string"&&x);
+ return v?[v]:[];}
+async function saveSlotImgList(key,list){await fbPut("/book"+LIB_BOOK+"unit"+U.n+"Images"+ROOM_SUFFIX+"/"+key+".json",list);slotImgs[key]=list;}
+async function deleteSlotImg(k){const key=slotKeys[curSlot],list=slotImgList(key);
+ if(k<0||k>=list.length)return;if(!confirm("刪除這一段的第 "+(k+1)+" 張圖片嗎？"))return;
+ list.splice(k,1);try{await saveSlotImgList(key,list);renderSlot(curSlot,true);
+  const m=$("#slotImgMsg");if(m)m.textContent="已刪除，剩 "+list.length+" 張 ✓";}
+ catch(e){const m=$("#slotImgMsg");if(m)m.textContent="刪除失敗："+e.message;}}
+function slotGalHtml(i){const list=slotImgList(slotKeys[i]),s=U.slots[i];
+ if(!list.length)return '<div class="empty" onclick="openSlotPop(event)" style="cursor:pointer">尚未上傳'+s[0]+'圖片</div>';
+ return '<div class="slotgal" style="display:flex;gap:8px;flex-wrap:wrap">'
+  +list.map((src,k)=>'<figure style="flex:1 1 '+(list.length>2?'30%':'140px')+';margin:0;position:relative;min-width:0">'
+   +'<img class="slotimg" src="'+src+'" alt="'+s[0]+'第'+(k+1)+'張" title="點一下放大練習" onclick="openSlotPop(event)">'
+   +(list.length>1?'<figcaption style="text-align:center;font-size:13px;color:var(--dark)">圖 '+(k+1)+' / '+list.length+'</figcaption>':"")
+   +'<button type="button" aria-label="刪除第'+(k+1)+'張" title="刪除這張" onclick="deleteSlotImg('+k+')" style="position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:1px solid #d8c9e8;background:rgba(255,255,255,.92);cursor:pointer">✕</button></figure>').join("")
+  +'</div>';}
 /* 綜合活動練習題可編輯：雲端保存 book8unitNSlots，逐題 qg/qz/ag/az/ts，
    還原寫 tombstone，保存前逐題合併 ts 較新者勝（比照例句/句型；?room= 分流）。
    舊版只存本機、無 ts 的題目視為最舊本機編輯，雲端為空時遷移上傳；
@@ -2477,13 +2496,12 @@ function resetSlotQ(){if(!confirmRestore("本題（第 "+(curQ+1)+" 題）"))ret
  slotEditMsg="已還原預設題目・保存到雲端中…";renderSlot(curSlot,true);saveSlotsCloud("已還原預設題目");}
 $("#slotBtns").innerHTML=U.slots.map((s,i)=>'<button onclick="renderSlot('+i+')">'+s[0]+'</button>').join("");
 function renderSlot(i,keepQ){curSlot=i;if(!keepQ){curQ=0;slotEditing=false;slotEditMsg="";}$$("#slotBtns button").forEach((b,j)=>b.classList.toggle("sel",j===i));
- const s=U.slots[i],img=slotImgs[slotKeys[i]];
+ const s=U.slots[i];
  if(curQ>=s[2].length)curQ=0;const q=slotQA(i,curQ);
  $("#slotBox").innerHTML='<h3 class="slothead">'+s[0]+'</h3><p class="slotdesc">'+s[1]+'</p>'
   +'<div class="slotwrap"><div class="slotimgcol">'
-  +(img?'<img class="slotimg" src="'+img+'" alt="'+s[0]+'" title="點一下放大練習" onclick="openSlotPop(event)">'
-      :'<div class="empty" onclick="openSlotPop(event)" style="cursor:pointer">尚未上傳'+s[0]+'圖片</div>')
-  +'<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadSlotImg(this)"></label><button type="button" onclick="openLibPickerSlot()">從雲端圖庫選</button><span class="small" id="slotImgMsg"></span>'
+  +slotGalHtml(i)
+  +'<div class="imgtools"><label class="imgbtn">新增圖片（可多選）<input type="file" accept="image/*" multiple hidden onchange="uploadSlotImg(this)"></label><button type="button" onclick="openLibPickerSlot()">從雲端圖庫選</button><span class="small" id="slotImgMsg"></span>'
   +'<div class="qnav"><button onclick="slotQ(-1)"'+(curQ===0?' disabled':'')+'>← 上一題</button>'
   +s[2].map((_,j)=>'<button class="qnum'+(j===curQ?' sel':'')+'" onclick="slotQTo('+j+')">'+(j+1)+'</button>').join("")
   +'<button onclick="slotQ(1)"'+(curQ===s[2].length-1?' disabled':'')+'>下一題 →</button></div></div>'
@@ -2542,11 +2560,11 @@ function paintSlotPop(){const steps=actPopSteps();if(!steps.length)return;
   if(on)b.scrollIntoView({block:"nearest",inline:"nearest"});});
  const card=slotPopEl.querySelector(".actpop-card"),imgWrap=slotPopEl.querySelector(".slotpop-img"),
   desc=slotPopEl.querySelector(".slotpop-desc"),qa=slotPopEl.querySelector(".qa");
- if(step.kind==="slot"){const s=U.slots[step.slot],img=slotImgs[slotKeys[step.slot]],q=slotQA(step.slot,step.q);
+ if(step.kind==="slot"){const s=U.slots[step.slot],imgs=slotImgList(slotKeys[step.slot]),q=slotQA(step.slot,step.q);
   card.style.display="none";card.classList.remove("has-patimg");
   imgWrap.style.display="";qa.style.display="";
   desc.style.display=s[1]?"":"none";desc.textContent=s[1]||"";
-  imgWrap.innerHTML=img?'<img src="'+img+'" alt="'+s[0]+'">':'<div class="noimg">尚未上傳'+s[0]+'圖片</div>';
+  imgWrap.innerHTML=imgs.length?'<div style="display:flex;gap:8px;height:100%;width:100%">'+imgs.map((src,k)=>'<figure style="flex:1 1 0;min-width:0;margin:0;display:flex;flex-direction:column"><img src="'+src+'" alt="'+s[0]+'第'+(k+1)+'張" style="position:static!important;flex:1 1 auto;min-height:0;width:100%!important;height:auto!important;object-fit:contain!important">'+(imgs.length>1?'<figcaption style="text-align:center;font-size:14px">圖 '+(k+1)+' / '+imgs.length+'</figcaption>':"")+'</figure>').join("")+'</div>':'<div class="noimg">尚未上傳'+s[0]+'圖片</div>';
   slotPopEl.querySelector(".q").innerHTML=qaHtml(q.qg,q.qz);
   slotPopEl.querySelector(".a").innerHTML=qaHtml(q.ag,q.az);
  }else{const p=patList[step.pat];
@@ -2590,12 +2608,12 @@ function compressImg(f,maxPx){return new Promise((res,rej)=>{const url=URL.creat
  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("讀不到這張圖片"));};im.src=url;});}
 async function fbPut(path,val){const r=await fetch(FB+path,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(val)});
  if(!r.ok)throw new Error("雲端儲存失敗（"+r.status+"）");return r.json();}
-async function uploadSlotImg(inp){const f=inp.files[0];inp.value="";if(!f)return;
- const key=slotKeys[curSlot],msg=$("#slotImgMsg");if(msg)msg.textContent="上傳中…";
- try{const data=await compressImg(f,1200);
-  await fbPut("/book8unit"+U.n+"Images"+ROOM_SUFFIX+"/"+key+".json",data);
-  slotImgs[key]=data;renderSlot(curSlot,true);
-  const m2=$("#slotImgMsg");if(m2)m2.textContent="已存到雲端 ✓ 其他裝置重新整理就會看到";
+async function uploadSlotImg(inp){const files=[...inp.files];inp.value="";if(!files.length)return;
+ const key=slotKeys[curSlot],msg=$("#slotImgMsg");if(msg)msg.textContent="上傳中…（"+files.length+" 張）";
+ try{const list=slotImgList(key);
+  for(const f of files){const data=await compressImg(f,1200);if(!list.includes(data))list.push(data);}
+  await saveSlotImgList(key,list);renderSlot(curSlot,true);
+  const m2=$("#slotImgMsg");if(m2)m2.textContent="已存到雲端 ✓ 本段共 "+list.length+" 張，其他裝置重新整理就會看到";
  }catch(e){const m2=$("#slotImgMsg");if(m2)m2.textContent="失敗："+e.message+"，請再試一次";}}
 renderSlot(0);loadSlotImgs();loadSlotsCloud();
 /* 語序練習：20 題（課文+extra）；答案可編輯，雲端保存 book8unitNOrder，
