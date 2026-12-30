@@ -1152,7 +1152,7 @@ body.proj-big #slotPop .actpop-card img.patex-img{max-height:min(32dvh,calc(94dv
 html body .slotimg{aspect-ratio:auto!important;height:auto!important;max-height:52dvh!important;width:auto!important;max-width:100%!important;margin:0 auto!important;background:transparent!important;border:0!important}
 html body .slotimgcol .empty{aspect-ratio:4/3!important}
 #slotPop{padding:10px!important}
-html body #slotPop .box{width:fit-content!important;max-width:min(880px,96vw)!important;padding:14px 16px 12px!important}
+html body #slotPop .box{width:min(880px,96vw)!important;max-width:min(880px,96vw)!important;padding:14px 16px 12px!important}
 html body #slotPop img{display:block!important;width:auto!important;max-width:100%!important;height:auto!important;max-height:min(54dvh,calc(94dvh - 315px))!important;margin:10px auto 0!important;background:transparent!important;border:0!important;object-fit:contain!important}
 #slotPop .qa{margin-top:10px!important}
 #slotPop .popnav{margin-top:10px!important}
@@ -1167,11 +1167,12 @@ html body .slotimg{max-height:44dvh!important}
 }
 
 /* 綜合活動彈框：圖片下方顯示情境文字（檔案中的字），看圖也看得出答案依據；圖片讓出高度一屏不捲 */
-#slotPop .slotpop-desc{max-width:min(760px,92vw);margin:10px auto 0;padding:10px 14px;border-radius:14px;background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 10%,#fff));border:1px solid var(--ub,#e3dee9);color:var(--ink,#2f3350);font-size:18px;font-weight:700;line-height:1.55;text-align:left;white-space:pre-wrap;box-sizing:border-box}
-html body #slotPop .slotpop-img img{max-height:min(34dvh,calc(94dvh - 485px))!important}
+#slotPop .slotpop-desc{max-width:min(760px,92vw);margin:10px auto 0;padding:10px 14px;border-radius:14px;background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 10%,#fff));border:1px solid var(--ub,#e3dee9);color:var(--ink,#2f3350);font-size:16.5px;font-weight:700;line-height:1.5;text-align:left;white-space:pre-wrap;box-sizing:border-box}
+html body #slotPop .slotpop-img{max-height:min(42dvh,calc(94dvh - 420px))!important}
+html body #slotPop .slotpop-img img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:100%!important;margin:0!important}
 @media(max-width:640px){
-#slotPop .slotpop-desc{font-size:16.5px;line-height:1.5;padding:9px 12px;margin-top:8px}
-html body #slotPop .slotpop-img img{max-height:min(25dvh,calc(94dvh - 530px))!important}
+#slotPop .slotpop-desc{font-size:15.5px;line-height:1.45;padding:8px 11px;margin-top:7px}
+html body #slotPop .slotpop-img{flex-basis:min(34dvh,calc(94dvh - 450px))!important;max-height:min(34dvh,calc(94dvh - 450px))!important}
 }
 
 html body{background:transparent!important}
@@ -3286,12 +3287,14 @@ body:has(>main.mwrap){background:linear-gradient(160deg,#ffffff,color-mix(in srg
 /* 綜合活動彈框：導覽預留高度不遮答案，內容一屏、字級隨高度自動縮小 */
 html body #slotPop .box{display:flex!important;flex-direction:column!important;max-height:94dvh!important;overflow:hidden!important}
 html body #slotPop .badge2,html body #slotPop .popsecs{flex:0 0 auto!important}
-html body #slotPop .actpop-card,html body #slotPop .qa{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:none}
-html body #slotPop .slotpop-img,html body #slotPop .slotpop-desc{flex:0 1 auto!important;min-height:0!important}
+html body #slotPop .actpop-card{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:none}
+html body #slotPop .qa{flex:0 0 auto!important;overflow:visible!important}
+html body #slotPop .slotpop-img{flex:1 1 min(42dvh,calc(94dvh - 420px))!important;min-height:0!important;position:relative!important}
+html body #slotPop .slotpop-desc{flex:0 0 auto!important}
 html body #slotPop .popnav{position:static!important;flex:0 0 auto!important;margin-top:10px!important;padding:0!important}
-html body #slotPop .qa .q .g,html body #slotPop .qa .a .g,html body #slotPop .actpop-ex .g{font-size:clamp(22px,min(4.8vw,4dvh),40px)!important;line-height:1.45!important}
+html body #slotPop .qa .q .g,html body #slotPop .qa .a .g,html body #slotPop .actpop-ex .g{font-size:clamp(22px,min(4.8vw,3.6dvh),36px)!important;line-height:1.45!important}
 html body.proj-big #slotPop .qa .q .g,html body.proj-big #slotPop .qa .a .g,html body.proj-big #slotPop .actpop-ex .g{font-size:clamp(28px,min(6vw,5.4dvh),56px)!important}
-@media(max-width:640px){html body #slotPop .qa .q .g,html body #slotPop .qa .a .g,html body #slotPop .actpop-ex .g,html body.proj-big #slotPop .qa .q .g,html body.proj-big #slotPop .qa .a .g{font-size:clamp(20px,min(6.6vw,3.8dvh),28px)!important}}
+@media(max-width:640px){html body #slotPop .qa .q .g,html body #slotPop .qa .a .g,html body #slotPop .actpop-ex .g{font-size:clamp(20px,min(6.6vw,3.5dvh),26px)!important}html body.proj-big #slotPop .qa .q .g,html body.proj-big #slotPop .qa .a .g{font-size:clamp(22px,min(7vw,4dvh),30px)!important}}
 /* 對話彈框：導覽預留高度不遮字，內容一屏、字級隨高度自動縮小（比照第9冊第4單元綜合活動彈框） */
 html body #dlgPop .box{display:flex!important;flex-direction:column!important;max-height:94dvh!important;overflow:hidden!important}
 html body #dlgPop .rolepill{flex:0 0 auto!important;align-self:center!important}
