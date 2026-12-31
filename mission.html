@@ -811,6 +811,15 @@ html body.proj-big #slotPop .qa .q .z,html body.proj-big #slotPop .qa .a .z{
 font-size:16px!important}
 }
 
+html body.mission .culture-card .qs li{margin-bottom:14px}
+html body.mission .culture-q{font-weight:800;color:var(--navy,#333876)}
+html body.mission .culture-task{margin-top:8px;background:#fff;border:1px solid color-mix(in srgb,var(--sc,#7c5cbf) 45%,#fff);border-left:5px solid var(--sc,#7c5cbf);border-radius:12px;padding:10px 12px}
+html body.mission .culture-task-title{font-weight:900;color:var(--navy,#333876);margin:0 0 4px!important}
+html body.mission .culture-task-body{font-size:14.5px;line-height:1.8}
+html body.mission .culture-task-gloss{margin-top:8px;background:var(--sc-soft,#efe9fb);border-radius:10px;padding:8px 10px}
+html body.mission .culture-task-gloss .g{font-size:clamp(20px,4.6vw,26px);font-weight:800;line-height:1.5;color:var(--navy,#333876)}
+html body.mission .culture-task-gloss .t,html body.mission .culture-task-trans{font-size:15px;font-weight:600;line-height:1.6;margin-top:3px}
+html body.mission .culture-task-hint{font-size:13.5px;color:#6b7387;margin-top:8px!important;line-height:1.7}
 html body.mission #script .script-line .g,html body.mission #script .script-line input[aria-label="手語句子"]{
 font-size:clamp(23px,5.2vw,31px)!important;font-weight:800!important;line-height:1.45!important}
 html body.mission #script .script-line .t,html body.mission #script .script-line input[aria-label="中文翻譯"]{
@@ -1355,9 +1364,13 @@ const LS_STAMPS="book8-mission-stamps"+ROOM_SUFFIX;
 let stationKey="s1",currentCardId=null,drawnIds={},hideTrans=false,hideGloss=false,flipKey=0;
 let editingDeck=false,deckDraft=null;
 const station=()=>STATIONS.find(s=>s.key===stationKey)||STATIONS[0];
-const stationCards=()=>deck[stationKey]||[];
-const doneCount=key=>(deck[key]||[]).filter(c=>done.includes(c.id)).length;
-const stationComplete=key=>{const c=deck[key]||[];return c.length>0&&c.every(x=>done.includes(x.id));};
+/* 聾人文化卡只留在 deck 儲存（保留教師已編輯內容、雲端相容），不進任務卡：
+   抽卡/chips/計數/集章/編輯器一律只算情境任務+手語表達，舊 done 裡的文化卡 id 不計入；
+   文化卡內容改在「聾人文化」頁每題下方直接展開（renderCulture）。 */
+const taskCards=key=>(deck[key]||[]).filter(c=>c.type!=="聾人文化");
+const stationCards=()=>taskCards(stationKey);
+const doneCount=key=>taskCards(key).filter(c=>done.includes(c.id)).length;
+const stationComplete=key=>{const c=taskCards(key);return c.length>0&&c.every(x=>done.includes(x.id));};
 const allComplete=()=>STATIONS.every(s=>stationComplete(s.key));
 function notice(t){$("#notice").textContent=t||"";}
 function stStyle(s){return "--sc:"+s.color+";--sc-soft:"+s.soft;}
@@ -1368,7 +1381,7 @@ function renderJourney(){
   +'<span class="station-dot" aria-hidden="true"><span class=\"station-emoji\">'+s.emoji+'</span></span>'
   +'<span class="station-name">'+esc(s.name)+"</span>"
   +'<span class="station-unit">'+esc(s.unit)+"</span>"
-  +'<span class="station-progress">'+doneCount(s.key)+" / "+(deck[s.key]||[]).length+" 張</span></button>").join("");
+  +'<span class="station-progress">'+doneCount(s.key)+" / "+taskCards(s.key).length+" 張</span></button>").join("");
  $("#allStamps").innerHTML=allComplete()?'<div class="all-stamps">🎉 五站全部集滿章！晚餐豐盛又好吃，這張照片是很好的回憶！</div>':"";
 }
 function selectStation(key){stationKey=key;currentCardId=null;renderAll();}
@@ -1379,15 +1392,10 @@ function renderDeck(){
  const s=station(),cards=stationCards(),cur=cards.find(c=>c.id===currentCardId)||null;
  let cardHtml;
  if(cur){
-  const di=s.cultureQs.indexOf(cur.discuss);
   cardHtml='<article class="task-card flip" key="'+esc(cur.id)+"-"+flipKey+'">'
    +(done.includes(cur.id)?'<span class="done-badge">已完成 ✓</span>':"")
-   +'<span class="card-type'+(cur.type==="聾人文化"?" culture":"")+'">'+esc(cur.type)+"</span>"
+   +'<span class="card-type">'+esc(cur.type)+"</span>"
    +"<h3>"+esc(cur.title)+"</h3>"
-   +(cur.type==="聾人文化"&&cur.discuss
-     ?'<div class="discuss-box"><span class="discuss-tag">🌈 這張卡要回答課本「問題與討論」'+(di>=0?"第 "+(di+1)+" 題":"")+"</span>"
-      +'<p class="discuss-q">'+esc(cur.discuss)+"</p>"
-      +'<p class="discuss-src">課本〈'+esc(s.cultureTopic)+"〉："+esc(s.cultureText)+"</p></div>":"")
    +'<p class="body">'+esc(cur.body)+"</p>"
    +(cur.gloss&&!hideGloss?'<div class="gloss"><p class="g">'+esc(glossSep(cur.gloss))+"</p>"
       +(cur.trans&&!hideTrans?'<p class="t">'+esc(cur.trans)+"</p>":"")+"</div>":"")
@@ -1402,7 +1410,7 @@ function renderDeck(){
  $("#deck").innerHTML=
   '<div class="deck-meta"><span class="where">'+s.emoji+" "+esc(s.unit)+"・"+esc(s.name)+'</span>'
   +'<span class="count">已完成 '+doneCount(s.key)+" / "+cards.length+" 張</span></div>"
-  +'<p class="sec-desc" style="margin-top:4px">本站詞彙：'+esc(s.vocab)+"｜聾人文化："+esc(s.cultureTopic)+"</p>"
+  +'<p class="sec-desc" style="margin-top:4px">本站詞彙：'+esc(s.vocab)+"</p>"
   +cardHtml
   +'<div class="deck-actions"><button type="button" class="mbtn station" onclick="drawCard()">🎴 抽一張任務卡</button>'
   +(cur?'<button type="button" class="mbtn'+(done.includes(cur.id)?" ghost":"")+'" onclick="toggleDone()">'
@@ -1414,7 +1422,7 @@ function renderDeck(){
   +'<div class="card-chips" aria-label="本站全部任務卡">'
   +cards.map(c=>'<button type="button" class="card-chip'+(c.id===currentCardId?" current":"")+(done.includes(c.id)?" done":"")
      +'" aria-label="打開任務卡 '+esc(c.title)+'" onclick="pickCard(\''+esc(c.id)+'\')">'
-     +(c.type==="聾人文化"?"🌈 ":c.type==="手語表達"?"🤲 ":"🎭 ")+esc(c.title)+"</button>").join("")
+     +(c.type==="手語表達"?"🤲 ":"🎭 ")+esc(c.title)+"</button>").join("")
   +"</div>";
  $("#deckTools").innerHTML=
   '<button type="button" class="mbtn ghost small" onclick="resetStamps()">🔄 重置集章（新的一課）</button>'
@@ -1466,19 +1474,18 @@ function renderDeckEditor(){
  if(!editingDeck||!deckDraft){box.innerHTML="";return;}
  box.innerHTML='<div class="meditor"><h3>✏️ 編輯任務卡組</h3>'
   +STATIONS.map(s=>'<div style="margin-bottom:18px"><h3 style="font-size:16px">'+s.emoji+" "+esc(s.unit)+"・"+esc(s.name)+"</h3>"
-   +(deckDraft[s.key]||[]).map((c,idx)=>
+   +(deckDraft[s.key]||[]).map((c,idx)=>c.type==="聾人文化"?"": /* 文化卡不進編輯器，保留原 idx 對應 deckDraft */ (
      '<div class="edit-card"><div class="row">'
      +'<div class="mfield" style="flex:0 1 150px"><label>卡片類型</label><select onchange="draftCard(\''+s.key+"',"+idx+',\'type\',this.value)">'
-     +["情境任務","手語表達","聾人文化"].map(t=>'<option value="'+t+'"'+(c.type===t?" selected":"")+">"+t+"</option>").join("")+"</select></div>"
+     +["情境任務","手語表達"].map(t=>'<option value="'+t+'"'+(c.type===t?" selected":"")+">"+t+"</option>").join("")+"</select></div>"
      +'<div class="mfield"><label>標題</label><input value="'+esc(c.title)+'" oninput="draftCard(\''+s.key+"',"+idx+',\'title\',this.value)"></div>'
      +'<button type="button" class="mbtn danger small" aria-label="刪除任務卡 '+esc(c.title)+'" onclick="removeDraftCard(\''+s.key+"',"+idx+')">刪除</button></div>'
      +'<div class="row" style="margin-top:8px"><div class="mfield"><label>任務內容</label><textarea oninput="draftCard(\''+s.key+"',"+idx+',\'body\',this.value)">'+esc(c.body)+"</textarea></div></div>"
-     +(c.type==="聾人文化"?'<div class="row" style="margin-top:8px"><div class="mfield"><label>這張卡要回答的課本「問題與討論」題目</label><input value="'+esc(c.discuss||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'discuss\',this.value)"></div></div>':"")
      +'<div class="row" style="margin-top:8px">'
      +'<div class="mfield"><label>手語句子（gloss，可留空）</label><input value="'+esc(c.gloss||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'gloss\',this.value)"></div>'
      +'<div class="mfield"><label>中文翻譯（可留空）</label><input value="'+esc(c.trans||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'trans\',this.value)"></div>'
      +'<div class="mfield"><label>提示（可留空）</label><input value="'+esc(c.hint||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'hint\',this.value)"></div>'
-     +"</div></div>").join("")
+     +"</div></div>")).join("")
    +'<button type="button" class="mbtn ghost small" onclick="addDraftCard(\''+s.key+'\')">＋ 在「'+esc(s.name)+'」新增一張卡</button></div>').join("")
   +"</div>";
 }
@@ -1602,16 +1609,29 @@ function renderScript(){
 /* ---------- 聾人文化總覽 ---------- */
 function renderCulture(){
  $("#cultureGrid").innerHTML=STATIONS.map(s=>{
+  /* 文化任務內容集中在本頁：優先用 deck 裡教師已編輯的文化卡（先以 discuss 對題、再以順序），
+     deck 缺卡時補預設卡，確保每題下方都有任務內容；不再跳回任務卡。 */
   const cc=(deck[s.key]||[]).filter(c=>c.type==="聾人文化");
+  const def=(s.cards||[]).filter(c=>c.type==="聾人文化");
+  const used=new Set();
+  const pick=(q,i)=>{const c=cc.find(x=>!used.has(x)&&x.discuss===q)
+     ||cc.find((x,j)=>j===i&&!used.has(x))
+     ||def.find(x=>!used.has(x)&&x.discuss===q)||def[i]||null;
+    if(c)used.add(c);return c;};
   return '<article class="culture-card" style="'+stStyle(s)+'">'
    +'<span class="from">'+s.emoji+" "+esc(s.unit)+"・"+esc(s.name)+"</span>"
    +"<h3>"+esc(s.cultureTopic)+"</h3><p>"+esc(s.cultureText)+"</p>"
-   +'<div class="qs"><b>問題與討論（每題一張文化任務卡）</b><ol>'
-   +s.cultureQs.map((q,i)=>"<li>"+esc(q)
-     +(cc[i]?'<button type="button" class="qs-card-btn" aria-label="打開討論題 '+(i+1)+" 的文化任務卡 "+esc(cc[i].title)
-        +'" onclick="openCard(\''+s.key+"','"+esc(cc[i].id)+'\')">🌈 用任務卡回答這題：《'+esc(cc[i].title)+"》"
-        +(done.includes(cc[i].id)?" ✓ 已完成":" →")+"</button>":"")
-     +"</li>").join("")
+   +'<div class="qs"><b>問題與討論</b><ol>'
+   +s.cultureQs.map((q,i)=>{const c=pick(q,i);
+     return '<li><p class="culture-q">'+esc(q)+"</p>"
+      +(c?'<div class="culture-task"><p class="culture-task-title">🌈 '+esc(c.title)+"</p>"
+        +(c.body?'<p class="culture-task-body">'+esc(c.body)+"</p>":"")
+        +(c.gloss?'<div class="culture-task-gloss"><p class="g">'+esc(glossSep(c.gloss))+"</p>"
+           +(c.trans?'<p class="t">'+esc(c.trans)+"</p>":"")+"</div>"
+          :(c.trans?'<p class="culture-task-trans">'+esc(c.trans)+"</p>":""))
+        +(c.hint?'<p class="culture-task-hint">💡 '+esc(c.hint)+"</p>":"")
+        +"</div>":"")
+      +"</li>";}).join("")
    +"</ol></div></article>";}).join("");
 }
 function renderAll(){const _st=station();document.body.style.setProperty('--accent',_st.color);document.body.style.setProperty('--c1',_st.soft);renderJourney();renderDeck();renderCulture();}
