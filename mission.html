@@ -1018,6 +1018,67 @@ body.mission nav.pill a,body.mission nav.pill button.proj-btn{display:inline-fle
 }
 main.mwrap{max-width:1080px;padding:0 16px 64px}
 @media (max-width:640px){main.mwrap{padding:0 16px 64px}}
+
+/* 任務卡簡化流程（2027-01-01）：1選站→2抽卡→3完成；五站地圖併入選站列，不再和任務卡分兩處。 */
+html body.mission #journey{display:none!important}
+html body.mission #cards{display:flex;flex-direction:column}
+html body.mission #cards .sec-head{order:0;margin-bottom:8px}
+html body.mission #cards #deck{order:1;margin-top:8px;padding:16px 14px 18px!important}
+html body.mission #cards #deckEditor,html body.mission #cards #editorBox{order:2}
+html body.mission #cards #deckTools{order:3;margin-top:12px!important;justify-content:center!important;opacity:.86}
+html body.mission #cards #deckTools button{font-size:12.5px!important;min-height:32px!important;padding:4px 12px!important}
+html body.mission #cards #deckTools button.deck-save{font-size:14px!important;min-height:36px!important;font-weight:800!important;color:var(--navy,#333876)!important;background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--sc,#7c5cbf) 24%,#fff))!important;border:1px solid color-mix(in srgb,var(--sc,#7c5cbf) 48%,#fff)!important}
+html body.mission #cards .mission-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:760px;margin:0 auto 12px}
+html body.mission #cards .mission-step{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:6px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--sc,#7c5cbf) 34%,#fff);background:rgba(255,255,255,.76);color:var(--slate,#55657c);font-size:15px;font-weight:800;line-height:1.2;text-align:center}
+html body.mission #cards .mission-step b{display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--sc,#7c5cbf) 18%,#fff);color:var(--navy,#333876);font-size:14px}
+html body.mission #cards .mission-step.done{background:color-mix(in srgb,var(--sc,#7c5cbf) 14%,#fff);color:var(--navy,#333876)}
+html body.mission #cards .mission-step.done b{background:color-mix(in srgb,var(--sc,#7c5cbf) 34%,#fff)}
+html body.mission #cards .mission-step.active{background:linear-gradient(135deg,color-mix(in srgb,var(--sc,#7c5cbf) 72%,#333876),color-mix(in srgb,var(--sc,#7c5cbf) 86%,#333876))!important;border-color:color-mix(in srgb,var(--sc,#7c5cbf) 72%,#333876);color:#fff!important;box-shadow:0 6px 16px rgba(76,82,97,.20)}
+html body.mission #cards .mission-step.active b{background:#fff;color:var(--navy,#333876)}
+html body.mission #cards .station-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:920px;margin:0 auto}
+html body.mission #cards button.station-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;height:auto!important;margin:0!important;padding:8px 6px!important;border-radius:18px!important;border:1.5px solid color-mix(in srgb,var(--pick,#7c5cbf) 42%,#fff)!important;background:linear-gradient(150deg,#fff,color-mix(in srgb,var(--pick,#7c5cbf) 13%,#fff))!important;color:var(--navy,#333876)!important;box-shadow:none!important;font-family:var(--sans);line-height:1.25;cursor:pointer}
+html body.mission #cards button.station-pick:hover{background:linear-gradient(150deg,#fff,color-mix(in srgb,var(--pick,#7c5cbf) 22%,#fff))!important;color:var(--navy,#333876)!important}
+html body.mission #cards button.station-pick.active{background:linear-gradient(145deg,color-mix(in srgb,var(--pick,#7c5cbf) 72%,#333876),color-mix(in srgb,var(--pick,#7c5cbf) 88%,#333876))!important;border-color:color-mix(in srgb,var(--pick,#7c5cbf) 72%,#333876)!important;color:#fff!important;box-shadow:0 7px 18px rgba(76,82,97,.22)!important}
+html body.mission #cards .station-pick-name{font-size:15px;font-weight:900;white-space:nowrap}
+html body.mission #cards .station-pick-meta{font-size:12.5px;font-weight:700;opacity:.86;white-space:nowrap}
+html body.mission #cards .deck-progress{display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap;max-width:760px;margin:12px auto 0;text-align:center;color:var(--slate,#55657c);font-size:13.5px;line-height:1.55}
+html body.mission #cards .deck-progress strong{color:var(--navy,#333876);font-size:14.5px;white-space:nowrap}
+html body.mission #cards .deck-status{max-width:640px;margin:12px auto 0;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid color-mix(in srgb,var(--sc,#7c5cbf) 38%,#fff);color:var(--navy,#333876);font-weight:800;text-align:center;line-height:1.45}
+html body.mission #cards .task-card{width:min(640px,100%);max-width:640px;margin:14px auto 0;text-align:center;box-sizing:border-box}
+html body.mission #cards .task-card .body,html body.mission #cards .task-card .hint-line{text-align:left}
+html body.mission #cards .task-card .gloss{text-align:center}
+html body.mission #cards .deck-main-actions{display:grid;grid-template-columns:1fr;gap:10px;width:min(640px,100%);margin:14px auto 0}
+html body.mission #cards .deck-main-actions.two{grid-template-columns:1fr 1fr}
+html body.mission #cards .deck-main-actions button{min-height:54px!important;margin:0!important;padding:10px 14px!important;border-radius:999px!important;font-family:var(--sans);font-size:17px!important;font-weight:900!important;line-height:1.25;cursor:pointer}
+html body.mission #cards .deck-main-actions button.draw-main{background:linear-gradient(135deg,color-mix(in srgb,var(--sc,#7c5cbf) 72%,#333876),color-mix(in srgb,var(--sc,#7c5cbf) 88%,#333876))!important;border:1px solid color-mix(in srgb,var(--sc,#7c5cbf) 72%,#333876)!important;color:#fff!important;box-shadow:0 8px 20px rgba(76,82,97,.24)!important}
+html body.mission #cards .deck-main-actions button.complete-main{background:linear-gradient(135deg,#333876,#4a4f91)!important;border:1px solid #333876!important;color:#fff!important;box-shadow:0 8px 20px rgba(51,56,118,.24)!important}
+html body.mission #cards .deck-main-actions button.draw-main:hover,html body.mission #cards .deck-main-actions button.complete-main:hover{filter:brightness(1.06);color:#fff!important}
+html body.mission #cards .deck-main-actions button.cancel-main{background:rgba(255,255,255,.72)!important;border:1px solid color-mix(in srgb,var(--sc,#7c5cbf) 36%,#fff)!important;color:var(--slate,#55657c)!important;box-shadow:none!important;font-size:15px!important}
+html body.mission #cards .deck-main-actions button:disabled{opacity:.48;cursor:default;box-shadow:none!important}
+html body.mission #cards .deck-display-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:min(640px,100%);margin:12px auto 0;color:var(--slate,#55657c);font-size:13.5px;font-weight:800}
+html body.mission #cards details.card-picker{width:min(640px,100%);margin:10px auto 0;text-align:center}
+html body.mission #cards details.card-picker summary{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:4px 12px;border-radius:999px;color:var(--slate,#55657c);font-size:13px;font-weight:700;cursor:pointer;list-style:none}
+html body.mission #cards details.card-picker summary::-webkit-details-marker{display:none}
+html body.mission #cards details.card-picker summary::after{content:" ▾";font-size:12px}
+html body.mission #cards details.card-picker[open] summary::after{content:" ▴"}
+html body.mission #cards details.card-picker .card-chips{margin-top:8px}
+html body.mission #cards button.station-pick:focus-visible,html body.mission #cards .deck-main-actions button:focus-visible,html body.mission #cards details.card-picker summary:focus-visible{outline:3px solid color-mix(in srgb,var(--sc,#7c5cbf) 55%,#fff);outline-offset:2px}
+html:fullscreen body.mission #cards .task-card,html:-webkit-full-screen body.mission #cards .task-card{width:min(820px,100%);max-width:820px}
+@media(max-width:640px){
+ html body.mission #cards #deck{padding:14px 10px 16px!important}
+ html body.mission #cards .mission-steps{gap:6px}
+ html body.mission #cards .mission-step{min-height:40px;padding:5px 4px;font-size:14px;gap:5px}
+ html body.mission #cards .mission-step b{flex-basis:24px;width:24px;height:24px}
+ html body.mission #cards .station-picker{display:flex;overflow-x:auto;overflow-y:hidden;gap:7px;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+ html body.mission #cards .station-picker{scrollbar-width:thin}
+ html body.mission #cards .station-picker::-webkit-scrollbar{height:4px}
+ html body.mission #cards .station-picker::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--sc,#7c5cbf) 38%,#fff);border-radius:999px}
+ html body.mission #cards button.station-pick{flex:0 0 138px;scroll-snap-align:start}
+ html body.mission #cards .deck-progress{display:block}
+ html body.mission #cards .deck-progress strong{display:block;margin-bottom:2px}
+ html body.mission #cards .deck-main-actions button{font-size:16px!important;padding-left:8px!important;padding-right:8px!important}
+}
+
 </style></head><body class="mission"><div class="unit-topbar"><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid color-mix(in srgb,var(--accent,#7c5cbf) 55%,#fff);border-radius:999px;background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent) 14%,#fff));color:#333876;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:inset 3px 0 0 var(--accent,#7c5cbf),0 3px 10px rgba(85,101,124,.10);position:relative;z-index:50">←回總入口</a><button type="button" class="unit-bgbtn" id="unitBgBtn" aria-label="背景漸層顏色與方向" title="背景顏色／方向" aria-haspopup="menu" aria-expanded="false"><span id="unitBgLabel">🎨背景</span><span class="caret">▼</span></button></div><div class="unit-bgmenu" id="unitBgMenu" role="menu" aria-label="背景漸層顏色與方向"><div class="mgh">背景顏色</div><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="unit"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 22%,#fff),color-mix(in srgb,var(--accent,#7c5cbf) 38%,#fff))"></span>🎨 本單元色系</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="rainbow"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dff7e8,#e3f0fc,#fde8f1,#fdf3d7,#e9e2fb)"></span>🌈 浪漫彩虹</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="mint"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dcf7e8,#fdf6da,#d3ecfb)"></span>🌿 薄荷清晨</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="dream"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#e2ecfd,#e9e2fb,#fde8f1)"></span>💜 藍紫夢境</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="sunset"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#fdf3d7,#fdeeda,#f3eafd)"></span>🌇 奶油暖陽</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="ocean"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dcf7ec,#d9f0fb,#e2ecfd)"></span>🌊 綠藍清新</button><div class="msep"></div><div class="mgh">漸層方向</div><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="auto"><span class="chk">✓</span>🔄 自動流動</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="diag"><span class="chk">✓</span>↘ 左上 → 右下</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="diag2"><span class="chk">✓</span>↙ 右上 → 左下</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="horiz"><span class="chk">✓</span>→ 左 → 右</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="vert"><span class="chk">✓</span>↓ 上 → 下</button><p class="mnote">顏色與方向選好會自動保存，下次打開這個單元還是這個背景（保存在這台裝置，每個單元各自保存）。</p></div>
 <main class="mwrap">
 <header class="mhero">
@@ -1412,10 +1473,31 @@ function openCard(key,cardId){stationKey=key;currentCardId=cardId;flipKey++;rend
  setTimeout(()=>document.getElementById("deck").scrollIntoView({behavior:"smooth",block:"start"}),50);}
 function renderDeck(){
  const s=station(),cards=stationCards(),cur=cards.find(c=>c.id===currentCardId)||null;
+ const isDone=id=>(typeof doneSet==="function"?doneSet().has(id):done.includes(id));
+ const totalOf=key=>(typeof taskCardsOf==="function"?taskCardsOf(key):taskCards(key)).length;
+ const stationDone=key=>(typeof stationComplete==="function"?stationComplete(key):complete(key));
+ const pickFn=(typeof pickCard==="function"?"pickCard":"openChip");
+ const curDone=!!cur&&isDone(cur.id),allDone=STATIONS.every(x=>stationDone(x.key));
+ const activeStep=!cur||curDone?2:3;
+ const steps=[["1","選站"],["2","抽卡"],["3","完成"]].map((x,i)=>{
+  const n=i+1,cls=n===activeStep?" active":((n<activeStep||(n===3&&curDone))?" done":"");
+  return '<span class="mission-step'+cls+'"'+(n===activeStep?' aria-current="step"':"")+'><b>'+(cls===" done"?"✓":x[0])+'</b>'+x[1]+'</span>';
+ }).join("");
+ const stationPicker=STATIONS.map(x=>{
+  const active=x.key===stationKey,completeStation=stationDone(x.key);
+  return '<button type="button" class="station-pick'+(active?" active":"")+'" style="--pick:'+esc(x.color)+';--pick-soft:'+esc(x.soft)+'" aria-pressed="'+active+'" aria-label="第 1 步，選'+esc(x.unit)+" "+esc(x.name)+'，已完成 '+doneCount(x.key)+" / "+totalOf(x.key)+' 張" onclick="selectStation(\''+esc(x.key)+'\')">'
+   +'<span class="station-pick-name">'+(active?"✓ ":x.emoji+" ")+esc(x.name)+'</span>'
+   +'<span class="station-pick-meta">'+esc(x.unit)+"・"+doneCount(x.key)+" / "+totalOf(x.key)+" 張"+(completeStation?"・集滿章":"")+'</span></button>';
+ }).join("");
+ let status="";
+ if(!cards.length)status="這一站目前沒有任務卡，請到下方「編輯任務卡」新增。";
+ else if(allDone)status="🎉 五站全部集滿章！可以再抽一張複習，或重置集章開始新的一課。";
+ else if(stationDone(s.key))status="🏅 這一站集滿章了，請在上方選下一站。";
+ else if(curDone)status="✓ 這張完成了，按「抽下一張」繼續。";
  let cardHtml;
  if(cur){
   cardHtml='<article class="task-card flip" key="'+esc(cur.id)+"-"+flipKey+'">'
-   +(done.includes(cur.id)?'<span class="done-badge">已完成 ✓</span>':"")
+   +(curDone?'<span class="done-badge">已完成 ✓</span>':"")
    +'<span class="card-type">'+esc(cur.type)+"</span>"
    +"<h3>"+esc(cur.title)+"</h3>"
    +'<p class="body">'+esc(cur.body)+"</p>"
@@ -1425,38 +1507,41 @@ function renderDeck(){
    +(cur.hint?'<p class="hint-line">💡 '+esc(cur.hint)+"</p>":"")
    +"</article>";
  }else{
-  cardHtml='<article class="task-card" style="text-align:center"><span class="card-type">準備好了嗎</span>'
-   +"<h3>"+esc(s.name)+"這一站</h3>"
-   +'<p class="body">按下面的「抽一張任務卡」，看看今天要完成什麼任務！</p></article>';
+  cardHtml='<article class="task-card"><span class="card-type">第 2 步</span>'
+   +"<h3>抽一張任務卡</h3>"
+   +'<p class="body" style="text-align:center">按下面的大按鈕抽卡，抽到後照卡片做。</p></article>';
  }
  $("#deck").setAttribute("style",stStyle(s));
  $("#deck").innerHTML=
-  '<div class="deck-meta"><span class="where">'+s.emoji+" "+esc(s.unit)+"・"+esc(s.name)+'</span>'
-  +'<span class="count">已完成 '+doneCount(s.key)+" / "+cards.length+" 張</span></div>"
-  +'<p class="sec-desc" style="margin-top:4px">本站詞彙：'+esc(s.vocab)+"</p>"
+  '<div class="mission-steps" aria-label="任務卡使用步驟：1選站、2抽卡、3完成">'+steps+'</div>'
+  +'<div class="station-picker" role="group" aria-label="第 1 步，選一站">'+stationPicker+'</div>'
+  +'<div class="deck-progress"><strong>這一站已完成 '+doneCount(s.key)+" / "+cards.length+' 張</strong><span>本站詞彙：'+esc(s.vocab)+'</span></div>'
+  +(status?'<p class="deck-status" role="status">'+status+'</p>':"")
   +cardHtml
-  +'<div class="deck-actions"><button type="button" class="mbtn station" onclick="drawCard()">🎴 抽一張任務卡</button>'
-  +(cur?'<button type="button" class="mbtn'+(done.includes(cur.id)?" ghost":"")+'" onclick="toggleDone()">'
-        +(done.includes(cur.id)?"取消完成":"✓ 完成任務，蓋章！")+"</button>":"")
+  +'<div class="deck-main-actions'+(cur?" two":"")+'">'
+  +'<button type="button" class="draw-main" onclick="drawCard()"'+(cards.length?"":" disabled")+'>🎴 '+(!cur?"抽一張任務卡":(curDone?"抽下一張":"再抽一張"))+'</button>'
+  +(cur?'<button type="button" class="'+(curDone?"cancel-main":"complete-main")+'" onclick="toggleDone()">'
+        +(curDone?"取消完成":"✓ 完成任務，蓋章！")+"</button>":"")
   +"</div>"
-  +'<div class="toggle-row">'
+  +'<div class="deck-display-row"><span>顯示</span>'
   +'<button type="button" class="u1-switch" role="switch" aria-checked="'+(!hideTrans)+'" aria-label="中文翻譯顯示開關，目前'+(hideTrans?"隱藏":"顯示")+'" onclick="hideTrans=!hideTrans;renderDeck();renderScript()"><span class="u1-sw-lab">中文</span><span class="u1-sw-track" aria-hidden="true"><span class="u1-sw-knob"></span></span><span class="u1-sw-state">'+(hideTrans?"隱藏":"顯示")+'</span></button>'
   +'<button type="button" class="u1-switch" role="switch" aria-checked="'+(!hideGloss)+'" aria-label="手語句子顯示開關，目前'+(hideGloss?"隱藏":"顯示")+'" onclick="hideGloss=!hideGloss;renderDeck();renderScript()"><span class="u1-sw-lab">手語</span><span class="u1-sw-track" aria-hidden="true"><span class="u1-sw-knob"></span></span><span class="u1-sw-state">'+(hideGloss?"隱藏":"顯示")+'</span></button></div>'
-  +'<div class="card-chips" aria-label="本站全部任務卡">'
-  +cards.map(c=>'<button type="button" class="card-chip'+(c.id===currentCardId?" current":"")+(done.includes(c.id)?" done":"")
-     +'" aria-label="打開任務卡 '+esc(c.title)+'" onclick="pickCard(\''+esc(c.id)+'\')">'
-     +(c.type==="手語表達"?"🤲 ":"🎭 ")+esc(c.title)+"</button>").join("")
-  +"</div>";
+  +(cards.length?'<details class="card-picker"'+(window.__missionPickerOpen?" open":"")+' ontoggle="window.__missionPickerOpen=this.open"><summary>直接選一張（不用抽）</summary>'
+   +'<div class="card-chips" aria-label="本站全部任務卡">'
+   +cards.map(c=>'<button type="button" class="card-chip'+(c.id===currentCardId?" current":"")+(isDone(c.id)?" done":"")
+      +'" aria-label="打開任務卡 '+esc(c.title)+'" onclick="window.__missionPickerOpen=false;'+pickFn+'(\''+esc(c.id)+'\')">'
+      +(c.type==="手語表達"?"🤲 ":"🎭 ")+esc(c.title)+"</button>").join("")
+   +"</div></details>":"");
  $("#deckTools").innerHTML=
-  '<button type="button" class="mbtn ghost small" onclick="resetStamps()">🔄 重置集章（新的一課）</button>'
+  '<button type="button" class="mbtn ghost small" onclick="resetStamps()">🔄 重置集章</button>'
   +'<button type="button" class="mbtn ghost small edit-switch" role="switch" aria-checked="'+(editingDeck?"true":"false")
    +'" aria-label="編輯任務卡開關，目前'+(editingDeck?"編輯中":"未編輯")
    +'" onclick="'+(editingDeck?"cancelEditDeck()":"startEditDeck()")+'">'+editSwitchHtml("編輯任務卡",editingDeck)+'</button>'
   +(editingDeck
-    ?'<button type="button" class="mbtn small" onclick="saveDeckDraft()">💾 保存卡組</button>'
+    ?'<button type="button" class="mbtn small deck-save" onclick="saveDeckDraft()">💾 保存卡組</button>'
      +'<button type="button" class="mbtn danger small" onclick="restoreDefaultDeck()">還原預設卡組</button>'
     :'');
- renderDeckEditor();
+ if(typeof renderDeckEditor==="function")renderDeckEditor();else renderEditor();
 }
 function pickCard(id){currentCardId=id;flipKey++;renderDeck();}
 function drawCard(){
@@ -1481,7 +1566,7 @@ function toggleDone(){
 function resetStamps(){done=[];saveJson(LS_STAMPS,done);drawnIds={};currentCardId=null;
  notice("集章進度已重置，新的一課開始！");renderAll();}
 /* 教師編輯卡組（雲端保存＋教室分流） */
-function startEditDeck(){deckDraft=JSON.parse(JSON.stringify(deck));editingDeck=true;renderDeck();}
+function startEditDeck(){deckDraft=JSON.parse(JSON.stringify(deck));editingDeck=true;renderDeck();const ed=document.querySelector("#deckEditor,#editorBox");if(ed)ed.scrollIntoView({behavior:"smooth",block:"start"});}
 function cancelEditDeck(){editingDeck=false;deckDraft=null;renderDeck();}
 function saveDeckDraft(){if(!deckDraft)return;deck=normDeck(deckDraft,DECK_VER)||defaultDeck();deckDraft=null;editingDeck=false;
  deckDeleted=!deckIsEdited();renderAll();saveDeckCloud("任務卡組");}
