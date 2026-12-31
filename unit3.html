@@ -1167,6 +1167,8 @@ html body .slotimg{max-height:44dvh!important}
 }
 
 /* 綜合活動彈框：圖片下方顯示情境文字（檔案中的字），看圖也看得出答案依據；圖片讓出高度一屏不捲 */
+#slotPop .slotpop-imgtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:6px}
+#slotPop .slotpop-imgtools .imgbtn,#slotPop .slotpop-imgtools button{font-size:13px;padding:5px 12px;border-radius:999px;cursor:pointer}
 #slotPop .slotpop-desc{max-width:min(760px,92vw);margin:10px auto 0;padding:10px 14px;border-radius:14px;background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 10%,#fff));border:1px solid var(--ub,#e3dee9);color:var(--ink,#2f3350);font-size:16.5px;font-weight:700;line-height:1.5;text-align:left;white-space:pre-wrap;box-sizing:border-box}
 html body #slotPop .slotpop-img{max-height:min(42dvh,calc(94dvh - 420px))!important}
 html body #slotPop .slotpop-img img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:100%!important;margin:0!important}
@@ -1605,6 +1607,9 @@ function libIsPracticeExact(e){const p=libState&&libState.practice;return !!(p&&
 function openLibPickerSlot(){const sec=["dialogue1","dialogue2","story"][curSlot]||"story";
  const meta=libPracticeMeta(sec,curQ+1,U.slots[curSlot][0]+"第"+(curQ+1)+"題");
  meta.slot=curSlot;openLibPicker(meta.search,"slot",{practice:meta});}
+function openLibPickerSlotQ(){const sec=["dialogue1","dialogue2","story"][curSlot]||"story";
+ const meta=libPracticeMeta(sec,curQ+1,U.slots[curSlot][0]+"第"+(curQ+1)+"題");
+ meta.slot=curSlot;meta.q=curQ;openLibPicker(meta.search,"slot",{practice:meta});}
 function libScore(e,q,word){const names=e.names||[];
  if(libIsPracticeExact(e))return 0;
  if(word&&names.includes(word))return 1;
@@ -1663,13 +1668,13 @@ async function applyLibPick(){if(!libState||!libState.sel||libState.busy)return;
   }else if(st.mode==="slot"){
    const data=await libImgData(e.id);if(!data)throw new Error("讀不到這張圖片");
    const slotIdx=(st.practice&&typeof st.practice.slot==="number")?st.practice.slot:curSlot;
-   const key=slotKeys[slotIdx];
+   const key=(st.practice&&typeof st.practice.q==="number")?slotQImgKey(slotIdx,st.practice.q):slotKeys[slotIdx];
    const list=slotImgList(key);if(!list.includes(data))list.push(data);
    await libPut("/book"+LIB_BOOK+"unit"+U.n+"Images"+ROOM_SUFFIX+"/"+key+".json",list);
    slotImgs[key]=list;renderSlot(curSlot,true);
    if(typeof paintSlotPop==="function"&&typeof slotPopEl!=="undefined"&&slotPopEl
      &&slotPopEl.classList.contains("open"))paintSlotPop();
-   const m=$("#slotImgMsg");if(m)m.textContent="已從圖庫加入 ✓（本段多張一起顯示）";
+   const m=$("#slotImgMsg");if(m)m.textContent=(st.practice&&typeof st.practice.q==="number")?"已從圖庫加入本題 ✓":"已從圖庫加入 ✓（本段多張一起顯示）";
   }else{
    const w=st.word,raw=await libFetchIndex();
    const target=Object.assign({},raw[e.id]||e);target.id=e.id;
@@ -2398,6 +2403,10 @@ let curSlot=0,curQ=0;const slotKeys=["dialogue-1","dialogue-2","story"];
 function slotImgList(key){const v=slotImgs[key];if(Array.isArray(v))return v.filter(x=>typeof x==="string"&&x);
  if(v&&typeof v==="object")return Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]).filter(x=>typeof x==="string"&&x);
  return v?[v]:[];}
+/* 每題圖片：鍵 dialogue-1-q1/story-q2 等；有本題圖用本題，沒有用本段共用圖 */
+function slotQImgKey(i,j){return slotKeys[i]+"-q"+(j+1);}
+function slotQImgList(i,j){return slotImgList(slotQImgKey(i,j));}
+function slotEffImgList(i,j){const q=slotQImgList(i,j);return q.length?q:slotImgList(slotKeys[i]);}
 async function saveSlotImgList(key,list){await fbPut("/book"+LIB_BOOK+"unit"+U.n+"Images"+ROOM_SUFFIX+"/"+key+".json",list);slotImgs[key]=list;}
 async function deleteSlotImg(k){const key=slotKeys[curSlot],list=slotImgList(key);
  if(k<0||k>=list.length)return;if(!confirm("刪除這一段的第 "+(k+1)+" 張圖片嗎？"))return;
@@ -2524,7 +2533,7 @@ function actPopSteps(){const steps=[];
  return steps;}
 function ensureSlotPop(){if(slotPopEl)return slotPopEl;
  slotPopEl=document.createElement("div");slotPopEl.id="slotPop";
- slotPopEl.innerHTML='<div class="box" role="dialog" aria-label="綜合活動彈窗上課"><button class="x" type="button" aria-label="關閉">✕</button><span class="badge2"></span><div class="popsecs"></div><div class="actpop-card"></div><div class="slotpop-img"></div><div class="slotpop-desc"></div><div class="qa"><div class="q"></div><button type="button" class="slotpop-ansbtn">顯示答案</button><div class="a"></div></div><div class="popnav"><button type="button" class="prev">‹ 上一張</button><span class="popcount"></span><button type="button" class="next">下一張 ›</button></div></div>';
+ slotPopEl.innerHTML='<div class="box" role="dialog" aria-label="綜合活動彈窗上課"><button class="x" type="button" aria-label="關閉">✕</button><span class="badge2"></span><div class="popsecs"></div><div class="actpop-card"></div><div class="slotpop-img"></div><div class="slotpop-imgtools"></div><div class="slotpop-desc"></div><div class="qa"><div class="q"></div><button type="button" class="slotpop-ansbtn">顯示答案</button><div class="a"></div></div><div class="popnav"><button type="button" class="prev">‹ 上一張</button><span class="popcount"></span><button type="button" class="next">下一張 ›</button></div></div>';
  document.body.appendChild(slotPopEl);
  const secs=patList.map((p,i)=>{return {sec:"pat"+i,label:PAT_CN[i]||("句型"+(i+1))};})
   .concat(U.slots.map((s,i)=>{return {sec:"slot"+i,label:s[0]};}));
@@ -2558,15 +2567,19 @@ function paintSlotPop(){const steps=actPopSteps();if(!steps.length)return;
   if(on)b.scrollIntoView({block:"nearest",inline:"nearest"});});
  const card=slotPopEl.querySelector(".actpop-card"),imgWrap=slotPopEl.querySelector(".slotpop-img"),
   desc=slotPopEl.querySelector(".slotpop-desc"),qa=slotPopEl.querySelector(".qa");
- if(step.kind==="slot"){const s=U.slots[step.slot],imgs=slotImgList(slotKeys[step.slot]),q=slotQA(step.slot,step.q);
+ if(step.kind==="slot"){const s=U.slots[step.slot],imgs=slotEffImgList(step.slot,step.q),qImgs=slotQImgList(step.slot,step.q),q=slotQA(step.slot,step.q);
   card.style.display="none";card.classList.remove("has-patimg");
   imgWrap.style.display="";qa.style.display="";
   desc.style.display=s[1]?"":"none";desc.textContent=s[1]||"";
-  imgWrap.innerHTML=imgs.length?'<div style="display:flex;gap:8px;height:100%;width:100%">'+imgs.map((src,k)=>'<figure style="flex:1 1 0;min-width:0;margin:0;display:flex;flex-direction:column"><img src="'+src+'" alt="'+s[0]+'第'+(k+1)+'張" style="position:static!important;flex:1 1 auto;min-height:0;width:100%!important;height:auto!important;object-fit:contain!important">'+(imgs.length>1?'<figcaption style="text-align:center;font-size:14px">圖 '+(k+1)+' / '+imgs.length+'</figcaption>':"")+'</figure>').join("")+'</div>':'<div class="noimg">尚未上傳'+s[0]+'圖片</div>';
+  imgWrap.innerHTML=imgs.length?'<div style="display:flex;gap:8px;height:100%;width:100%">'+imgs.map((src,k)=>'<figure style="flex:1 1 0;min-width:0;margin:0;display:flex;flex-direction:column;position:relative"><img src="'+src+'" alt="'+s[0]+'第'+(k+1)+'張" style="position:static!important;flex:1 1 auto;min-height:0;width:100%!important;height:auto!important;object-fit:contain!important">'+(qImgs.length?'<button type="button" aria-label="刪除本題第'+(k+1)+'張" title="刪除本題這張" onclick="deleteSlotQImg('+k+')" style="position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:1px solid #d8c9e8;background:rgba(255,255,255,.92);cursor:pointer;z-index:2">✕</button>':"")+(imgs.length>1?'<figcaption style="text-align:center;font-size:14px">圖 '+(k+1)+' / '+imgs.length+'</figcaption>':"")+'</figure>').join("")+'</div>':'<div class="noimg">尚未上傳'+s[0]+'圖片</div>';
+  const tools=slotPopEl.querySelector(".slotpop-imgtools");
+  tools.style.display="";tools.innerHTML='<span class="small">'+(qImgs.length?"本題圖片（"+qImgs.length+" 張）":"本段共用圖・本題還沒有自己的圖")+'</span>'
+   +'<label class="imgbtn">新增本題圖片（可多選）<input type="file" accept="image/*" multiple hidden onchange="uploadSlotQImg(this)"></label>'
+   +'<button type="button" onclick="openLibPickerSlotQ()">從雲端圖庫選本題</button><span class="small" id="slotQImgMsg"></span>';
   slotPopEl.querySelector(".q").innerHTML=qaHtml(q.qg,q.qz);
   slotPopEl.querySelector(".a").innerHTML=qaHtml(q.ag,q.az);
  }else{const p=patList[step.pat];
-  card.style.display="block";imgWrap.style.display="none";desc.style.display="none";qa.style.display="none";
+  card.style.display="block";imgWrap.style.display="none";slotPopEl.querySelector(".slotpop-imgtools").style.display="none";desc.style.display="none";qa.style.display="none";
   const e=p.examples[step.ex]||["尚未新增例句",""];
    card.classList.toggle("has-patimg",!!e[2]);
    card.innerHTML='<div class="actpop-kicker">'+slotEsc(step.secLabel)+'・例句 '+(step.ex+1)+' / '+p.examples.length+'</div>'
@@ -2606,6 +2619,18 @@ function compressImg(f,maxPx){return new Promise((res,rej)=>{const url=URL.creat
  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("讀不到這張圖片"));};im.src=url;});}
 async function fbPut(path,val){const r=await fetch(FB+path,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(val)});
  if(!r.ok)throw new Error("雲端儲存失敗（"+r.status+"）");return r.json();}
+async function uploadSlotQImg(inp){const files=[...inp.files];inp.value="";if(!files.length)return;
+ const key=slotQImgKey(curSlot,curQ),msg=$("#slotQImgMsg");if(msg)msg.textContent="上傳中…（"+files.length+" 張）";
+ try{const list=slotQImgList(curSlot,curQ);
+  for(const f of files){const data=await compressImg(f,1200);if(!list.includes(data))list.push(data);}
+  await saveSlotImgList(key,list);renderSlot(curSlot,true);paintSlotPop();
+  const m2=$("#slotQImgMsg");if(m2)m2.textContent="已存到雲端 ✓ 本題共 "+list.length+" 張";
+ }catch(e){const m2=$("#slotQImgMsg");if(m2)m2.textContent="失敗："+e.message+"，請再試一次";}}
+async function deleteSlotQImg(k){const list=slotQImgList(curSlot,curQ);
+ if(k<0||k>=list.length)return;if(!confirm("刪除本題第 "+(k+1)+" 張圖片嗎？"))return;
+ list.splice(k,1);try{await saveSlotImgList(slotQImgKey(curSlot,curQ),list);renderSlot(curSlot,true);paintSlotPop();
+  const m=$("#slotQImgMsg");if(m)m.textContent=list.length?("已刪除，本題剩 "+list.length+" 張 ✓"):"本題圖已刪完，回到本段共用圖 ✓";}
+ catch(e){const m=$("#slotQImgMsg");if(m)m.textContent="刪除失敗："+e.message;}}
 async function uploadSlotImg(inp){const files=[...inp.files];inp.value="";if(!files.length)return;
  const key=slotKeys[curSlot],msg=$("#slotImgMsg");if(msg)msg.textContent="上傳中…（"+files.length+" 張）";
  try{const list=slotImgList(key);
