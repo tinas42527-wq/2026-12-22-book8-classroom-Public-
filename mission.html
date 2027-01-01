@@ -1755,11 +1755,13 @@ function renderDeckEditor(){
  const textArea=(val,oninput)=>'<textarea oninput="'+oninput+'">'+esc(val||"")+"</textarea>";
  const cardHtml=(s,c,idx)=>{
   const dc=(f)=>"draftCard('"+s.key+"',"+idx+",'"+f+"',this.value)";
+  /* 情境任務（題目）不提供 gloss/trans 編輯欄；既有值保留不刪，顯示時仍併入參考答案。
+     手語表達（參考答案）與聾人文化卡保留這兩欄。 */
   const labels=c.type==="手語表達"
    ?{title:"答案標題",body:"注意事項",gloss:"手語語序（gloss）",trans:"中文",hint:"提示（可留空）"}
    :c.type==="聾人文化"
    ?{title:"文化任務標題",body:"文化任務內容",gloss:"手語語序（gloss，可留空）",trans:"中文（可留空）",hint:"提示（可留空）"}
-   :{title:"題目標題",body:"題目內容",gloss:"手語語序（可留空，併入參考答案）",trans:"中文（可留空）",hint:"提示 hint（可留空）"};
+   :{title:"題目標題",body:"題目內容",hint:"提示 hint（可留空）"};
   return '<div class="edit-card"><div class="row">'
    +'<div class="mfield" style="flex:0 1 170px"><label>卡片類型</label><select onchange="'+dc("type")+'">'
    +[["情境任務","情境任務（題目）"],["手語表達","手語表達（參考答案）"],["聾人文化","聾人文化（文化任務）"]]
@@ -1771,8 +1773,9 @@ function renderDeckEditor(){
    +(c.type==="聾人文化"?'<div class="row" style="margin-top:8px">'
      +field("對應討論題（可留空，留空依順序配對）",textIn(c.discuss,dc("discuss")))+"</div>":"")
    +'<div class="row" style="margin-top:8px">'
-   +field(labels.gloss,textIn(c.gloss,dc("gloss")))
-   +field(labels.trans,textIn(c.trans,dc("trans")))
+   +(c.type==="情境任務"?""
+     :field(labels.gloss,textIn(c.gloss,dc("gloss")))
+     +field(labels.trans,textIn(c.trans,dc("trans"))))
    +field(labels.hint,textIn(c.hint,dc("hint")))
    +"</div></div>";};
  const group=(s,type,heading,addLabel,cls,note)=>{
