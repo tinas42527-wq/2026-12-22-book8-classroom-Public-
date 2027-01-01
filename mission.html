@@ -821,7 +821,21 @@ html body.mission .culture-pager-btn{border:1.5px solid color-mix(in srgb,var(--
 html body.mission .culture-pager-btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
 html body.mission .culture-pos{font-weight:800;color:var(--navy,#333876);font-size:14px;white-space:nowrap}
 html body.mission .culture-q{font-weight:800;color:var(--navy,#333876)}
-html body.mission .meditor-savebar{position:sticky;top:8px;z-index:6;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.95);border:1px solid var(--ub,#e6dbfa);border-radius:14px;padding:8px 10px;margin:0 0 12px;box-shadow:0 4px 14px rgba(85,101,124,.12)}
+/* 編輯任務卡：五站目錄選站、一次只編一站；題目/答案分區；保存/取消底部固定列 */
+html body.mission .meditor-dir{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:4px 0 12px;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+html body.mission .meditor-dir .station-tab{flex:0 0 auto}
+html body.mission .meditor-dir .station-tab.active{background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 80%,#333876),var(--sc))!important;border-color:color-mix(in srgb,var(--sc) 80%,#333876)!important;color:#fff!important;font-weight:900!important;box-shadow:inset 0 -3px 0 rgba(255,255,255,.55),0 4px 14px rgba(85,101,124,.28)!important}
+html body.mission .meditor-sec{border:1px solid color-mix(in srgb,var(--sc,#7c5cbf) 34%,#fff);border-radius:16px;padding:12px;margin-top:14px;background:rgba(255,255,255,.55);min-width:0}
+html body.mission .meditor-sec>h4{margin:0 0 4px;font-size:16px}
+html body.mission .meditor-sec .sec-note{color:#6b7387;font-size:13px;line-height:1.7;margin:0 0 10px}
+html body.mission .meditor-sec-meta{border-left:6px solid color-mix(in srgb,var(--sc,#7c5cbf) 38%,#fff)}
+html body.mission .meditor-sec-q{border-left:6px solid var(--sc,#7c5cbf);background:linear-gradient(140deg,#ffffff,var(--sc-soft,#efe9fb))}
+html body.mission .meditor-sec-a{border-left:6px solid color-mix(in srgb,var(--sc,#7c5cbf) 62%,#333876);background:linear-gradient(140deg,var(--sc-soft,#efe9fb),color-mix(in srgb,var(--sc,#7c5cbf) 26%,#fff))}
+html body.mission .meditor-sec-culture{border-left:6px solid color-mix(in srgb,var(--sc,#7c5cbf) 52%,#fff)}
+html body.mission .meditor-savebar{position:sticky;bottom:8px;z-index:6;display:flex;gap:8px;flex-wrap:nowrap;align-items:center;background:rgba(255,255,255,.96);border:1px solid var(--ub,#e6dbfa);border-radius:16px;padding:8px;margin:16px 0 0;box-shadow:0 -4px 18px rgba(85,101,124,.18)}
+html body.mission #cards .meditor .meditor-savebar button.mbtn{height:44px!important;min-height:44px!important;font-size:14px!important;font-weight:800!important;padding:8px 14px!important;white-space:nowrap}
+html body.mission .meditor-savebar .deck-save{flex:1 1 auto;color:#fff!important;background:linear-gradient(135deg,color-mix(in srgb,var(--sc,#7c5cbf) 82%,#333876),var(--sc,#7c5cbf))!important;border:1px solid color-mix(in srgb,var(--sc,#7c5cbf) 82%,#333876)!important}
+@media(max-width:640px){html body.mission .meditor-savebar{gap:6px;padding:7px}html body.mission #cards .meditor .meditor-savebar button.mbtn{font-size:13.5px!important;padding:8px 10px!important}}
 html body.mission .meditor h4{font-size:15px;margin:14px 0 8px;color:var(--navy,#333876)}
 html body.mission .meditor .mfield{min-width:0}
 html body.mission .empty-note{color:#6b7387;font-size:14px;line-height:1.7;margin:8px 0}
@@ -1544,7 +1558,7 @@ const LS_STAMPS="book8-mission-stamps"+ROOM_SUFFIX;
   const m=k.match(/^(\d+)-(\d+)$/);
   if(m&&STATIONS[+m[1]]&&STATIONS[+m[1]].cards[+m[2]])done.push(STATIONS[+m[1]].cards[+m[2]].id);});})();
 let stationKey="s1",cultureKey="s1",currentCardId=null,drawnIds={},hideTrans=false,hideGloss=false,flipKey=0,showAnswer=false;
-let editingDeck=false,deckDraft=null,deckDraftMeta=null;
+let editingDeck=false,deckDraft=null,deckDraftMeta=null,deckEditStation=null; /* 編輯器目前選的站（目錄選站，一次只編一站；切站草稿留在 deckDraft） */
 const station=()=>STATIONS.find(s=>s.key===stationKey)||STATIONS[0];
 /* 情境任務=題目、手語表達=參考答案、聾人文化集中別頁（文化卡只留在 deck 儲存，
    保留教師已編輯內容、雲端 deck 格式不變；文化內容在「聾人文化」頁展開）。
@@ -1689,12 +1703,19 @@ function resetStamps(){done=[];saveJson(LS_STAMPS,done);drawnIds={};currentCardI
  notice("集章進度已重置，新的一課開始！");renderAll();}
 /* 教師編輯卡組（雲端保存＋教室分流） */
 function startEditDeck(anchorId){deckDraft=JSON.parse(JSON.stringify(deck));
- deckDraftMeta=JSON.parse(JSON.stringify(stationMeta));editingDeck=true;renderDeck();renderCulture();
+ deckDraftMeta=JSON.parse(JSON.stringify(stationMeta));editingDeck=true;
+ deckEditStation=(anchorId&&anchorId.indexOf("cultureEdit-")===0)?anchorId.slice(12):stationKey;
+ renderDeck();renderCulture();
  const ed=anchorId?document.getElementById(anchorId):document.querySelector("#deckEditor,#editorBox");
  if(ed)ed.scrollIntoView({behavior:"smooth",block:"start"});}
 function toggleCultureEdit(){if(editingDeck){cancelEditDeck();return;}
  startEditDeck("cultureEdit-"+cultureKey);}
 function cancelEditDeck(){editingDeck=false;deckDraft=null;deckDraftMeta=null;renderDeck();renderCulture();}
+/* 編輯器目錄選站：只換顯示的站，未保存草稿全留在 deckDraft/deckDraftMeta，不弄丟 */
+function setDeckEditStation(key){if(!editingDeck||!STATIONS.some(s=>s.key===key))return;
+ deckEditStation=key;renderDeckEditor();
+ const ed=document.querySelector("#deckEditor .meditor");
+ if(ed)ed.scrollIntoView({block:"start"});}
 function saveDeckDraft(){if(!deckDraft)return;deck=normDeck(deckDraft,DECK_VER)||defaultDeck();
  applyMeta(deckDraftMeta);deckDraft=null;deckDraftMeta=null;editingDeck=false;
  deckDeleted=!deckIsEdited();renderAll();saveDeckCloud("任務卡與站別文字");}
@@ -1714,7 +1735,13 @@ function addDraftCard(key,type){if(!deckDraft[key])deckDraft[key]=[];
  const el=document.querySelector('[data-draft-title="'+base.id+'"]');
  if(el){el.scrollIntoView({block:"center"});el.focus();el.select();}}
 function removeDraftCard(key,idx){deckDraft[key].splice(idx,1);renderDeckEditor();}
-function draftMeta(key,field,val){if(deckDraftMeta&&deckDraftMeta[key])deckDraftMeta[key][field]=val;}
+function draftMeta(key,field,val){if(deckDraftMeta&&deckDraftMeta[key]){deckDraftMeta[key][field]=val;
+ if(field==="name"||field==="emoji"||field==="unit"){const m=deckDraftMeta[key];
+  const b=document.querySelector('[data-meditor-dir="'+key+'"]');
+  if(b){const i=STATIONS.findIndex(x=>x.key===key);
+   b.textContent=(key===deckEditStation?"✓ ":"")+(m.emoji?m.emoji+" ":"")+"第"+(i+1)+"站 "+(m.name||"（未命名站）");}
+  const h=document.querySelector("[data-meditor-heading]");
+  if(h&&key===deckEditStation)h.textContent=(m.emoji?m.emoji+" ":"")+m.unit+"・"+(m.name||"（未命名站）");}}}
 function draftCultureQ(key,idx,val){if(deckDraftMeta&&deckDraftMeta[key])deckDraftMeta[key].cultureQs[idx]=val;}
 function addCultureQ(key){deckDraftMeta[key].cultureQs.push("");renderDeckEditor();
  const el=document.querySelector('[data-culture-q="'+key+'-'+(deckDraftMeta[key].cultureQs.length-1)+'"]');
@@ -1748,47 +1775,59 @@ function renderDeckEditor(){
    +field(labels.trans,textIn(c.trans,dc("trans")))
    +field(labels.hint,textIn(c.hint,dc("hint")))
    +"</div></div>";};
- const group=(s,type,heading,addLabel)=>{
+ const group=(s,type,heading,addLabel,cls,note)=>{
   const items=(deckDraft[s.key]||[]).map((c,idx)=>({c,idx})).filter(x=>x.c.type===type);
-  return "<h4>"+heading+"（"+items.length+"）</h4>"
+  const inner="<h4>"+heading+"（"+items.length+"）</h4>"
+   +(note?'<p class="sec-note">'+note+"</p>":"")
    +(items.length?items.map(x=>cardHtml(s,x.c,x.idx)).join("")
      :'<p class="empty-note">目前 0 項，已全部刪除；按下方按鈕新增，或還原預設救回。</p>')
-   +'<button type="button" class="mbtn ghost small" onclick="addDraftCard(\''+s.key+"','"+type+"')\">＋ "+addLabel+"</button>";};
- box.innerHTML='<div class="meditor"><h3>✏️ 編輯任務卡、站名、詞彙與聾人文化</h3>'
-  +'<div class="meditor-savebar"><button type="button" class="mbtn small deck-save" onclick="saveDeckDraft()">💾 保存全部文字</button>'
+   +'<button type="button" class="mbtn ghost small" onclick="addDraftCard(\''+s.key+"','"+type+"')\">＋ "+addLabel+"</button>";
+  return cls?'<div class="meditor-sec '+cls+'">'+inner+"</div>":inner;};
+ const s=STATIONS.find(x=>x.key===deckEditStation)||STATIONS.find(x=>x.key===stationKey)||STATIONS[0];
+ deckEditStation=s.key;
+ const m=deckDraftMeta[s.key];
+ const nQ=(deckDraft[s.key]||[]).filter(c=>c.type==="情境任務").length;
+ const nA=(deckDraft[s.key]||[]).filter(c=>c.type==="手語表達").length;
+ const nC=(deckDraft[s.key]||[]).filter(c=>c.type==="聾人文化").length;
+ const dir=STATIONS.map((x,i)=>{const xm=deckDraftMeta[x.key]||x;
+  return '<button type="button" role="tab" aria-selected="'+(x.key===s.key)+'" data-meditor-dir="'+x.key
+   +'" class="station-tab'+(x.key===s.key?" active":"")+'" style="'+stStyle(x)
+   +'" onclick="setDeckEditStation(\''+x.key+'\')">'
+   +(x.key===s.key?"✓ ":"")+(xm.emoji?esc(xm.emoji)+" ":"")+"第"+(i+1)+"站 "+esc(xm.name||"（未命名站）")+"</button>";}).join("");
+ box.innerHTML='<div class="meditor" style="'+stStyle(s)+'"><h3>✏️ 編輯任務卡、站名、詞彙與聾人文化</h3>'
+  +'<p class="note">先從目錄選一站，一次只編一站；切站不會弄丟還沒保存的修改。全部改完按最下方「保存全部文字」才會寫入雲端，按「取消」則不保存。情境任務是題目：抽題、計數、集章只算情境任務（每站預設 8 題）。手語表達是參考答案：預設隱藏，學生答不出按「顯示參考答案」才看得到。站名、單元、圖示、本站詞彙與聾人文化都在本站裡改，全部可以刪到空（清空文字或按刪除）。</p>'
+  +'<div class="meditor-dir station-tabs" role="tablist" aria-label="編輯任務卡選站（五站目錄）">'+dir+"</div>"
+  +'<div data-meditor-station="'+s.key+'"><h3 data-meditor-heading style="font-size:16px">'
+  +esc(m.emoji)+" "+esc(m.unit)+"・"+esc(m.name||"（未命名站）")+"</h3>"
+  +'<p class="note">情境題 '+nQ+" 題・參考答案 "+nA+" 句・文化任務 "+nC+" 項・討論題 "+m.cultureQs.length+" 題</p>"
+  +'<div class="meditor-sec meditor-sec-meta"><h4>本站基本資料</h4>'
+  +'<p class="sec-note">站名、單元、圖示與本站詞彙。</p>'
+  +'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">'
+  +field("站名",textIn(m.name,"draftMeta('"+s.key+"','name',this.value)"))
+  +field("單元",textIn(m.unit,"draftMeta('"+s.key+"','unit',this.value)"))
+  +field("圖示（emoji）",textIn(m.emoji,"draftMeta('"+s.key+"','emoji',this.value)"))
+  +"</div>"
+  +'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+  +field("本站詞彙",textArea(m.vocab,"draftMeta('"+s.key+"','vocab',this.value)"))+"</div></div>"
+  +group(s,"情境任務","🎭 情境題（題目）","新增情境題","meditor-sec-q","學生抽到、看到的題目；抽題、計數、集章只算這一區。")
+  +group(s,"手語表達","🖐️ 手語表達（參考答案）","新增參考答案","meditor-sec-a","預設隱藏的參考答案；學生答不出、按「顯示參考答案」才看得到。")
+  +'<div class="meditor-sec meditor-sec-culture" id="cultureEdit-'+s.key+'"><h4>聾人文化（討論題 '+m.cultureQs.length+" 題・文化任務 "+nC+" 項）</h4>"
+  +'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">'
+  +field("文化主題",textIn(m.cultureTopic,"draftMeta('"+s.key+"','cultureTopic',this.value)"))+"</div>"
+  +'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+  +field("文化說明",textArea(m.cultureText,"draftMeta('"+s.key+"','cultureText',this.value)"))+"</div>"
+  +(m.cultureQs.length?m.cultureQs.map((q,qi)=>'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:flex-end">'
+    +field("討論題 "+(qi+1),textIn(q,"draftCultureQ('"+s.key+"',"+qi+",this.value)",
+      ' data-culture-q="'+s.key+"-"+qi+'"'))
+    +'<button type="button" class="mbtn danger small" aria-label="刪除討論題 '+(qi+1)
+    +'" onclick="removeCultureQ(\''+s.key+"',"+qi+')">刪除</button></div>').join("")
+    :'<p class="empty-note">討論題目前 0 題，已全部刪除；按下方按鈕新增，或還原預設救回。</p>')
+  +'<button type="button" class="mbtn ghost small" style="margin-top:8px" onclick="addCultureQ(\''+s.key+"')\">＋ 新增討論題</button>"
+  +group(s,"聾人文化","文化任務內容","新增文化任務")
+  +"</div></div>"
+  +'<div class="meditor-savebar"><button type="button" class="mbtn ghost small deck-cancel" onclick="cancelEditDeck()">取消</button>'
   +'<button type="button" class="mbtn danger small" onclick="restoreDefaultDeck()">還原預設</button>'
-  +'<span class="small">改完按保存才會寫入雲端；關閉開關不保存。</span></div>'
-  +'<p class="note">每一站的站名、單元、圖示、本站詞彙、情境題（題目）、手語表達（參考答案）、聾人文化主題／說明／討論題／文化任務，全部可以在這裡改，也可以刪到空（清空文字或按刪除）。情境任務是題目：抽題、計數、集章只算情境任務（每站預設 8 題）。手語表達是參考答案：預設隱藏，學生答不出按「顯示參考答案」才看得到。聾人文化集中顯示在下方「聾人文化」區，一次一站。</p>'
-  +STATIONS.map(s=>{const m=deckDraftMeta[s.key];
-   const nQ=(deckDraft[s.key]||[]).filter(c=>c.type==="情境任務").length;
-   const nA=(deckDraft[s.key]||[]).filter(c=>c.type==="手語表達").length;
-   const nC=(deckDraft[s.key]||[]).filter(c=>c.type==="聾人文化").length;
-   return '<div style="margin-bottom:22px"><h3 style="font-size:16px">'
-    +esc(m.emoji)+" "+esc(m.unit)+"・"+esc(m.name||"（未命名站）")+"</h3>"
-    +'<p class="note">情境題 '+nQ+" 題・參考答案 "+nA+" 句・文化任務 "+nC+" 項・討論題 "+m.cultureQs.length+" 題</p>"
-    +'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">'
-    +field("站名",textIn(m.name,"draftMeta('"+s.key+"','name',this.value)"))
-    +field("單元",textIn(m.unit,"draftMeta('"+s.key+"','unit',this.value)"))
-    +field("圖示（emoji）",textIn(m.emoji,"draftMeta('"+s.key+"','emoji',this.value)"))
-    +"</div>"
-    +'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
-    +field("本站詞彙",textArea(m.vocab,"draftMeta('"+s.key+"','vocab',this.value)"))+"</div>"
-    +group(s,"情境任務","情境題（題目）","新增情境題")
-    +group(s,"手語表達","手語表達（參考答案）","新增參考答案")
-    +'<div id="cultureEdit-'+s.key+'"><h4>聾人文化（討論題 '+m.cultureQs.length+" 題・文化任務 "+nC+" 項）</h4>"
-    +'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">'
-    +field("文化主題",textIn(m.cultureTopic,"draftMeta('"+s.key+"','cultureTopic',this.value)"))+"</div>"
-    +'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
-    +field("文化說明",textArea(m.cultureText,"draftMeta('"+s.key+"','cultureText',this.value)"))+"</div>"
-    +(m.cultureQs.length?m.cultureQs.map((q,qi)=>'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:flex-end">'
-      +field("討論題 "+(qi+1),textIn(q,"draftCultureQ('"+s.key+"',"+qi+",this.value)",
-        ' data-culture-q="'+s.key+"-"+qi+'"'))
-      +'<button type="button" class="mbtn danger small" aria-label="刪除討論題 '+(qi+1)
-      +'" onclick="removeCultureQ(\''+s.key+"',"+qi+')">刪除</button></div>').join("")
-      :'<p class="empty-note">討論題目前 0 題，已全部刪除；按下方按鈕新增，或還原預設救回。</p>')
-    +'<button type="button" class="mbtn ghost small" style="margin-top:8px" onclick="addCultureQ(\''+s.key+"')\">＋ 新增討論題</button>"
-    +group(s,"聾人文化","文化任務內容","新增文化任務")
-    +"</div></div>";}).join("")
+  +'<button type="button" class="mbtn small deck-save" onclick="saveDeckDraft()">💾 保存全部文字</button></div>'
   +"</div>";
 }
 /* ---------- 綜合大挑戰劇本 ---------- */
