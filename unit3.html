@@ -4365,20 +4365,25 @@ document.addEventListener("webkitfullscreenchange",sync);
 sync();})();
 </script>
 <style>
-#orderList{margin:12px 0;border:1.5px solid var(--line);border-radius:16px;background:rgba(255,255,255,.75);padding:10px 12px}
-#orderList .olhead{font-weight:900;color:var(--dark);margin:2px 0 8px}
-.olrow{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border-radius:12px;margin:0 0 6px;padding:8px 10px;background:#fff;box-sizing:border-box}
-.olmainbtn{flex:1;min-width:0;display:flex;gap:8px;align-items:flex-start;text-align:left;border:0;background:transparent;margin:0;padding:0;border-radius:8px}
-.olrow .oledit{flex:0 0 auto;margin:0;padding:5px 12px;font-size:14px}
+#orderList{margin:16px 0;border:1.5px solid var(--line);border-radius:16px;background:rgba(255,255,255,.75);padding:16px}
+#orderList .olhead{font-weight:900;color:var(--dark);margin:4px 0 12px;line-height:1.6}
+.olrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border-radius:14px;margin:0 0 10px;padding:14px 16px;background:#fff;box-sizing:border-box}
+#orderList .olmainbtn{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;border:0!important;background:transparent!important;box-shadow:none!important;margin:0;padding:4px 2px!important;border-radius:10px;height:auto!important;min-height:0!important;font-size:16px!important;white-space:normal}
+#orderList .olmainbtn:hover{background:transparent!important}
+#orderList .olrow .oledit{flex:0 0 auto;margin:0;padding:7px 14px!important;font-size:14px!important;height:auto!important;min-height:36px!important}
 .olrow.cur{background:var(--c1);box-shadow:inset 0 0 0 1.5px var(--ac)}
 .olrow.gone{opacity:.55}
 .olnum{flex:0 0 auto;font-weight:900;color:var(--dark);min-width:2.2em}
 .olmain{flex:1;min-width:0}
-.olzh{font-weight:800;color:var(--dark);overflow-wrap:anywhere}
-.olgloss{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.olzh{font-weight:800;color:var(--dark);overflow-wrap:anywhere;line-height:1.6;white-space:normal}
+.olgloss{display:block;margin-top:5px;font-size:14px;color:var(--muted);overflow-wrap:anywhere;line-height:1.6;white-space:normal}
 .olbadge{flex:0 0 auto;font-size:12px;font-weight:900;border-radius:999px;padding:2px 8px;background:#fde68a;color:#7c4a03}
 .olbadge.sim{background:var(--c1);color:var(--dark)}
 .olbadge.goneb{background:#e5e7eb;color:#555}
+.olgroup{font-weight:900;color:var(--dark);font-size:14px;margin:14px 0 8px}
+.olrow.ingroup{box-shadow:inset 4px 0 0 var(--ac)}
+.olrow.ingroup.cur{box-shadow:inset 4px 0 0 var(--ac),inset 0 0 0 1.5px var(--ac)}
+@media(max-width:640px){#orderList{padding:12px}.olrow{gap:8px;padding:12px}#orderList .olmainbtn{gap:8px}.olnum{min-width:1.4em}.olbadge{padding:2px 6px}#orderList .olrow .oledit{padding:7px 10px!important}}
 </style>
 <script>
 /* 全部題目列表：一次看完找相似／重複，點一列跳到該題 */
@@ -4391,23 +4396,40 @@ function olSim(a,b){var A={},B={},inter=0,uni=0;a.toks.forEach(function(t){A[t]=
  Object.keys(B).forEach(function(t){if(!(t in A))uni+=B[t];});
  return uni?inter/uni:0;}
 function renderOrderList(){var box=document.getElementById("orderList");if(!box)return;
- var alive=olAlive(),dup={},sim={},groups={};
+ var alive=olAlive(),dup={},sim={},groups={},adj={};
  alive.forEach(function(i){var k=olNormZh(QUESTIONS[i].zh)+"|"+QUESTIONS[i].toks.join(" ");
-  (groups[k]=groups[k]||[]).push(i);});
+  (groups[k]=groups[k]||[]).push(i);adj[i]=[];});
  var dupGroups=0;
  Object.keys(groups).forEach(function(k){if(groups[k].length>1){dupGroups++;groups[k].forEach(function(i){dup[i]=1;});}});
- alive.forEach(function(i,x){alive.forEach(function(j,y){if(y<=x||dup[i]&&dup[j])return;
-  if(olNormZh(QUESTIONS[i].zh)===olNormZh(QUESTIONS[j].zh)||olSim(QUESTIONS[i],QUESTIONS[j])>=0.6){sim[i]=1;sim[j]=1;}});});
+ alive.forEach(function(i,x){alive.forEach(function(j,y){if(y<=x)return;
+  var same=olNormZh(QUESTIONS[i].zh)===olNormZh(QUESTIONS[j].zh),like=same||olSim(QUESTIONS[i],QUESTIONS[j])>=0.6;
+  if(like){adj[i].push(j);adj[j].push(i);
+   if(!(dup[i]&&dup[j])){sim[i]=1;sim[j]=1;}}});});
  var simCount=Object.keys(sim).length;
- var h='<div class="olhead">全部題目（'+alive.length+' 題）'+(dupGroups?'・完全重複 '+dupGroups+' 組':'')+(simCount?'・很像 '+simCount+' 題':'')+'・點一列跳到該題・按「編輯」直接修正答案</div>';
- h+=alive.map(function(i,pos){var q=QUESTIONS[i];
-  return '<div class="olrow'+(i===qi?' cur':'')+'"><button type="button" class="olmainbtn" onclick="jumpOrderQ('+i+')">'
+ /* 很像／重複的題目用關係圖分組，放一起方便比較編輯 */
+ var seen={},comps=[];
+ alive.forEach(function(i){if(seen[i])return;var comp=[],stack=[i];seen[i]=1;
+  while(stack.length){var n=stack.pop();comp.push(n);
+   adj[n].forEach(function(m){if(!seen[m]){seen[m]=1;stack.push(m);}});}
+  comp.sort(function(a,b){return alive.indexOf(a)-alive.indexOf(b);});comps.push(comp);});
+ var grouped=comps.filter(function(c){return c.length>1;});
+ var singles=comps.filter(function(c){return c.length===1;}).map(function(c){return c[0];});
+ function rowHtml(i,ingroup){var q=QUESTIONS[i],pos=alive.indexOf(i);
+  return '<div class="olrow'+(ingroup?' ingroup':'')+(i===qi?' cur':'')+'"><button type="button" class="olmainbtn" onclick="jumpOrderQ('+i+')">'
    +'<span class="olnum">'+(pos+1)+'</span><span class="olmain"><span class="olzh">'+escHtml(q.zh)+'</span>'
    +(validQ(orderEdited[i])?' <span class="olbadge sim">已修改</span>':'')
    +'<br><span class="olgloss">'+escHtml(glossSep(q.toks.join(" ")))+'</span></span>'
    +(dup[i]?'<span class="olbadge">重複</span>':(sim[i]?'<span class="olbadge sim">很像</span>':''))
    +(i===qi?'<span class="olbadge sim">目前</span>':'')+'</button>'
-   +'<button type="button" class="oledit" onclick="editOrderFromList('+i+')">編輯</button></div>';}).join("");
+   +'<button type="button" class="oledit" onclick="editOrderFromList('+i+')">編輯</button></div>';}
+ var h='<div class="olhead">全部題目（'+alive.length+' 題）'+(dupGroups?'・完全重複 '+dupGroups+' 組':'')+(simCount?'・很像 '+simCount+' 題':'')+(grouped.length?'・很像的已放一起':'')+'・點一列跳到該題・按「編輯」直接修正答案</div>';
+ if(grouped.length){
+  h+='<div class="olhead">🔎 很像／重複的題目（放一起方便比較編輯）</div>';
+  grouped.forEach(function(comp,gi){
+   h+='<div class="olgroup">第 '+(gi+1)+' 組（'+comp.length+' 題）</div>'
+    +comp.map(function(i){return rowHtml(i,true);}).join("");});
+  if(singles.length)h+='<div class="olhead">其他題目</div>';}
+ h+=singles.map(function(i){return rowHtml(i,false);}).join("");
  var gone=DEFAULT_QUESTIONS.map(function(_,i){return i;}).filter(function(i){return olGone(i);});
  if(gone.length)h+='<div class="olhead">已刪除（'+gone.length+' 題）</div>'+gone.map(function(i){
   return '<div class="olrow gone"><span class="olnum">—</span><span class="olmain"><span class="olzh">'+escHtml(QUESTIONS[i].zh)+'</span><br><span class="olgloss">'+escHtml(glossSep(QUESTIONS[i].toks.join(" ")))+'</span></span><span class="olbadge goneb">已刪除</span></div>';}).join("");
@@ -4439,8 +4461,19 @@ function editOrderFromList(i){jumpOrderQ(i);
  var zh=document.getElementById("ordZh");if(zh)zh.focus({preventScroll:true});}
 (function(){var _rq=renderQ;renderQ=function(){_rq();if(orderListOpen)renderOrderList();};})();
 </script>
-<!--ordpop-v7 語序編輯：「✏️ 編輯答案」一般按鈕點按，編輯框以彈窗出現（第7-10冊統一）-->
+<!--ordpop-v7 語序編輯：「✏️ 編輯答案」一般按鈕點按，編輯框以彈窗出現；正確語序拖曳排序（第7-10冊以第9冊為模板）-->
 <style>
+#orderEdit .ordtok{gap:4px;padding:4px 6px 4px 2px}
+#orderEdit .ordtok input{min-width:0}
+.orddrag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:19px;line-height:1;color:var(--muted);padding:9px 7px;border-radius:999px}
+.orddrag:active{cursor:grabbing}
+.orddrag:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+#orderEdit .ordtok.dragging{opacity:.35}
+#orderEdit .ordtok.dropbefore{box-shadow:-4px 0 0 0 var(--ac)}
+#orderEdit .ordtok.dropafter{box-shadow:4px 0 0 0 var(--ac)}
+.ordghost{position:fixed;z-index:1500;pointer-events:none;opacity:.92;box-shadow:0 8px 22px rgba(30,27,75,.3);margin:0}
+.ordpreview{font-weight:800;color:var(--dark);margin:6px 0 2px;overflow-wrap:anywhere}
+.ordpreview .small{font-weight:700;color:var(--muted)}
 #ordPop{position:fixed;inset:0;z-index:1400;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(30,27,75,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #ordPop.open{display:flex}
 #ordPopCard{position:relative;width:min(640px,96vw);max-height:92dvh;overflow:auto;border-radius:20px;background:#fff;box-shadow:0 18px 50px rgba(30,27,75,.35);padding:6px 14px 14px;box-sizing:border-box}
@@ -4450,11 +4483,83 @@ function editOrderFromList(i){jumpOrderQ(i);
 </style>
 <script>
 (function(){
+var pop=null,popBody=null,ordPopOpen=false,ordPopReturnY=null,ordHome=null;
+function ordTokW(t){return Math.max(3,String(t||"").length*1.15+0.8)+"em";}
+function ordPreview(){var p=document.getElementById("ordPreview");if(!p)return;
+ syncEditToks();var toks=editToks.map(function(t){return t.trim();}).filter(Boolean);
+ p.innerHTML='<span class="small">語序預覽：</span>'+escHtml(glossSep(toks.join(" ")));}
+window.ordTokInput=function(k,inp){editTokText(k,inp.value);inp.style.width=ordTokW(inp.value);ordPreview();};
+window.ordDragKey=function(e,k){
+ if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+ e.preventDefault();var d=e.key==="ArrowLeft"?-1:1;moveEditTok(k,d);
+ var h=document.querySelectorAll("#orderEdit .orddrag")[k+d];if(h)h.focus();};
+window.ordDragDown=function(e,k){
+ if(e.pointerType==="mouse"&&e.button!==0)return;
+ e.preventDefault();
+ var chip=e.currentTarget.closest(".ordtok");if(!chip)return;
+ var startX=e.clientX,startY=e.clientY,active=false,ghost=null,id=e.pointerId;
+ function chips(){return Array.prototype.slice.call(document.querySelectorAll("#orderEdit .ordtok"));}
+ function dropAt(x,y){var cs=chips();
+  for(var i=0;i<cs.length;i++){var r=cs[i].getBoundingClientRect();
+   if(y<r.top)return i;
+   if(y<=r.bottom&&x<r.left+r.width/2)return i;}
+  return cs.length;}
+ function mark(at){var cs=chips();cs.forEach(function(c,i){
+  c.classList.toggle("dropbefore",i===at);
+  c.classList.toggle("dropafter",at>=cs.length&&i===cs.length-1);});}
+ function clearMark(){chips().forEach(function(c){c.classList.remove("dropbefore","dropafter");});}
+ function move(ev){if(ev.pointerId!==id)return;
+  if(!active){if(Math.hypot(ev.clientX-startX,ev.clientY-startY)<6)return;
+   active=true;ghost=chip.cloneNode(true);ghost.classList.add("ordghost");
+   var gi=ghost.querySelector("input"),ci=chip.querySelector("input");
+   if(gi&&ci)gi.value=ci.value;
+   ghost.style.width=chip.getBoundingClientRect().width+"px";
+   document.body.appendChild(ghost);chip.classList.add("dragging");}
+  ev.preventDefault();
+  ghost.style.left=(ev.clientX-ghost.offsetWidth/2)+"px";
+  ghost.style.top=(ev.clientY-ghost.offsetHeight/2)+"px";
+  mark(dropAt(ev.clientX,ev.clientY));}
+ function up(ev){document.removeEventListener("pointermove",move);
+  document.removeEventListener("pointerup",up);
+  document.removeEventListener("pointercancel",up);
+  if(!active)return;
+  var at=dropAt(ev.clientX,ev.clientY);
+  clearMark();chip.classList.remove("dragging");if(ghost)ghost.remove();
+  if(at!==k&&at!==k+1){syncEditToks();
+   var it=editToks.splice(k,1)[0];if(at>k)at--;editToks.splice(at,0,it);
+   renderOrderEdit();}}
+ document.addEventListener("pointermove",move,{passive:false});
+ document.addEventListener("pointerup",up);
+ document.addEventListener("pointercancel",up);};
+/* 編輯框改拖曳排序（頁面內一份，比照其他冊）。
+   原編輯狀態變數在刪除功能 IIFE 內拿不到，這裡自己記一份：
+   開啟編輯時重置，同一題重繪（拖曳／增刪詞）保留打到一半的中文。 */
+var myEditQi=-1,myEditZh=null;
+function ordPos(){var a=(window.__u1del&&__u1del.orderAlive)?__u1del.orderAlive():null;
+ var p=a?a.indexOf(qi):-1;return p<0?qi:p;}
+renderOrderEdit=function(){var q=QUESTIONS[qi],zhEl=document.getElementById("ordZh");
+ if(myEditQi!==qi){editToks=q.toks.slice();myEditQi=qi;myEditZh=q.zh;}
+ else if(zhEl)myEditZh=zhEl.value;
+ document.getElementById("orderEdit").innerHTML='<div class="ordedit"><b style="color:var(--dark)">編輯第 '+(ordPos()+1)+' 題答案</b>'
+ +'<label>中文句子</label><input type="text" id="ordZh" value="'+escHtml(myEditZh==null?q.zh:myEditZh)+'">'
+ +'<label>正確手語語序（拖曳 ⠿ 排序、詞彙可改字、✕ 刪除）</label><div class="ordtoks">'
+ +editToks.map(function(t,k){return '<span class="ordtok">'
+   +'<span class="orddrag" tabindex="0" role="button" aria-label="拖曳排序：'+escHtml(t)+'" title="拖曳排序（聚焦後也可按 ← →）" onpointerdown="ordDragDown(event,'+k+')" onkeydown="ordDragKey(event,'+k+')">⠿</span>'
+   +'<input type="text" style="width:'+ordTokW(t)+'" value="'+escHtml(t)+'" oninput="ordTokInput('+k+',this)" onchange="editTokText('+k+',this.value)">'
+   +'<button type="button" onclick="delEditTok('+k+')" title="刪除這個詞">✕</button></span>';}).join("")
+ +'</div><div class="ordpreview" id="ordPreview"></div>'
+ +'<div class="ordadd"><input type="text" id="ordNewTok" placeholder="新增詞彙（可一次輸入多個，用空白分開）">'
+ +'<button type="button" onclick="addEditTok()">＋新增詞彙</button></div>'
+ +'<p class="small" id="ordEditMsg" style="font-weight:700;color:var(--dark)"></p>'
+ +'<div><button type="button" class="primary" onclick="saveOrderQ()">儲存</button> '
+  +'<button type="button" onclick="ordPopCancel()">取消</button> '
+ +'<button type="button" onclick="resetOrderQ()">還原預設</button> '
+ +'<button type="button" class="u1del" onclick="deleteOrderQ()">✕ 刪除本題</button></div>'
+ +'</div>';
+ ordPreview();};
 /* 「✏️ 編輯答案」按鈕點按開彈窗：原邏輯開啟編輯狀態，
-   再把編輯框搬進彈窗；儲存／取消／✕／點背景只關彈窗。
-   草稿綁定開啟彈窗那一題（popQi），背景鎖捲、題號不變，
-   儲存只寫該題，不串題。詞彙移動方式維持本冊原有（← →）。 */
-var pop=null,popBody=null,ordHome=null,ordNext=null,ordPrevOverflow="",popQi=-1;
+   再把編輯框搬進彈窗；儲存／取消／✕／點背景只關彈窗。 */
+var pop=null,popBody=null,ordHome=null,ordNext=null,ordPrevOverflow="";
 function ordEnsurePop(){if(pop)return pop;
  pop=document.createElement("div");pop.id="ordPop";pop.setAttribute("role","dialog");
  pop.setAttribute("aria-modal","true");pop.setAttribute("aria-label","編輯語序答案");
@@ -4463,7 +4568,6 @@ function ordEnsurePop(){if(pop)return pop;
  pop.addEventListener("pointerdown",function(e){if(e.target===pop)ordPopCancel();});
  return pop;}
 function ordShowPop(){ordEnsurePop();var ed=document.getElementById("orderEdit");if(!ed)return;
- popQi=qi;
  if(ed.parentNode!==popBody){ordHome=ed.parentNode;ordNext=ed.nextSibling;popBody.appendChild(ed);}
  ed.style.display="block";pop.classList.add("open");
  ordPrevOverflow=document.documentElement.style.overflow;
@@ -4471,31 +4575,24 @@ function ordShowPop(){ordEnsurePop();var ed=document.getElementById("orderEdit")
  var card=document.getElementById("ordPopCard");if(card)card.focus({preventScroll:true});}
 function ordHidePop(){if(!pop||!pop.classList.contains("open"))return;
  var ed=document.getElementById("orderEdit");
- pop.classList.remove("open");popQi=-1;
+ pop.classList.remove("open");
  if(ed&&ordHome){if(ordNext&&ordNext.parentNode===ordHome)ordHome.insertBefore(ed,ordNext);else ordHome.appendChild(ed);}
  document.documentElement.style.overflow=ordPrevOverflow;document.body.style.overflow="";}
-function ordDirty(){var zhEl=document.getElementById("ordZh");if(!zhEl||popQi<0)return false;
+function ordDirty(){var zhEl=document.getElementById("ordZh");if(!zhEl)return false;
  syncEditToks();var zh=zhEl.value.trim(),
-  toks=editToks.map(function(t){return t.trim();}).filter(Boolean),cur=QUESTIONS[popQi];
+  toks=editToks.map(function(t){return t.trim();}).filter(Boolean),cur=QUESTIONS[qi];
  return zh!==cur.zh||toks.join(" ")!==cur.toks.join(" ");}
 window.ordPopCancel=function(){if(orderEditing&&ordDirty()
    &&!confirm("編輯還沒儲存，確定取消嗎？\n按「確定」不儲存離開，按「取消」繼續編輯。"))return;
- closeOrderEdit();renderQ();};
+ myEditQi=-1;myEditZh=null;closeOrderEdit();renderQ();};
 document.addEventListener("keydown",function(e){
  if(e.key==="Escape"&&pop&&pop.classList.contains("open"))ordPopCancel();});
-/* 同一題重繪（← → 移動／增刪詞）保留打到一半的中文 */
-var _renderOrderEdit=renderOrderEdit;
-renderOrderEdit=function(){var zhEl=document.getElementById("ordZh");
- var keep=(pop&&pop.classList.contains("open")&&qi===popQi&&zhEl)?zhEl.value:null;
- _renderOrderEdit();
- if(keep!=null){var n=document.getElementById("ordZh");if(n)n.value=keep;}};
 var _closeOrderEdit=closeOrderEdit;
 closeOrderEdit=function(){_closeOrderEdit();ordHidePop();};
 var _toggleOrderEdit=toggleOrderEdit;
-toggleOrderEdit=function(){var was=orderEditing;
+toggleOrderEdit=function(){var was=orderEditing;if(!was)myEditQi=-1;
  var r=_toggleOrderEdit();
  if(!was&&orderEditing)ordShowPop();
- else if(was&&!orderEditing)ordHidePop();
  return r;};
 /* 全部題目列表「編輯」：跳到該題並開同一個彈窗（不捲背景頁） */
 editOrderFromList=function(i){jumpOrderQ(i);
