@@ -1265,7 +1265,7 @@ html:fullscreen #dlgPop .z,html:-webkit-full-screen #dlgPop .z{font-size:19px!im
 <div class="chips" id="slotBtns"></div><div id="slotBox"></div></section>
 <section id="order"><div class="task-head"><div class="sec-head"><h2>手語語序練習</h2></div>
 <div class="ordmeta"><span id="qTitle"></span><span class="score" id="score"></span></div>
-<div class="task-btns"><button id="orderEditBtn" class="edit-switch" role="switch" aria-checked="false" aria-label="編輯本題答案開關，目前未編輯" onclick="toggleOrderEdit()"><span class="es-lab">編輯答案</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">關</span></button>
+<div class="task-btns"><button id="orderEditBtn" type="button" aria-label="編輯本題答案" onclick="toggleOrderEdit()">✏️ 編輯答案</button>
 <button onclick="resetOrderQ()">還原預設</button></div></div>
 
 <div id="qZh" style="font-size:20px;font-weight:700"></div>
@@ -1743,6 +1743,10 @@ function setEditSwitch(btn,label,on,aria){if(!btn)return;
  btn.setAttribute("aria-checked",on?"true":"false");
  btn.setAttribute("aria-label",(aria||label)+"開關，目前"+(on?"編輯中":"未編輯"));
  btn.innerHTML=editSwitchHtml(label,on);}
+/* 語序編輯是彈窗動作，用一般按鈕不用開關 */
+function syncOrderEditBtn(){const b=$("#orderEditBtn");if(!b)return;
+ b.classList.remove("edit-switch");b.removeAttribute("role");b.removeAttribute("aria-checked");
+ b.setAttribute("aria-label","編輯本題答案");b.textContent="✏️ 編輯答案";}
 /* 還原預設確認保護：按下先確認，取消＝完全不動（不改畫面、不存雲端、編輯開關不跳）；確定才執行原還原邏輯 */
 function confirmRestore(label){return confirm("確定要還原預設"+(label||"")+"嗎？\n\n這會清除老師自己改的內容，回到預設，無法復原。\n按「取消」不會有任何改變。");}
 
@@ -2785,9 +2789,9 @@ function showAns(){$("#orderMsg").textContent="答案："+glossSep(QUESTIONS[qi]
 function moveQ(d){qi=(qi+d+QUESTIONS.length)%QUESTIONS.length;renderQ();}
 function toggleOrderEdit(){
  if(orderEditing){if(!saveOrderQ(true))return; /* 完成編輯即儲存，驗證不過留在編輯 */
-  orderEditing=false;setEditSwitch($("#orderEditBtn"),"編輯答案",false,"編輯本題答案");$("#qTitle").textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題";
+  orderEditing=false;syncOrderEditBtn();$("#qTitle").textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題";
   $("#orderEdit").style.display="none";return;}
- orderEditing=true;setEditSwitch($("#orderEditBtn"),"編輯答案",true,"編輯本題答案");$("#qTitle").textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題"+(validQ(orderEdited[qi])?"（已修改）":"");
+ orderEditing=true;syncOrderEditBtn();$("#qTitle").textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題"+(validQ(orderEdited[qi])?"（已修改）":"");
  $("#orderEdit").style.display="block";editToks=[...QUESTIONS[qi].toks];renderOrderEdit();}
 function renderOrderEdit(){const q=QUESTIONS[qi];
  $("#orderEdit").innerHTML='<div class="ordedit"><b style="color:var(--dark)">編輯第 '+(qi+1)+' 題答案</b>'
@@ -2800,7 +2804,7 @@ function renderOrderEdit(){const q=QUESTIONS[qi];
  +'</div><div class="ordadd"><input type="text" id="ordNewTok" placeholder="新增詞彙（可一次輸入多個，用空白分開）">'
  +'<button onclick="addEditTok()">＋新增詞彙</button></div>'
  +'<p class="small" id="ordEditMsg" style="font-weight:700;color:var(--dark)"></p>'
- +'<div><button class="primary" onclick="saveOrderQ()">儲存本題答案</button>'
+ +'<div><button class="primary" onclick="saveOrderQ()">儲存</button> <button type="button" onclick="ordPopCancel()">取消</button>'
  +'<button onclick="resetOrderQ()">還原預設</button></div>'
  +'</div>';}
 function syncEditToks(){const inps=$$("#orderEdit .ordtok input");editToks.length=inps.length;inps.forEach((inp,k)=>{editToks[k]=inp.value.trim();});}
@@ -2810,7 +2814,7 @@ function moveEditTok(k,d){syncEditToks();const j=k+d;if(j<0||j>=editToks.length)
 function delEditTok(k){syncEditToks();editToks.splice(k,1);renderOrderEdit();}
 function addEditTok(){syncEditToks();const v=$("#ordNewTok").value.trim();if(!v)return;
  editToks.push(...v.split(/\s+/).filter(Boolean));renderOrderEdit();}
-function closeOrderEdit(){orderEditing=false;setEditSwitch($("#orderEditBtn"),"編輯答案",false,"編輯本題答案");const _qt=$("#qTitle");if(_qt)_qt.textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題";
+function closeOrderEdit(){orderEditing=false;syncOrderEditBtn();const _qt=$("#qTitle");if(_qt)_qt.textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題";
  $("#orderEdit").style.display="none";}
 function saveOrderQ(fromFinish){syncEditToks();
  const zh=$("#ordZh").value.trim(),toks=editToks.map(t=>t.trim()).filter(Boolean);
@@ -3461,7 +3465,7 @@ normOrderEdited=function(o){const out={};if(!o||typeof o!=="object")return out;
 renderQ=function(){orderFixQi();const a=orderAlive(),pos=a.indexOf(qi);
  u1HeroBadge(3,"語序練習 "+a.length+" 題");
  if(!a.length){placed=[];pool=[];orderEditing=false;
-  setEditSwitch($("#orderEditBtn"),"編輯答案",false,"編輯本題答案");
+  syncOrderEditBtn();
   $("#qTitle").textContent="第 0 / 0 題";
   $("#qZh").textContent="語序練習目前沒有題目。";
   $("#score").textContent="得分 0 / 0";
@@ -3492,11 +3496,11 @@ moveQ=function(d){const a=orderAlive();if(!a.length)return;
 toggleOrderEdit=function(){
  if(!orderAlive().length){orderEditing=false;renderQ();return;}
  if(orderEditing){if(!saveOrderQ(true))return;
-  orderEditing=false;setEditSwitch($("#orderEditBtn"),"編輯答案",false,"編輯本題答案");
+  orderEditing=false;syncOrderEditBtn();
   $("#qTitle").textContent="第 "+(orderPos()+1)+" / "+orderAlive().length+" 題";
   $("#orderEdit").style.display="none";return;}
  orderFixQi();
- orderEditing=true;setEditSwitch($("#orderEditBtn"),"編輯答案",true,"編輯本題答案");
+ orderEditing=true;syncOrderEditBtn();
  $("#qTitle").textContent="第 "+(orderPos()+1)+" / "+orderAlive().length+" 題"+(validQ(orderEdited[qi])?"（已修改）":"");
  $("#orderEdit").style.display="block";editToks=[...QUESTIONS[qi].toks];renderOrderEdit();};
 renderOrderEdit=function(){const q=QUESTIONS[qi];
@@ -3510,11 +3514,11 @@ renderOrderEdit=function(){const q=QUESTIONS[qi];
  +'</div><div class="ordadd"><input type="text" id="ordNewTok" placeholder="新增詞彙（可一次輸入多個，用空白分開）">'
  +'<button onclick="addEditTok()">＋新增詞彙</button></div>'
  +'<p class="small" id="ordEditMsg" style="font-weight:700;color:var(--dark)"></p>'
- +'<div><button class="primary" onclick="saveOrderQ()">儲存本題答案</button>'
+ +'<div><button class="primary" onclick="saveOrderQ()">儲存</button> <button type="button" onclick="ordPopCancel()">取消</button>'
  +'<button onclick="resetOrderQ()">還原預設</button> '
  +'<button type="button" class="u1del" onclick="deleteOrderQ()">✕ 刪除本題</button></div>'
  +'</div>';};
-closeOrderEdit=function(){orderEditing=false;setEditSwitch($("#orderEditBtn"),"編輯答案",false,"編輯本題答案");
+closeOrderEdit=function(){orderEditing=false;syncOrderEditBtn();
  const _qt=$("#qTitle"),_a=orderAlive();
  if(_qt)_qt.textContent=_a.length?("第 "+(orderPos()+1)+" / "+_a.length+" 題"):"第 0 / 0 題";
  $("#orderEdit").style.display="none";};
@@ -4435,4 +4439,69 @@ function editOrderFromList(i){jumpOrderQ(i);
  var zh=document.getElementById("ordZh");if(zh)zh.focus({preventScroll:true});}
 (function(){var _rq=renderQ;renderQ=function(){_rq();if(orderListOpen)renderOrderList();};})();
 </script>
+<!--ordpop-v7 語序編輯：「✏️ 編輯答案」一般按鈕點按，編輯框以彈窗出現（第7-10冊統一）-->
+<style>
+#ordPop{position:fixed;inset:0;z-index:1400;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(30,27,75,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#ordPop.open{display:flex}
+#ordPopCard{position:relative;width:min(640px,96vw);max-height:92dvh;overflow:auto;border-radius:20px;background:#fff;box-shadow:0 18px 50px rgba(30,27,75,.35);padding:6px 14px 14px;box-sizing:border-box}
+#ordPopCard #orderEdit .ordedit{margin:8px 0 0}
+#ordPopX{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:16px;line-height:1;cursor:pointer}
+@media(max-width:640px){#ordPop{padding:10px}#ordPopCard{padding:4px 10px 12px}}
+</style>
+<script>
+(function(){
+/* 「✏️ 編輯答案」按鈕點按開彈窗：原邏輯開啟編輯狀態，
+   再把編輯框搬進彈窗；儲存／取消／✕／點背景只關彈窗。
+   草稿綁定開啟彈窗那一題（popQi），背景鎖捲、題號不變，
+   儲存只寫該題，不串題。詞彙移動方式維持本冊原有（← →）。 */
+var pop=null,popBody=null,ordHome=null,ordNext=null,ordPrevOverflow="",popQi=-1;
+function ordEnsurePop(){if(pop)return pop;
+ pop=document.createElement("div");pop.id="ordPop";pop.setAttribute("role","dialog");
+ pop.setAttribute("aria-modal","true");pop.setAttribute("aria-label","編輯語序答案");
+ pop.innerHTML='<div id="ordPopCard" tabindex="-1"><button type="button" id="ordPopX" aria-label="取消編輯" onclick="ordPopCancel()">✕</button><div id="ordPopBody"></div></div>';
+ document.body.appendChild(pop);popBody=pop.querySelector("#ordPopBody");
+ pop.addEventListener("pointerdown",function(e){if(e.target===pop)ordPopCancel();});
+ return pop;}
+function ordShowPop(){ordEnsurePop();var ed=document.getElementById("orderEdit");if(!ed)return;
+ popQi=qi;
+ if(ed.parentNode!==popBody){ordHome=ed.parentNode;ordNext=ed.nextSibling;popBody.appendChild(ed);}
+ ed.style.display="block";pop.classList.add("open");
+ ordPrevOverflow=document.documentElement.style.overflow;
+ document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";
+ var card=document.getElementById("ordPopCard");if(card)card.focus({preventScroll:true});}
+function ordHidePop(){if(!pop||!pop.classList.contains("open"))return;
+ var ed=document.getElementById("orderEdit");
+ pop.classList.remove("open");popQi=-1;
+ if(ed&&ordHome){if(ordNext&&ordNext.parentNode===ordHome)ordHome.insertBefore(ed,ordNext);else ordHome.appendChild(ed);}
+ document.documentElement.style.overflow=ordPrevOverflow;document.body.style.overflow="";}
+function ordDirty(){var zhEl=document.getElementById("ordZh");if(!zhEl||popQi<0)return false;
+ syncEditToks();var zh=zhEl.value.trim(),
+  toks=editToks.map(function(t){return t.trim();}).filter(Boolean),cur=QUESTIONS[popQi];
+ return zh!==cur.zh||toks.join(" ")!==cur.toks.join(" ");}
+window.ordPopCancel=function(){if(orderEditing&&ordDirty()
+   &&!confirm("編輯還沒儲存，確定取消嗎？\n按「確定」不儲存離開，按「取消」繼續編輯。"))return;
+ closeOrderEdit();renderQ();};
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&pop&&pop.classList.contains("open"))ordPopCancel();});
+/* 同一題重繪（← → 移動／增刪詞）保留打到一半的中文 */
+var _renderOrderEdit=renderOrderEdit;
+renderOrderEdit=function(){var zhEl=document.getElementById("ordZh");
+ var keep=(pop&&pop.classList.contains("open")&&qi===popQi&&zhEl)?zhEl.value:null;
+ _renderOrderEdit();
+ if(keep!=null){var n=document.getElementById("ordZh");if(n)n.value=keep;}};
+var _closeOrderEdit=closeOrderEdit;
+closeOrderEdit=function(){_closeOrderEdit();ordHidePop();};
+var _toggleOrderEdit=toggleOrderEdit;
+toggleOrderEdit=function(){var was=orderEditing;
+ var r=_toggleOrderEdit();
+ if(!was&&orderEditing)ordShowPop();
+ else if(was&&!orderEditing)ordHidePop();
+ return r;};
+/* 全部題目列表「編輯」：跳到該題並開同一個彈窗（不捲背景頁） */
+editOrderFromList=function(i){jumpOrderQ(i);
+ if(qi!==i)return;
+ if(!orderEditing)toggleOrderEdit();else ordShowPop();};
+})();
+</script>
+<!--/ordpop-v7-->
 </body></html>
