@@ -1273,7 +1273,8 @@ html:fullscreen #dlgPop .z,html:-webkit-full-screen #dlgPop .z{font-size:19px!im
 <div id="orderEdit" style="display:none"></div>
 <div><button class="primary" onclick="checkOrder()">檢查答案</button>
 <button onclick="resetOrder()">重來</button><button onclick="showAns()">看答案</button>
-<button onclick="moveQ(-1)">上一題</button><button onclick="moveQ(1)">下一題</button></div>
+<button onclick="moveQ(-1)">上一題</button><button onclick="moveQ(1)">下一題</button><button id="orderListBtn" aria-expanded="false" onclick="toggleOrderList()">全部題目</button></div>
+<div id="orderList" style="display:none"></div>
 <div id="orderMsg" style="margin-top:8px;font-weight:700"></div></section>
 <section id="task"><div class="task-head"><div class="sec-head"><h2>〈結帳〉任務卡</h2></div>
 <div class="task-btns"><button class="primary" onclick="randomCats()">隨機換一組</button>
@@ -4358,4 +4359,80 @@ btn.onclick=function(){
 document.addEventListener("fullscreenchange",sync);
 document.addEventListener("webkitfullscreenchange",sync);
 sync();})();
-</script></body></html>
+</script>
+<style>
+#orderList{margin:12px 0;border:1.5px solid var(--line);border-radius:16px;background:rgba(255,255,255,.75);padding:10px 12px}
+#orderList .olhead{font-weight:900;color:var(--dark);margin:2px 0 8px}
+.olrow{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border-radius:12px;margin:0 0 6px;padding:8px 10px;background:#fff;box-sizing:border-box}
+.olmainbtn{flex:1;min-width:0;display:flex;gap:8px;align-items:flex-start;text-align:left;border:0;background:transparent;margin:0;padding:0;border-radius:8px}
+.olrow .oledit{flex:0 0 auto;margin:0;padding:5px 12px;font-size:14px}
+.olrow.cur{background:var(--c1);box-shadow:inset 0 0 0 1.5px var(--ac)}
+.olrow.gone{opacity:.55}
+.olnum{flex:0 0 auto;font-weight:900;color:var(--dark);min-width:2.2em}
+.olmain{flex:1;min-width:0}
+.olzh{font-weight:800;color:var(--dark);overflow-wrap:anywhere}
+.olgloss{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.olbadge{flex:0 0 auto;font-size:12px;font-weight:900;border-radius:999px;padding:2px 8px;background:#fde68a;color:#7c4a03}
+.olbadge.sim{background:var(--c1);color:var(--dark)}
+.olbadge.goneb{background:#e5e7eb;color:#555}
+</style>
+<script>
+/* 全部題目列表：一次看完找相似／重複，點一列跳到該題 */
+var orderListOpen=false;
+function olAlive(){return (window.__u1del&&__u1del.orderAlive)?__u1del.orderAlive():QUESTIONS.map(function(_,i){return i;});}
+function olGone(i){return !!(window.__u1del&&__u1del.orderGone&&__u1del.orderGone(i));}
+function olNormZh(z){return String(z||"").replace(/[\s，。！？、：「」『』（）()]/g,"");}
+function olSim(a,b){var A={},B={},inter=0,uni=0;a.toks.forEach(function(t){A[t]=(A[t]||0)+1;});b.toks.forEach(function(t){B[t]=(B[t]||0)+1;});
+ Object.keys(A).forEach(function(t){inter+=Math.min(A[t],B[t]||0);uni+=Math.max(A[t],B[t]||0);});
+ Object.keys(B).forEach(function(t){if(!(t in A))uni+=B[t];});
+ return uni?inter/uni:0;}
+function renderOrderList(){var box=document.getElementById("orderList");if(!box)return;
+ var alive=olAlive(),dup={},sim={},groups={};
+ alive.forEach(function(i){var k=olNormZh(QUESTIONS[i].zh)+"|"+QUESTIONS[i].toks.join(" ");
+  (groups[k]=groups[k]||[]).push(i);});
+ var dupGroups=0;
+ Object.keys(groups).forEach(function(k){if(groups[k].length>1){dupGroups++;groups[k].forEach(function(i){dup[i]=1;});}});
+ alive.forEach(function(i,x){alive.forEach(function(j,y){if(y<=x||dup[i]&&dup[j])return;
+  if(olNormZh(QUESTIONS[i].zh)===olNormZh(QUESTIONS[j].zh)||olSim(QUESTIONS[i],QUESTIONS[j])>=0.6){sim[i]=1;sim[j]=1;}});});
+ var simCount=Object.keys(sim).length;
+ var h='<div class="olhead">全部題目（'+alive.length+' 題）'+(dupGroups?'・完全重複 '+dupGroups+' 組':'')+(simCount?'・很像 '+simCount+' 題':'')+'・點一列跳到該題・按「編輯」直接修正答案</div>';
+ h+=alive.map(function(i,pos){var q=QUESTIONS[i];
+  return '<div class="olrow'+(i===qi?' cur':'')+'"><button type="button" class="olmainbtn" onclick="jumpOrderQ('+i+')">'
+   +'<span class="olnum">'+(pos+1)+'</span><span class="olmain"><span class="olzh">'+escHtml(q.zh)+'</span>'
+   +(validQ(orderEdited[i])?' <span class="olbadge sim">已修改</span>':'')
+   +'<br><span class="olgloss">'+escHtml(glossSep(q.toks.join(" ")))+'</span></span>'
+   +(dup[i]?'<span class="olbadge">重複</span>':(sim[i]?'<span class="olbadge sim">很像</span>':''))
+   +(i===qi?'<span class="olbadge sim">目前</span>':'')+'</button>'
+   +'<button type="button" class="oledit" onclick="editOrderFromList('+i+')">編輯</button></div>';}).join("");
+ var gone=DEFAULT_QUESTIONS.map(function(_,i){return i;}).filter(function(i){return olGone(i);});
+ if(gone.length)h+='<div class="olhead">已刪除（'+gone.length+' 題）</div>'+gone.map(function(i){
+  return '<div class="olrow gone"><span class="olnum">—</span><span class="olmain"><span class="olzh">'+escHtml(QUESTIONS[i].zh)+'</span><br><span class="olgloss">'+escHtml(glossSep(QUESTIONS[i].toks.join(" ")))+'</span></span><span class="olbadge goneb">已刪除</span></div>';}).join("");
+ box.innerHTML=h||'<div class="olhead">目前沒有題目</div>';}
+function toggleOrderList(){orderListOpen=!orderListOpen;
+ var box=document.getElementById("orderList"),btn=document.getElementById("orderListBtn");
+ if(box)box.style.display=orderListOpen?"block":"none";
+ if(btn){btn.setAttribute("aria-expanded",orderListOpen?"true":"false");btn.textContent=orderListOpen?"收起全部題目":"全部題目";}
+ if(orderListOpen)renderOrderList();}
+function jumpOrderQ(i){var a=olAlive(),pos=a.indexOf(qi),tgt=a.indexOf(i);
+ if(tgt<0)return;
+ if(tgt!==pos){
+  if(orderEditing&&typeof orderEditQi==="undefined"){
+   /* 編輯框不會跟著跳題的冊別：先存回原題再跳，避免串題存錯；沒改過直接關閉不寫入 */
+   var zhEl=document.getElementById("ordZh");
+   if(zhEl&&typeof syncEditToks==="function"){syncEditToks();
+    var zh=zhEl.value.trim(),toks=editToks.map(function(t){return t.trim();}).filter(Boolean),cur=QUESTIONS[qi];
+    if(zh===cur.zh&&toks.join(" ")===cur.toks.join(" ")){if(typeof closeOrderEdit==="function")closeOrderEdit();else toggleOrderEdit();}
+    else{toggleOrderEdit();if(orderEditing)return;}}
+   else{toggleOrderEdit();if(orderEditing)return;}}
+  moveQ(tgt-pos);}
+ if(orderListOpen)renderOrderList();
+ var z=document.getElementById("qZh");if(z&&z.scrollIntoView)z.scrollIntoView({block:"center"});}
+function editOrderFromList(i){jumpOrderQ(i);
+ if(qi!==i)return; /* 編輯中驗證不過被擋下時不跳題 */
+ if(!orderEditing)toggleOrderEdit();
+ var ed=document.getElementById("orderEdit");
+ if(ed&&ed.scrollIntoView)ed.scrollIntoView({block:"center"});
+ var zh=document.getElementById("ordZh");if(zh)zh.focus({preventScroll:true});}
+(function(){var _rq=renderQ;renderQ=function(){_rq();if(orderListOpen)renderOrderList();};})();
+</script>
+</body></html>
